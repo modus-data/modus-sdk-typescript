@@ -5440,7 +5440,7 @@ export interface components {
         };
         SelectionOpDto: {
             /**
-             * @description Which selection edit this op makes. setConnectionPreferences sets a connection's whole data selection; removeConnection removes the connection from the scope.
+             * @description Which selection edit this op makes. setConnectionPreferences sets a connection's whole data selection; removeConnection removes the connection from the scope with every tool granted on it; when the same request sends a toolset, that toolset is stored instead.
              * @enum {string}
              */
             op: "setConnectionPreferences" | "removeConnection" | "pinItem" | "unpinItem" | "clearPinnedItems" | "setAdditionalContextRules";
