@@ -36,6 +36,8 @@ function mgmt(): ModusManagement {
 const ORG_WIDE_COMPOSE_QUERY = 'sdk staging smoke — which Slack channels does this workspace have'
 
 // The server stores "[SDK Staging Smoke]-files-…" as "_SDK_Staging_Smoke_-files-…".
+// Concurrent journey runs create and delete "[API-Cleanse]" resources: one listed now can be gone by the get.
+const isOtherRunsFixture = (name: string | null | undefined): boolean => (name ?? '').startsWith('[API-Cleanse]')
 const UPLOAD_FIXTURE_PREFIX = '_SDK_Staging_Smoke_-'
 
 /**
@@ -82,16 +84,14 @@ describe.skipIf(!hasLive)('staging journey smoke', () => {
     const stamp = new Date().toISOString().replace(/[:.]/g, '-')
     const runId = crypto.randomUUID().slice(0, 8)
 
-    const scopes = await c.scopes.list({ pageSize: 5 })
+    const scopes = await c.scopes.list({ pageSize: 20 })
     expect(Array.isArray(scopes.items)).toBe(true)
 
-    let scopeId = process.env.MODUS_SCOPE_ID
-    if (!scopeId && scopes.items[0]?.id != null) {
-      scopeId = String(scopes.items[0].id)
-    }
+    const stableId = scopes.items.find((s) => !isOtherRunsFixture(s.name))?.id
+    const scopeId = process.env.MODUS_SCOPE_ID || (stableId == null ? undefined : String(stableId))
     // Scope compose on the agent host (#9894) serves only a published scope the caller may use;
     // any other id is its 404 "Scope not found", whatever the first listed scope happens to be.
-    const publishedId = scopes.items.find((s) => s.activeVariationId && s.canUse)?.id
+    const publishedId = scopes.items.find((s) => s.activeVariationId && s.canUse && !isOtherRunsFixture(s.name))?.id
     const composeScopeId = process.env.MODUS_SCOPE_ID || (publishedId == null ? undefined : String(publishedId))
 
     if (scopeId) {
@@ -101,10 +101,11 @@ describe.skipIf(!hasLive)('staging journey smoke', () => {
       expect(Array.isArray(convos.items)).toBe(true)
     }
 
-    const workflows = await c.workflows.list({ pageSize: 5 })
+    const workflows = await c.workflows.list({ pageSize: 20 })
     expect(Array.isArray(workflows.items)).toBe(true)
-    if (workflows.items[0]?.id != null) {
-      const wf = await c.workflows.get(workflows.items[0].id)
+    const workflowId = workflows.items.find((w) => !isOtherRunsFixture(w.name))?.id
+    if (workflowId != null) {
+      const wf = await c.workflows.get(workflowId)
       expect(wf.id).toBeTruthy()
     }
 
@@ -182,7 +183,7 @@ describe.skipIf(!hasLive)('staging journey smoke', () => {
       })
       assertComposition('scope getContext', scopeComposed, performance.now() - scopeStart)
     } else {
-      console.warn('scope getContext SKIPPED: no published scope in the first 5 (set MODUS_SCOPE_ID)')
+      console.warn('scope getContext SKIPPED: no published scope in the first 20 (set MODUS_SCOPE_ID)')
     }
     expect(composeUrls.length).toBeGreaterThan(0)
     for (const url of composeUrls) {
