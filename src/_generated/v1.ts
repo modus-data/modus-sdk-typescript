@@ -7394,11 +7394,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /**
-             * @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.
-             *
-             *     Also returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.
-             */
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -7409,8 +7405,13 @@ export interface operations {
                      *       "error": {
                      *         "code": "FORBIDDEN",
                      *         "status": "PERMISSION_DENIED",
-                     *         "message": "Custom context item writes are not enabled",
-                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
@@ -7592,11 +7593,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /**
-             * @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.
-             *
-             *     Also returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.
-             */
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -7607,8 +7604,13 @@ export interface operations {
                      *       "error": {
                      *         "code": "FORBIDDEN",
                      *         "status": "PERMISSION_DENIED",
-                     *         "message": "Custom context item writes are not enabled",
-                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
@@ -7790,11 +7792,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /**
-             * @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.
-             *
-             *     Also returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.
-             */
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -7805,8 +7803,13 @@ export interface operations {
                      *       "error": {
                      *         "code": "FORBIDDEN",
                      *         "status": "PERMISSION_DENIED",
-                     *         "message": "Custom context item writes are not enabled",
-                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
@@ -7988,11 +7991,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /**
-             * @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.
-             *
-             *     Also returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.
-             */
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8003,8 +8002,13 @@ export interface operations {
                      *       "error": {
                      *         "code": "FORBIDDEN",
                      *         "status": "PERMISSION_DENIED",
-                     *         "message": "Custom context item writes are not enabled",
-                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
@@ -8326,11 +8330,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /**
-             * @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.
-             *
-             *     Also returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.
-             */
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8341,8 +8341,13 @@ export interface operations {
                      *       "error": {
                      *         "code": "FORBIDDEN",
                      *         "status": "PERMISSION_DENIED",
-                     *         "message": "Custom context item writes are not enabled",
-                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
@@ -8511,11 +8516,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /**
-             * @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.
-             *
-             *     Also returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.
-             */
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8526,8 +8527,13 @@ export interface operations {
                      *       "error": {
                      *         "code": "FORBIDDEN",
                      *         "status": "PERMISSION_DENIED",
-                     *         "message": "Custom context item writes are not enabled",
-                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
