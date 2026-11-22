@@ -1703,7 +1703,7 @@ export interface paths {
         };
         /**
          * List LLM usage
-         * @description Returns time-bucketed LLM call counts and input/output tokens by model over the `[since, until)` window. `rollup` selects hour or day buckets. Scoped to your organization.
+         * @description Returns time-bucketed LLM call counts and input/output tokens by model over the `[since, until)` window. `rollup` selects hour or day buckets. When grouping by scope or workflow, `entities` says whether you can access each one. Scoped to your organization.
          *
          *     **Requires:** `usage:read`
          */
@@ -4802,6 +4802,8 @@ export interface components {
             group_by: "all" | "skill" | "agent" | "interface" | "model" | "attribution";
             buckets: components["schemas"]["UsageBucketDto"][];
             totals: components["schemas"]["UsageTotalsDto"];
+            /** @description Present when grouping by scope or workflow. One entry per scope or workflow id in `buckets`, saying whether you can access it. Unattributed usage (`group_value` `""`) and the Super scope (`0`) are not scopes or workflows and have no entry. A restricted or deleted entry exposes only its id and owner. */
+            entities?: components["schemas"]["UsageEntityDto"][];
         };
         ListUsageUsersResponseDto: {
             /** @description Distinct acting-user emails in the window. */
@@ -6198,6 +6200,21 @@ export interface components {
             /** @description Credits consumed in this bucket. */
             credits: number;
         };
+        UsageEntityDto: {
+            /** @description Scope or workflow id, as it appears in `group_value`. */
+            id: string;
+            /** @description `accessible`: you can use it. `restricted`: it exists but you are not allowed to use it. `deleted`: it was deleted or no longer exists. */
+            status: components["schemas"]["UsageEntityStatus"];
+            /** @description User id of the owner of the scope or workflow, when it has one. */
+            owner_user_id: string | null;
+            /** @description Email of the owner of the scope or workflow, when it has one. */
+            owner_email: string | null;
+        };
+        /**
+         * @description `accessible`: you can use it. `restricted`: it exists but you are not allowed to use it. `deleted`: it was deleted or no longer exists.
+         * @enum {string}
+         */
+        UsageEntityStatus: "accessible" | "restricted" | "deleted";
         UsageTotalsDto: {
             call_count: number;
             input_tokens: number;

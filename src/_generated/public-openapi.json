@@ -19896,7 +19896,7 @@
     },
     "/api/v1/usage": {
       "get": {
-        "description": "Returns time-bucketed LLM call counts and input/output tokens by model over the `[since, until)` window. `rollup` selects hour or day buckets. Scoped to your organization.\n\n**Requires:** `usage:read`",
+        "description": "Returns time-bucketed LLM call counts and input/output tokens by model over the `[since, until)` window. `rollup` selects hour or day buckets. When grouping by scope or workflow, `entities` says whether you can access each one. Scoped to your organization.\n\n**Requires:** `usage:read`",
         "operationId": "UsageController_list",
         "parameters": [
           {
@@ -30931,6 +30931,13 @@
           },
           "totals": {
             "$ref": "#/components/schemas/UsageTotalsDto"
+          },
+          "entities": {
+            "description": "Present when grouping by scope or workflow. One entry per scope or workflow id in `buckets`, saying whether you can access it. Unattributed usage (`group_value` `\"\"`) and the Super scope (`0`) are not scopes or workflows and have no entry. A restricted or deleted entry exposes only its id and owner.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageEntityDto"
+            }
           }
         },
         "required": [
@@ -33515,6 +33522,48 @@
           "output_tokens",
           "credits"
         ]
+      },
+      "UsageEntityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Scope or workflow id, as it appears in `group_value`."
+          },
+          "status": {
+            "description": "`accessible`: you can use it. `restricted`: it exists but you are not allowed to use it. `deleted`: it was deleted or no longer exists.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageEntityStatus"
+              }
+            ]
+          },
+          "owner_user_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "User id of the owner of the scope or workflow, when it has one."
+          },
+          "owner_email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Email of the owner of the scope or workflow, when it has one."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "owner_user_id",
+          "owner_email"
+        ]
+      },
+      "UsageEntityStatus": {
+        "type": "string",
+        "enum": [
+          "accessible",
+          "restricted",
+          "deleted"
+        ],
+        "description": "`accessible`: you can use it. `restricted`: it exists but you are not allowed to use it. `deleted`: it was deleted or no longer exists."
       },
       "UsageTotalsDto": {
         "type": "object",
