@@ -15,7 +15,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
-- **`qualityScore` on a context item.** Context item reads include `qualityScore`, from 0 to 1: `0` means answers do not use the item, `null` means it has no score and is used. Read-only; omitted by readers that do not return it.
+- **`qualityScore` on a context item.** Context item reads include `qualityScore`, from 0 to 1: `0` means answers do not use the item unless a user approved it (`userFeedback` is `positive`), `null` means it has no score and is used. Read-only; omitted by readers that do not return it.
 - **`entities` on a usage report.** `usage.list()` reports, which break usage down by scope, include `entities` (`UsageEntity`): one entry per scope id in `buckets`, with `status` (`accessible`, `restricted` or `deleted`) and the owner's `owner_user_id` and `owner_email` when it has one. A restricted or deleted entry exposes only its id and owner. Absent on responses from older servers.
 - **Personal tools in a toolset.** `PlatformToolsetEntry.personal` (`{ actions, rules? }`, beside `byConnection`) grants actions on the personal connection of whoever runs the skill. A runner who has not connected the platform is asked to connect it in chat, or gets a tool error elsewhere; nobody else's connection is used. Only platforms people connect personally (Gmail, Google Calendar, Google Drive and others) take it.
 - **`personal` MCP exposure family.** `McpExposureFamily` includes `personal`: the MCP exposure catalog lists a platform's personal grant as one row (`toolset_personal:<platform>`, with `toolset_action:<platform>:personal:<action>` per tool) that runs on the own personal connection of whoever calls it.

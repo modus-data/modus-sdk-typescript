@@ -3254,7 +3254,7 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             /**
-             * @description How far answers may rely on the item, from 0 to 1. `0` means the item is not used to answer questions; `null` means it has no score and is used.
+             * @description How far answers may rely on the item, from 0 to 1. `0` means the item is not used to answer questions unless `userFeedback` is `positive`; `null` means it has no score and is used.
              * @example null
              */
             qualityScore?: number | null;
