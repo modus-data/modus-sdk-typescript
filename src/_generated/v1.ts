@@ -3253,6 +3253,11 @@ export interface components {
             lastUpdateMetadata?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * @description How far answers may rely on the item, from 0 to 1. `0` means the item is not used to answer questions; `null` means it has no score and is used.
+             * @example null
+             */
+            qualityScore?: number | null;
             /** @description Present for notes, saved queries, links and uploaded files. */
             access?: components["schemas"]["ContextItemAccessDto"];
             /** @description Present for notes, saved queries, links and uploaded files. */

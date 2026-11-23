@@ -27428,6 +27428,14 @@
               "timestamp": "2026-05-11T10:00:00.000Z"
             }
           },
+          "qualityScore": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How far answers may rely on the item, from 0 to 1. `0` means the item is not used to answer questions; `null` means it has no score and is used.",
+            "example": null
+          },
           "access": {
             "description": "Present for notes, saved queries, links and uploaded files.",
             "allOf": [
