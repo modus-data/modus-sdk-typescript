@@ -3462,7 +3462,7 @@ export interface components {
              */
             entityType?: string;
             /**
-             * @description Human-readable description.
+             * @description Human-readable description. A non-blank description is kept, trimmed of surrounding whitespace; omit it or send a blank one and Modus generates one.
              * @example Enterprise contract renewal metadata from the internal billing system.
              */
             description?: string;
