@@ -29,6 +29,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Changed
 
+- **MAJOR:** Custom context relation types `mentions` and `defines` are reserved for system-managed entity links and cannot be written through `customItems.createRelations()`.
 - **Custom context item writes work for every organization.** `customItems` writes no longer reject with `PermissionDeniedError` ("Custom context item writes are not enabled"); a token with `context:write` is all they need.
 - **`workflows.chat()` runs a workflow without a message or a model.** `message` defaults to `''` and `options` is optional, so `await client.workflows.chat(workflowId)` triggers a run with no input, like Run Now in the app. `workflows.runs.create()` accepts a body without `message` or `sessionId` too.
 - A scope save that adds a personal connection's UUID to `<platform>.byConnection`, or adds actions to one stored there, is refused with 422 (`UnprocessableError`, rule `toolset.personal_connection`); grant it with `personal` instead. Sending a stored entry back unchanged, or with fewer actions, still saves.
