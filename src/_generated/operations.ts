@@ -27,17 +27,6 @@ export const OPERATIONS = {
     responseSchema: "ListConnectionsResponseDto",
     idempotent: false,
   },
-  "ConnectionsController_listSelections": {
-    method: "GET",
-    path: "/api/v1/connections/{connectionId}/selections",
-    service: "modus-api",
-    serverUrl: "https://api.getmodus.com",
-    pathParams: ["connectionId"],
-    queryParams: ["pageToken","pageSize"],
-    requestSchema: null,
-    responseSchema: "ListConnectionSelectionsResponseDto",
-    idempotent: false,
-  },
   "ContextCreatorsController_createLink": {
     method: "POST",
     path: "/api/v1/context/links",
