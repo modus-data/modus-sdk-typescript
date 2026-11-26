@@ -1005,7 +1005,7 @@
         ]
       }
     },
-    "/api/v1/context/custom-items/batchDelete": {
+    "/api/v1/context/custom-items/batch-delete": {
       "post": {
         "description": "Soft-deletes custom context items under `sourceId`, optionally narrowed by `collectionId` / `externalId`; integration items are never touched. Deletes only the targeted node unless `cascade`; `kind` picks entity or `entity_samples`. Up to 1000 items per call: when `truncated`, call again with `nextCursor`.\n\n**Requires:** `context:write`",
         "operationId": "CustomContextItemsController_batchDelete",
@@ -6424,7 +6424,7 @@
         ]
       }
     },
-    "/api/v1/context/files/uploadFromUrl": {
+    "/api/v1/context/files/upload-from-url": {
       "post": {
         "description": "Fetches one file from a URL (SSRF-guarded, redirects re-validated, 50MB cap, same MIME allow-list as `uploadUrl`) and lands it as durable context — status `processing`, with parsing continuing async. One URL = one object; no directory crawl. Rejects (422) a bad URL, MIME type, or size; other fetch failures are 502.\n\n**Requires:** `context:write`",
         "operationId": "ContextFilesController_uploadFromUrl",
@@ -6663,7 +6663,7 @@
         ]
       }
     },
-    "/api/v1/context/files/uploadFromUrls": {
+    "/api/v1/context/files/upload-from-urls": {
       "post": {
         "description": "Fetches up to 100 files from external URLs (same 50MB/MIME allow-list as the single-URL endpoint). Always returns 200 — a blocked/bad URL or a fetch/validation failure only fails its own entry (`failed[]`), never the whole request. Structural problems (empty `urls`, over 100 entries) reject the whole request (422).\n\n**Requires:** `context:write`",
         "operationId": "ContextFilesController_uploadFromUrls",
@@ -6892,7 +6892,7 @@
         ]
       }
     },
-    "/api/v1/context/files/uploadUrl": {
+    "/api/v1/context/files/upload-url": {
       "post": {
         "description": "Issues a presigned S3 PUT URL for one file and tracks the upload until it lands. Rejects (422) files over 50MB or a MIME type outside PDF, images, text, Office/OpenDocument, audio, and video.\n\n**Requires:** `context:write`",
         "operationId": "ContextFilesController_uploadUrl",
@@ -7115,7 +7115,7 @@
         ]
       }
     },
-    "/api/v1/context/files/uploadUrls": {
+    "/api/v1/context/files/upload-urls": {
       "post": {
         "description": "Issues presigned S3 PUT URLs for up to 100 files (same 50MB/MIME allow-list as the single-file endpoint). Always returns 200 — a bad MIME type or oversize file only fails its own entry (`failed[]`), never the whole request. Structural problems (empty `files`, over 100 entries) reject the whole request (422).\n\n**Requires:** `context:write`",
         "operationId": "ContextFilesController_uploadUrls",
@@ -12361,7 +12361,7 @@
         ]
       }
     },
-    "/api/v1/scopes/{id}/applySelectionOps": {
+    "/api/v1/scopes/{id}/apply-selection-ops": {
       "post": {
         "description": "Applies `ops` to the scope draft. Preview first with `validateOnly: true`: it writes nothing and returns the selection that would be saved, marked `validateOnly: true` so it cannot be mistaken for a commit. The server derives tool grants. Use `setConnectionPreferences`; root ops are deprecated.\n\n**Requires:** `scopes:write`",
         "operationId": "ScopesController_applySelectionOps",

@@ -9,6 +9,10 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+### Changed
+
+- File uploads (`context.files` upload-url, upload-urls, upload-from-url, upload-from-urls), `customItems.batchDelete` and `scopes.applySelectionOps` now call kebab-case paths (`/upload-url`, `/batch-delete`, `/apply-selection-ops`, ...). The camelCase paths are removed; no external caller used them in 30 days of production access logs.
+
 ### Removed
 
 - **MAJOR:** `connections.listSelections()` and `connections.iterSelections()` and the `ConnectionSelection` type are removed; the endpoint behind them is gone. A scope's `connectionSet` entry names parts through `preferences`.

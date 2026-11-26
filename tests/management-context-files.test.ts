@@ -48,7 +48,7 @@ describe('ManagementContextFilesResource raw operations', () => {
       fileSize: 3,
     })
     expect(slot.uploadId).toBe('upload-a.txt')
-    expect(String(fetch.mock.calls[0]?.[0])).toContain('/api/v1/context/files/uploadUrl')
+    expect(String(fetch.mock.calls[0]?.[0])).toContain('/api/v1/context/files/upload-url')
     expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
       fileName: 'a.txt',
       contentType: 'text/plain',
@@ -114,7 +114,7 @@ describe('ManagementContextFilesResource.upload', () => {
     let finalizeCalls = 0
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrl')) return jsonResponse(slotFor('report.txt'))
+      if (url.includes('/upload-url')) return jsonResponse(slotFor('report.txt'))
       if (url.endsWith('/finalize') && !url.endsWith('/context/files/finalize')) {
         finalizeCalls++
         expect(JSON.parse(String(init?.body))).toEqual({ fileName: 'report.txt' })
@@ -155,7 +155,7 @@ describe('ManagementContextFilesResource.upload', () => {
     let putHeaders: HeadersInit | undefined
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrl')) return jsonResponse({ ...slotFor('report.txt'), headers: slotHeaders })
+      if (url.includes('/upload-url')) return jsonResponse({ ...slotFor('report.txt'), headers: slotHeaders })
       if (url.endsWith('/finalize')) return jsonResponse({ uploadId: 'upload-report.txt', status: 'processing' })
       if (url.startsWith(S3_HOST)) {
         putHeaders = init?.headers
@@ -173,7 +173,7 @@ describe('ManagementContextFilesResource.upload', () => {
     await writeFile(filePath, 'hello world')
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrl')) return jsonResponse(slotFor('report.txt'))
+      if (url.includes('/upload-url')) return jsonResponse(slotFor('report.txt'))
       if (url.endsWith('/finalize') && !url.endsWith('/context/files/finalize')) {
         expect(JSON.parse(String(init?.body))).toEqual({ fileName: 'report.txt', folderPath: 'reports/2026' })
         return jsonResponse({ uploadId: 'upload-report.txt', status: 'processing' })
@@ -201,7 +201,7 @@ describe('ManagementContextFilesResource.upload', () => {
     await writeFile(filePath, 'hi')
     const fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url.includes('/uploadUrl')) return jsonResponse(slotFor('report.txt'))
+      if (url.includes('/upload-url')) return jsonResponse(slotFor('report.txt'))
       if (url.startsWith(S3_HOST)) return new Response('forbidden', { status: 403 })
       return new Response('not found', { status: 404 })
     })
@@ -232,7 +232,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     const finalizeBodies: Array<{ uploads: Array<{ uploadId: string; fileName: string; folderPath?: string }> }> = []
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: Array<{ fileName: string }> }
         return jsonResponse({ uploaded: body.files.map((f) => slotFor(f.fileName)), failed: [] })
       }
@@ -266,7 +266,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     const finalizeBodies: Array<{ uploads: Array<{ uploadId: string; fileName: string; folderPath?: string }> }> = []
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: Array<{ fileName: string }> }
         return jsonResponse({ uploaded: body.files.map((f) => slotFor(f.fileName)), failed: [] })
       }
@@ -299,7 +299,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     const finalizeBodies: Array<{ uploads: Array<{ uploadId: string; fileName: string; folderPath?: string }> }> = []
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: Array<{ fileName: string }> }
         return jsonResponse({ uploaded: body.files.map((f) => slotFor(f.fileName)), failed: [] })
       }
@@ -330,7 +330,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     const finalizeBodies: Array<{ uploads: Array<{ uploadId: string; fileName: string; folderPath?: string }> }> = []
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: Array<{ fileName: string }> }
         return jsonResponse({ uploaded: body.files.map((f) => slotFor(f.fileName)), failed: [] })
       }
@@ -367,7 +367,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     const finalizeBodies: Array<{ uploads: Array<{ uploadId: string; fileName: string; folderPath?: string }> }> = []
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: Array<{ fileName: string }> }
         return jsonResponse({ uploaded: body.files.map((f) => slotFor(f.fileName)), failed: [] })
       }
@@ -408,7 +408,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     let sentDestination: string | undefined
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         return jsonResponse({ uploaded: [slotFor('a.txt')], failed: [] })
       }
       if (url.includes('/context/files/finalize')) {
@@ -440,7 +440,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     const uploadUrlCalls: string[] = []
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: { fileName: string }[] }
         uploadUrlCalls.push(...body.files.map((f) => f.fileName))
         return jsonResponse({
@@ -480,7 +480,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     const batchSizes: number[] = []
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: { fileName: string }[] }
         batchSizes.push(body.files.length)
         return jsonResponse({
@@ -520,7 +520,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     let maxInFlight = 0
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: { fileName: string }[] }
         return jsonResponse({
           uploaded: body.files.map((f) => slotFor(f.fileName)),
@@ -562,7 +562,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
 
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: { fileName: string }[] }
         return jsonResponse({
           uploaded: body.files.map((f) => slotFor(f.fileName)),
@@ -604,7 +604,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
 
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: { fileName: string }[] }
         const badIndex = body.files.findIndex((f) => f.fileName === 'bad.exe')
         return jsonResponse({
@@ -644,7 +644,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
 
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         const body = JSON.parse(String(init?.body)) as { files: { fileName: string }[] }
         return jsonResponse({
           uploaded: body.files.map((f) => slotFor(f.fileName)),
@@ -679,7 +679,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
 
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         return jsonResponse({
           uploaded: [slotFor('good.txt')],
           failed: [{ index: 0, fileName: 'bad.exe', error: 'File type not allowed' }],
@@ -714,7 +714,7 @@ describe('ManagementContextFilesResource.uploadDir', () => {
 
     const fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url.includes('/uploadUrls')) {
+      if (url.includes('/upload-urls')) {
         return jsonResponse({
           uploaded: [],
           failed: [

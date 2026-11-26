@@ -187,7 +187,7 @@ describe('CustomContextItemsResource', () => {
     })
 
     const [url, init] = fetch.mock.calls[0] ?? []
-    expect(String(url)).toContain('/api/v1/context/custom-items/batchDelete')
+    expect(String(url)).toContain('/api/v1/context/custom-items/batch-delete')
     expect(init?.method).toBe('POST')
     expect(JSON.parse(String(init?.body))).toEqual({
       sourceId: 'billing-db',

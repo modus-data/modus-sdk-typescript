@@ -39,7 +39,7 @@ describe('@getmodus/sdk scaffold', () => {
     expect(Object.keys(OPERATIONS).length).toBe(128)
     expect(OPERATIONS.ScopesController_applySelectionOps).toMatchObject({
       method: 'POST',
-      path: '/api/v1/scopes/{id}/applySelectionOps',
+      path: '/api/v1/scopes/{id}/apply-selection-ops',
       service: 'modus-api',
     })
     expect(OPERATIONS.ScopeContextComposeController_compose).toMatchObject({

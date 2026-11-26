@@ -76,7 +76,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/custom-items/batchDelete": {
+    "/api/v1/context/custom-items/batch-delete": {
         parameters: {
             query?: never;
             header?: never;
@@ -536,7 +536,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/files/uploadFromUrl": {
+    "/api/v1/context/files/upload-from-url": {
         parameters: {
             query?: never;
             header?: never;
@@ -558,7 +558,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/files/uploadFromUrls": {
+    "/api/v1/context/files/upload-from-urls": {
         parameters: {
             query?: never;
             header?: never;
@@ -580,7 +580,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/files/uploadUrl": {
+    "/api/v1/context/files/upload-url": {
         parameters: {
             query?: never;
             header?: never;
@@ -602,7 +602,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/files/uploadUrls": {
+    "/api/v1/context/files/upload-urls": {
         parameters: {
             query?: never;
             header?: never;
@@ -1051,7 +1051,7 @@ export interface paths {
         patch: operations["ScopesController_update"];
         trace?: never;
     };
-    "/api/v1/scopes/{id}/applySelectionOps": {
+    "/api/v1/scopes/{id}/apply-selection-ops": {
         parameters: {
             query?: never;
             header?: never;

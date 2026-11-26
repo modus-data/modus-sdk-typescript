@@ -106,7 +106,7 @@ export const OPERATIONS = {
   },
   "ContextFilesController_uploadFromUrl": {
     method: "POST",
-    path: "/api/v1/context/files/uploadFromUrl",
+    path: "/api/v1/context/files/upload-from-url",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
@@ -117,7 +117,7 @@ export const OPERATIONS = {
   },
   "ContextFilesController_uploadFromUrls": {
     method: "POST",
-    path: "/api/v1/context/files/uploadFromUrls",
+    path: "/api/v1/context/files/upload-from-urls",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
@@ -128,7 +128,7 @@ export const OPERATIONS = {
   },
   "ContextFilesController_uploadUrl": {
     method: "POST",
-    path: "/api/v1/context/files/uploadUrl",
+    path: "/api/v1/context/files/upload-url",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
@@ -139,7 +139,7 @@ export const OPERATIONS = {
   },
   "ContextFilesController_uploadUrls": {
     method: "POST",
-    path: "/api/v1/context/files/uploadUrls",
+    path: "/api/v1/context/files/upload-urls",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
@@ -260,7 +260,7 @@ export const OPERATIONS = {
   },
   "CustomContextItemsController_batchDelete": {
     method: "POST",
-    path: "/api/v1/context/custom-items/batchDelete",
+    path: "/api/v1/context/custom-items/batch-delete",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
@@ -975,7 +975,7 @@ export const OPERATIONS = {
   },
   "ScopesController_applySelectionOps": {
     method: "POST",
-    path: "/api/v1/scopes/{id}/applySelectionOps",
+    path: "/api/v1/scopes/{id}/apply-selection-ops",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: ["id"],
