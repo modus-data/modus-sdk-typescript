@@ -3,12 +3,13 @@ import type { ModusOptions } from '../_config.js'
 import { ManagementWorkflowsResource } from './workflows/agents.js'
 import { ManagementContextResource } from './context/context.js'
 import { ManagementScopesResource } from './scopes/skills.js'
+import { ManagementAuditEventsResource } from './audit-events.js'
 import { ManagementUsageResource } from './usage.js'
 import { ManagementToolsResource } from './tools.js'
 import { ManagementUsersResource } from './users.js'
 
 /**
- * Configure scopes, workflows, context, usage, tools, and users.
+ * Configure scopes, workflows, context, usage, audit events, tools, and users.
  *
  * Call path: `const mgmt = new ModusManagement(...)` then `mgmt.scopes`, `mgmt.context`, …
  *
@@ -19,6 +20,7 @@ export class ModusManagement extends ModusClientBase {
   readonly workflows: ManagementWorkflowsResource
   readonly context: ManagementContextResource
   readonly usage: ManagementUsageResource
+  readonly auditEvents: ManagementAuditEventsResource
   readonly tools: ManagementToolsResource
   readonly users: ManagementUsersResource
 
@@ -28,6 +30,7 @@ export class ModusManagement extends ModusClientBase {
     this.workflows = new ManagementWorkflowsResource(this.http, this.config)
     this.context = new ManagementContextResource(this.http, this.config)
     this.usage = new ManagementUsageResource(this.http, this.config)
+    this.auditEvents = new ManagementAuditEventsResource(this.http, this.config)
     this.tools = new ManagementToolsResource(this.http, this.config)
     this.users = new ManagementUsersResource(this.http, this.config)
   }
@@ -58,6 +61,8 @@ export type { ManagementContextItemsResource } from './context/items.js'
 export type { BatchUploadOptions, ManagementContextFilesResource } from './context/files.js'
 export type { ManagementDashboardElementsResource, ManagementDashboardsResource } from './context/dashboards.js'
 export type { ManagementUsageResource } from './usage.js'
+export type { ManagementAuditEventsResource } from './audit-events.js'
+export type { AuditEvent, AuditEventOrder } from './types/audit-events.js'
 export type { ManagementToolsResource } from './tools.js'
 export type { ManagementUsersResource, MemberGroup, OrgMember } from './users.js'
 export type {

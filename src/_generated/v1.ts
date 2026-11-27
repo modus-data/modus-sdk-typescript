@@ -4,6 +4,94 @@
  */
 
 export interface paths {
+    "/api/v1/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List audit events
+         * @description Returns who did what and when in your organization, newest first by default. Events are kept for 92 days. Filter by time range, actor, action or resource; every filter matches exactly. Order with `orderBy=occurredAt asc` or `occurredAt desc`. Requires an owner or admin, or a token granted `audit:read`.
+         *
+         *     **Requires:** `audit:read`
+         */
+        get: operations["AuditEventsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-events/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count audit events
+         * @description Returns how many events an export of the same time range (at most 92 days) and filters would hold, counted no further than `exportLimit + 1`: a `count` above `exportLimit` means more than `exportLimit` events match and the export would be refused. Requires an owner or admin, or a token granted `audit:read`.
+         *
+         *     **Requires:** `audit:read`
+         */
+        get: operations["AuditEventsController_count"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-events/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export audit events
+         * @description Downloads up to 92 days of events as a CSV or JSON file; CSV flattens `context` into columns such as `context.ip`. Over 50,000 matching events is a 400: narrow the range or add a filter. The export is itself recorded. Requires an owner or admin, or a token granted `audit:read`.
+         *
+         *     **Requires:** `audit:read`
+         */
+        post: operations["AuditEventsController_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-events/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List audit event filter values
+         * @description Returns the distinct actions and actors of the events in a time window (at most 92 days), up to 200 of each, to offer as choices for the `action` and `actorId` filters. Requires an owner or admin, or a token granted `audit:read`.
+         *
+         *     **Requires:** `audit:read`
+         */
+        get: operations["AuditEventsController_facets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/connections": {
         parameters: {
             query?: never;
@@ -2675,6 +2763,122 @@ export interface components {
             /** @description When true, run every check a commit would and return the scope that would be saved, without writing it. The response carries `connectionSet`, `toolset` and `contextSelections` as they would be stored, with secret header values withheld and no secret minted, and is marked `validateOnly: true` at the top level. Every other field keeps its stored value, so a preview still needs a second call without `validateOnly` to save. */
             validateOnly?: boolean;
         };
+        AuditActorDto: {
+            /**
+             * @description Whether a person or a service account acted.
+             * @example user
+             */
+            type: components["schemas"]["AuditActorType"];
+            /**
+             * @description Identifier of the person or service account.
+             * @example user_2abc
+             */
+            id: string;
+            /**
+             * @description Email or service-account name when the action happened.
+             * @example ada@example.com
+             */
+            name: string;
+        };
+        /**
+         * @description Whether a person or a service account acted.
+         * @enum {string}
+         */
+        AuditActorType: "user" | "service_account";
+        AuditContextDto: {
+            /**
+             * @description Address the request came from.
+             * @example 203.0.113.7
+             */
+            ip?: string;
+            /**
+             * @description Browser or HTTP client string the request came with.
+             * @example modus-cli/1.4.0
+             */
+            userAgent?: string;
+            /**
+             * @description Identifier of the request, for support.
+             * @example req_01HZX
+             */
+            requestId?: string;
+            /**
+             * @description The client the request named: `spa`, `cli`, `sdk-ts`, `sdk-py` or `mcp`; or the MCP client application, for an action taken through MCP.
+             * @example sdk-ts
+             */
+            client?: string;
+            /**
+             * @description How the actor authenticated: `browser` (a web session), `pat` (a personal access token), `sat` (a service-account token) or `oauth` (an OAuth access token).
+             * @example pat
+             */
+            credential?: components["schemas"]["AuditCredential"];
+            /**
+             * @description Identifier of the token used, never its value. Absent for a web session.
+             * @example a3f1c2d4-5b6e-4f70-8a91-0b2c3d4e5f60
+             */
+            tokenId?: string;
+            /**
+             * @description The API route the action went through.
+             * @example POST /v1/scopes/{id}/deploy
+             */
+            route?: string;
+        };
+        /**
+         * @description How the actor authenticated: `browser` (a web session), `pat` (a personal access token), `sat` (a service-account token) or `oauth` (an OAuth access token).
+         * @enum {string}
+         */
+        AuditCredential: "browser" | "pat" | "sat" | "oauth";
+        AuditEventCountResponseDto: {
+            /**
+             * @description How many events match, counted no further than `exportLimit + 1`: a count above `exportLimit` means more than `exportLimit` match.
+             * @example 12345
+             */
+            count: number;
+            /**
+             * @description The most events one export holds.
+             * @example 50000
+             */
+            exportLimit: number;
+        };
+        AuditEventDto: {
+            /**
+             * @description Unique, time-ordered event identifier.
+             * @example 0192f3a4-7c1e-7a55-9d3e-2f1b6c8a9d10
+             */
+            id: string;
+            /**
+             * @description When the action happened, RFC 3339.
+             * @example 2026-11-20T09:15:30.123Z
+             */
+            occurredAt: string;
+            /**
+             * @description What was done, as a dotted name.
+             * @example scopes.deploy
+             */
+            action: string;
+            /**
+             * @description The id of what the action was done to; the action names its kind. Absent when there is no target.
+             * @example sk_12
+             */
+            resource?: string;
+            actor: components["schemas"]["AuditActorDto"];
+            context: components["schemas"]["AuditContextDto"];
+        };
+        /**
+         * @description File format. CSV flattens `actor` and `context` into columns such as `context.ip`.
+         * @enum {string}
+         */
+        AuditExportFormat: "csv" | "json";
+        AuditFacetsResponseDto: {
+            /**
+             * @description The distinct actions in the window, up to 200.
+             * @example [
+             *       "scopes.deploy"
+             *     ]
+             */
+            actions: string[];
+            /** @description The distinct actors in the window, up to 200, each with the name it had at its latest event. */
+            actors: components["schemas"]["AuditActorDto"][];
+        };
         AutomationRunListItemDto: {
             /**
              * @description Composite run identifier (`workflowId:temporalRunId`).
@@ -4359,6 +4563,32 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        ExportAuditEventsDto: {
+            /**
+             * Format: date-time
+             * @description Export events at or after this time (RFC 3339).
+             */
+            from: string;
+            /**
+             * Format: date-time
+             * @description Export events before this time (RFC 3339); exclusive. At most 92 days after `from`.
+             */
+            to: string;
+            /** @description File format. CSV flattens `actor` and `context` into columns such as `context.ip`. */
+            format: components["schemas"]["AuditExportFormat"];
+            /** @description Only events by any of these actor ids. Repeat the parameter for several values. */
+            actorId?: string[];
+            /** @description Only events with any of these exact actions, e.g. `scopes.deploy`. Repeat the parameter for several values. */
+            action?: string[];
+            /** @description Only events on exactly this resource id. */
+            resource?: string;
+            /** @description Only events by an actor of any of these types. Repeat the parameter for several values. */
+            actorType?: ("user" | "service_account")[];
+            /** @description Only events authenticated with any of these credentials. Repeat the parameter for several values. */
+            credential?: ("browser" | "pat" | "sat" | "oauth")[];
+            /** @description Only events from any of these client kinds. Repeat the parameter for several values. */
+            client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp")[];
+        };
         FailedFinalizeDto: {
             /**
              * @description Index of the failing entry in the request `uploads` array.
@@ -4599,6 +4829,12 @@ export interface components {
             /** @description Page of workflows the caller can at least `use`. Workflows the caller cannot see are filtered out (not enumerated). */
             workflows: components["schemas"]["WorkflowDto"][];
             /** @description Opaque token for the next page; `null` when this was the last page. Pass as `pageToken` on the next request. */
+            nextPageToken: string | null;
+        };
+        ListAuditEventsResponseDto: {
+            /** @description One page of audit events. */
+            auditEvents: components["schemas"]["AuditEventDto"][];
+            /** @description Opaque token for the next page; `null` on the last page. Pass as `pageToken`, with the same filters and `orderBy`. */
             nextPageToken: string | null;
         };
         ListAutomationRunsResponseDto: {
@@ -6881,6 +7117,691 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AuditEventsController_list: {
+        parameters: {
+            query?: {
+                /** @description Only events at or after this time (RFC 3339). */
+                from?: string;
+                /** @description Only events before this time (RFC 3339); exclusive. */
+                to?: string;
+                /** @description Only events by any of these actor ids. Repeat the parameter for several values. */
+                actorId?: string[];
+                /** @description Only events with any of these exact actions, e.g. `scopes.deploy`. Repeat the parameter for several values. */
+                action?: string[];
+                /** @description Only events on exactly this resource id. */
+                resource?: string;
+                /** @description Only events by an actor of any of these types. Repeat the parameter for several values. */
+                actorType?: ("user" | "service_account")[];
+                /** @description Only events authenticated with any of these credentials. Repeat the parameter for several values. */
+                credential?: ("browser" | "pat" | "sat" | "oauth")[];
+                /** @description Only events from any of these client kinds. Repeat the parameter for several values. */
+                client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp")[];
+                /** @description `occurredAt asc` or `occurredAt desc` (default). */
+                orderBy?: string;
+                /** @description Events per page, 1 to 200. Defaults to 50. */
+                pageSize?: number;
+                /** @description Opaque token from a previous response's `nextPageToken`. */
+                pageToken?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListAuditEventsResponseDto"];
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuditEventsController_count: {
+        parameters: {
+            query: {
+                /** @description Only events by any of these actor ids. Repeat the parameter for several values. */
+                actorId?: string[];
+                /** @description Only events with any of these exact actions, e.g. `scopes.deploy`. Repeat the parameter for several values. */
+                action?: string[];
+                /** @description Only events on exactly this resource id. */
+                resource?: string;
+                /** @description Only events by an actor of any of these types. Repeat the parameter for several values. */
+                actorType?: ("user" | "service_account")[];
+                /** @description Only events authenticated with any of these credentials. Repeat the parameter for several values. */
+                credential?: ("browser" | "pat" | "sat" | "oauth")[];
+                /** @description Only events from any of these client kinds. Repeat the parameter for several values. */
+                client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp")[];
+                /** @description Count events at or after this time (RFC 3339). */
+                from: string;
+                /** @description Count events before this time (RFC 3339); exclusive. At most 92 days after `from`. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventCountResponseDto"];
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuditEventsController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportAuditEventsDto"];
+            };
+        };
+        responses: {
+            /** @description The file, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/json": string;
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The resource does not exist, or you do not have access to it (`code: NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "status": "ALREADY_EXISTS",
+                     *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "status": "ALREADY_EXISTS",
+                     *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "PAYLOAD_TOO_LARGE",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Request body exceeds the 1 MiB limit.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request was well-formed but failed a business rule (`code: VALIDATION`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Updates that would revoke your own access are not allowed.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Updates that would revoke your own access are not allowed.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuditEventsController_facets: {
+        parameters: {
+            query: {
+                /** @description Read values from events at or after this time (RFC 3339). */
+                from: string;
+                /** @description Read values from events before this time (RFC 3339); exclusive. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditFacetsResponseDto"];
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     ConnectionsController_list: {
         parameters: {
             query?: {
