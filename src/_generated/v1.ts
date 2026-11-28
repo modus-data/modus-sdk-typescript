@@ -2802,10 +2802,15 @@ export interface components {
              */
             requestId?: string;
             /**
-             * @description The client the request named: `spa`, `cli`, `sdk-ts`, `sdk-py` or `mcp`; or the MCP client application, for an action taken through MCP.
+             * @description The client the request named: `spa`, `cli`, `sdk-ts`, `sdk-py` or `mcp`.
              * @example sdk-ts
              */
             client?: string;
+            /**
+             * @description The MCP client application, for an action taken through MCP.
+             * @example Claude Desktop
+             */
+            clientName?: string;
             /**
              * @description How the actor authenticated: `browser` (a web session), `pat` (a personal access token), `sat` (a service-account token) or `oauth` (an OAuth access token).
              * @example pat

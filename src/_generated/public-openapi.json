@@ -27356,7 +27356,12 @@
           "client": {
             "type": "string",
             "example": "sdk-ts",
-            "description": "The client the request named: `spa`, `cli`, `sdk-ts`, `sdk-py` or `mcp`; or the MCP client application, for an action taken through MCP."
+            "description": "The client the request named: `spa`, `cli`, `sdk-ts`, `sdk-py` or `mcp`."
+          },
+          "clientName": {
+            "type": "string",
+            "example": "Claude Desktop",
+            "description": "The MCP client application, for an action taken through MCP."
           },
           "credential": {
             "example": "pat",
