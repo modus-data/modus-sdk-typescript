@@ -2,7 +2,6 @@ import type { components } from '../_generated/v1.js'
 
 export type AgentRunListItem = components['schemas']['AutomationRunListItemDto']
 export type AgentRun = components['schemas']['GetAutomationRunResponseDto']
-export type AgentRunListPage = components['schemas']['ListAutomationRunsResponseDto']
 /** A new run's body: `sessionId` is optional, because the SDK starts a new conversation when it is omitted. */
 type NewRunBody<T extends { sessionId: string }> = Omit<T, 'sessionId'> & { sessionId?: string }
 export type AgentRunCreateRequest = components['schemas']['AgentRunDto']
