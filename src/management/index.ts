@@ -75,6 +75,8 @@ export type { CreatedContextItem } from '../types/context.js'
 export type { ToolCatalogEntry } from '../types/tools.js'
 export type {
   UsageBucket,
+  UsageEntity,
+  UsageEntityStatus,
   UsageReport,
   UsageRollup,
   UsageTotals,

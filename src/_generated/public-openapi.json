@@ -259,186 +259,6 @@
         ]
       }
     },
-    "/api/v1/connections/{connectionId}/selections": {
-      "get": {
-        "description": "Returns a page of selectable units on a connection you can use. An unknown or inaccessible connection returns 404. Pass `nextPageToken` as `pageToken` for the next page.\n\n**Requires:** `context:read`",
-        "operationId": "ConnectionsController_listSelections",
-        "parameters": [
-          {
-            "name": "connectionId",
-            "required": true,
-            "in": "path",
-            "description": "Integration connection UUID.",
-            "schema": {
-              "example": "7a3f9d2c-1111-4000-a000-000000000abc",
-              "type": "string"
-            }
-          },
-          {
-            "name": "pageToken",
-            "required": false,
-            "in": "query",
-            "description": "Opaque page token from a previous response's `nextPageToken`. Omit for the first page.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "pageSize",
-            "required": false,
-            "in": "query",
-            "description": "Max items per page. Defaults to 25. Values outside 1..100 are clamped to that range.",
-            "schema": {
-              "example": 25,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListConnectionSelectionsResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "BAD_REQUEST",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Invalid value for query parameter `pageSize`.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "status": "UNAUTHENTICATED",
-                    "message": "Missing or invalid access token.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "FORBIDDEN",
-                    "status": "PERMISSION_DENIED",
-                    "message": "Missing required scope(s) for this operation.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
-                    "info": {
-                      "missing": [
-                        "<required-scope>"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "NOT_FOUND",
-                    "status": "NOT_FOUND",
-                    "message": "Resource not found.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "status": "RESOURCE_EXHAUSTED",
-                    "message": "Too many requests. Please retry after a short delay.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "status": "INTERNAL",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "List selectable units of a connection",
-        "tags": [
-          "Connections"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-scopes": [
-          "context:read"
-        ],
-        "x-modus-service": "modus-api",
-        "servers": [
-          {
-            "url": "https://api.getmodus.com"
-          }
-        ]
-      }
-    },
     "/api/v1/context/custom-items": {
       "get": {
         "description": "Returns a page of customer-created custom context items. Pass `nextPageToken` as `pageToken` to fetch the next page.\n\n**Requires:** `context:read`",
@@ -788,7 +608,7 @@
             }
           },
           "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.\n\nAlso returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.",
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -798,8 +618,13 @@
                   "error": {
                     "code": "FORBIDDEN",
                     "status": "PERMISSION_DENIED",
-                    "message": "Custom context item writes are not enabled",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
                   }
                 }
               }
@@ -1029,7 +854,7 @@
             }
           },
           "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.\n\nAlso returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.",
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1039,8 +864,13 @@
                   "error": {
                     "code": "FORBIDDEN",
                     "status": "PERMISSION_DENIED",
-                    "message": "Custom context item writes are not enabled",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
                   }
                 }
               }
@@ -1238,7 +1068,7 @@
             }
           },
           "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.\n\nAlso returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.",
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1248,8 +1078,13 @@
                   "error": {
                     "code": "FORBIDDEN",
                     "status": "PERMISSION_DENIED",
-                    "message": "Custom context item writes are not enabled",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
                   }
                 }
               }
@@ -1464,7 +1299,7 @@
             }
           },
           "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.\n\nAlso returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.",
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1474,8 +1309,13 @@
                   "error": {
                     "code": "FORBIDDEN",
                     "status": "PERMISSION_DENIED",
-                    "message": "Custom context item writes are not enabled",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
                   }
                 }
               }
@@ -1863,7 +1703,7 @@
             }
           },
           "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.\n\nAlso returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.",
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1873,8 +1713,13 @@
                   "error": {
                     "code": "FORBIDDEN",
                     "status": "PERMISSION_DENIED",
-                    "message": "Custom context item writes are not enabled",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
                   }
                 }
               }
@@ -2071,7 +1916,7 @@
             }
           },
           "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.\n\nAlso returned, with the message `Custom context item writes are not enabled`, when custom context item writes are not enabled for your organization. They are off by default; ask Modus to enable them.",
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2081,8 +1926,13 @@
                   "error": {
                     "code": "FORBIDDEN",
                     "status": "PERMISSION_DENIED",
-                    "message": "Custom context item writes are not enabled",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
                   }
                 }
               }
@@ -19866,7 +19716,7 @@
     },
     "/api/v1/usage": {
       "get": {
-        "description": "Returns time-bucketed LLM call counts and input/output tokens by model over the `[since, until)` window. `rollup` selects hour or day buckets. Scoped to your organization.\n\n**Requires:** `usage:read`",
+        "description": "Returns time-bucketed LLM call counts and input/output tokens by model over the `[since, until)` window. `rollup` selects hour or day buckets. When grouping by scope or workflow, `entities` says whether you can access each one. Scoped to your organization.\n\n**Requires:** `usage:read`",
         "operationId": "UsageController_list",
         "parameters": [
           {
@@ -27041,37 +26891,6 @@
           "type"
         ]
       },
-      "ConnectionSelectionDto": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "description": "Path of the unit, from the connection down to the unit itself.",
-            "example": [
-              "acme/widgets"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "objectType": {
-            "type": "string",
-            "description": "Kind of unit, such as repository or schema.",
-            "example": "repository"
-          },
-          "displayName": {
-            "type": "string",
-            "nullable": true,
-            "description": "Human-readable name, when the connection has one.",
-            "example": "widgets"
-          }
-        },
-        "required": [
-          "path",
-          "objectType",
-          "displayName"
-        ]
-      },
       "ConnectionSetItemDto": {
         "type": "object",
         "properties": {
@@ -27397,6 +27216,14 @@
               "action": "auto_analysis",
               "timestamp": "2026-05-11T10:00:00.000Z"
             }
+          },
+          "qualityScore": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How far answers may rely on the item, from 0 to 1. `0` means the item is not used to answer questions unless `userFeedback` is `positive`; `null` means it has no score and is used.",
+            "example": null
           },
           "access": {
             "description": "Present for notes, saved queries, links and uploaded files.",
@@ -27822,7 +27649,7 @@
           },
           "description": {
             "type": "string",
-            "description": "Human-readable description.",
+            "description": "Human-readable description. A non-blank description is kept, trimmed of surrounding whitespace; omit it or send a blank one and Modus generates one.",
             "example": "Enterprise contract renewal metadata from the internal billing system."
           },
           "content": {
@@ -27905,7 +27732,7 @@
           },
           "relationType": {
             "type": "string",
-            "description": "Snake_case relation type describing how the source relates to the target. Reserved system types cannot be used: contains, reads, joins_with, has_context, has_feedback, filters_by, context_relation. Dotted names are also reserved.",
+            "description": "Snake_case relation type describing how the source relates to the target. Reserved system types cannot be used: contains, reads, joins_with, has_context, has_feedback, filters_by, context_relation, mentions, defines. Dotted names are also reserved.",
             "example": "depends_on"
           },
           "edgeProperties": {
@@ -30489,27 +30316,6 @@
           "counts"
         ]
       },
-      "ListConnectionSelectionsResponseDto": {
-        "type": "object",
-        "properties": {
-          "selections": {
-            "description": "Page of selectable units on this connection.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ConnectionSelectionDto"
-            }
-          },
-          "nextPageToken": {
-            "type": "string",
-            "nullable": true,
-            "description": "Opaque token for the next page; `null` when this was the last page. Pass as `pageToken` on the next request."
-          }
-        },
-        "required": [
-          "selections",
-          "nextPageToken"
-        ]
-      },
       "ListConnectionsResponseDto": {
         "type": "object",
         "properties": {
@@ -30901,6 +30707,13 @@
           },
           "totals": {
             "$ref": "#/components/schemas/UsageTotalsDto"
+          },
+          "entities": {
+            "description": "Present when grouping by scope or workflow. One entry per scope or workflow id in `buckets`, saying whether you can access it. Unattributed usage (`group_value` `\"\"`) and the Super scope (`0`) are not scopes or workflows and have no entry. A restricted or deleted entry exposes only its id and owner.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageEntityDto"
+            }
           }
         },
         "required": [
@@ -32123,7 +31936,7 @@
               "clearPinnedItems",
               "setAdditionalContextRules"
             ],
-            "description": "Which selection edit this op makes. setConnectionPreferences sets a connection's whole data selection; removeConnection removes the connection from the scope."
+            "description": "Which selection edit this op makes. setConnectionPreferences sets a connection's whole data selection; removeConnection removes the connection from the scope with every tool granted on it; when the same request sends a toolset, that toolset is stored instead."
           },
           "connectionId": {
             "type": "string",
@@ -33486,6 +33299,48 @@
           "credits"
         ]
       },
+      "UsageEntityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Scope or workflow id, as it appears in `group_value`."
+          },
+          "status": {
+            "description": "`accessible`: you can use it. `restricted`: it exists but you are not allowed to use it. `deleted`: it was deleted or no longer exists.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageEntityStatus"
+              }
+            ]
+          },
+          "owner_user_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "User id of the owner of the scope or workflow, when it has one."
+          },
+          "owner_email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Email of the owner of the scope or workflow, when it has one."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "owner_user_id",
+          "owner_email"
+        ]
+      },
+      "UsageEntityStatus": {
+        "type": "string",
+        "enum": [
+          "accessible",
+          "restricted",
+          "deleted"
+        ],
+        "description": "`accessible`: you can use it. `restricted`: it exists but you are not allowed to use it. `deleted`: it was deleted or no longer exists."
+      },
       "UsageTotalsDto": {
         "type": "object",
         "properties": {
@@ -34684,7 +34539,7 @@
         "properties": {
           "model": {
             "type": "string",
-            "description": "Model id, e.g. claude-sonnet-4.6. API tokens must send one of: default, claude-sonnet-5, claude-sonnet-5.5, claude-sonnet-4.6, claude-opus-4.8, claude-opus-5.5, claude-haiku-5.5, gpt-5.2, gpt-5.5, gpt-5-mini, gpt-5.6-luna, gpt-6-luna, gpt-oss-120b, gpt-oss-20b, qwen3-235b-a22b-2507, qwen3-coder, qwen3-32b, deepseek-chat-v3.1, deepseek-v4-pro, deepseek-v4-flash-latest, deepseek-v4.1-flash-1017, minimax-m2.7, llama-4-maverick, llama-4-scout, llama-3.3-70b-instruct, gemini-3.1-pro-preview, gemini-3-flash-preview, gemini-3.8-flash, grok-4.3-fast, grok-4.3, grok-4.7, kimi-k3."
+            "description": "Model id, e.g. claude-sonnet-4.6. API tokens must send one of: default, claude-sonnet-5, claude-sonnet-5.5, claude-sonnet-4.6, claude-opus-4.8, claude-opus-5.5, claude-haiku-5.5, gpt-5.2, gpt-5.5, gpt-5-mini, gpt-5.6-luna, gpt-6-luna, gpt-oss-120b, gpt-oss-20b, qwen3-235b-a22b-2507, qwen3-coder, qwen3-32b, deepseek-chat-v3.1, deepseek-v4-pro, deepseek-v4-flash-latest, deepseek-v4.1-flash-1017, minimax-m2.7, llama-4-maverick, llama-4-scout, llama-3.3-70b-instruct, gemini-3.1-pro-preview, gemini-3-flash-preview, gemini-3.8-flash, gemini-4-neon, grok-4.3-fast, grok-4.3, grok-4.7, kimi-k3."
           },
           "modelSettings": {
             "description": "Model-specific runtime controls.",
