@@ -277,7 +277,8 @@ export class ManagementScopesResource extends ScopesResourceBase {
    *
    * Pass `validateOnly: true` to run the same checks and return the scope that would
    * be saved, without writing. Set a connection with `setConnectionPreferences` and
-   * remove it with `removeConnection`.
+   * remove it with `removeConnection`. To add one built-in tool action, pass
+   * `{ op: "enableToolAction", tool: "visualization_creator", action: "report_generation" }`.
    *
    * @param scopeId - Scope id.
    * @param ops - Selection changes, applied in order.

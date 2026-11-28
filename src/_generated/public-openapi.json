@@ -13343,7 +13343,7 @@
     },
     "/api/v1/scopes/{id}/apply-selection-ops": {
       "post": {
-        "description": "Applies `ops` to the scope draft. Preview first with `validateOnly: true`: it writes nothing and returns the selection that would be saved, marked `validateOnly: true` so it cannot be mistaken for a commit. The server derives tool grants. Use `setConnectionPreferences`; root ops are deprecated.\n\n**Requires:** `scopes:write`",
+        "description": "Applies edits to the scope draft. Preview with `validateOnly: true` to return the planned selection. `enableToolAction` adds one built-in action. Use `setConnectionPreferences` for connection selections and their derived grants. Root ops are deprecated.\n\n**Requires:** `scopes:write`",
         "operationId": "ScopesController_applySelectionOps",
         "parameters": [
           {
@@ -33203,12 +33203,21 @@
             "enum": [
               "setConnectionPreferences",
               "removeConnection",
+              "enableToolAction",
               "pinItem",
               "unpinItem",
               "clearPinnedItems",
               "setAdditionalContextRules"
             ],
             "description": "Which selection edit this op makes. setConnectionPreferences sets a connection's whole data selection; removeConnection removes the connection from the scope with every tool granted on it; when the same request sends a toolset, that toolset is stored instead."
+          },
+          "tool": {
+            "type": "string",
+            "description": "For enableToolAction, the built-in scope tool ID from the tools catalog, such as visualization_creator."
+          },
+          "action": {
+            "type": "string",
+            "description": "For enableToolAction, one action key from that tool, such as report_generation. Adds it to the draft and preserves the other actions and settings."
           },
           "connectionId": {
             "type": "string",

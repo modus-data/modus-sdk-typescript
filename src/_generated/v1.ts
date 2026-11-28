@@ -1150,7 +1150,7 @@ export interface paths {
         put?: never;
         /**
          * Apply selection changes to a scope
-         * @description Applies `ops` to the scope draft. Preview first with `validateOnly: true`: it writes nothing and returns the selection that would be saved, marked `validateOnly: true` so it cannot be mistaken for a commit. The server derives tool grants. Use `setConnectionPreferences`; root ops are deprecated.
+         * @description Applies edits to the scope draft. Preview with `validateOnly: true` to return the planned selection. `enableToolAction` adds one built-in action. Use `setConnectionPreferences` for connection selections and their derived grants. Root ops are deprecated.
          *
          *     **Requires:** `scopes:write`
          */
@@ -5644,7 +5644,11 @@ export interface components {
              * @description Which selection edit this op makes. setConnectionPreferences sets a connection's whole data selection; removeConnection removes the connection from the scope with every tool granted on it; when the same request sends a toolset, that toolset is stored instead.
              * @enum {string}
              */
-            op: "setConnectionPreferences" | "removeConnection" | "pinItem" | "unpinItem" | "clearPinnedItems" | "setAdditionalContextRules";
+            op: "setConnectionPreferences" | "removeConnection" | "enableToolAction" | "pinItem" | "unpinItem" | "clearPinnedItems" | "setAdditionalContextRules";
+            /** @description For enableToolAction, the built-in scope tool ID from the tools catalog, such as visualization_creator. */
+            tool?: string;
+            /** @description For enableToolAction, one action key from that tool, such as report_generation. Adds it to the draft and preserves the other actions and settings. */
+            action?: string;
             /** @description Connection whose preferences are set, or which is removed. */
             connectionId?: string;
             /** @description The connection’s whole data selection, as workspace access preferences. */

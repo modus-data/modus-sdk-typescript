@@ -11,6 +11,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- `scopes.applySelectionOps` accepts `enableToolAction` with a built-in tool and action key to enable one action in a scope draft while preserving its other settings.
+
 - `management.auditEvents.list()` reads your organization's audit log, filterable by time range, actor, action and resource (owners and admins; events are kept for 92 days).
 
 ### Changed
