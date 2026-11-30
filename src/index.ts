@@ -71,7 +71,10 @@ export type {
   Conversation,
   ConversationKind,
   ConversationListItem,
+  ConversationRecipients,
   Message,
+  ShareConversationRequest,
+  SharedConversations,
 } from './types/conversations.js'
 export { conversationScopeId, conversationSkillId } from './types/conversations.js'
 export type { Connection, InvokeConnectionAction, ConnectionActionResult, CategorizeIntegrationActions, IntegrationActionCategories } from './types/connections.js'

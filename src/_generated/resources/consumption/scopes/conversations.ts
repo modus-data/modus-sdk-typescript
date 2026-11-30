@@ -161,8 +161,8 @@ export class ScopesConversationsResourceBase {
   /**
    * List files attached to a conversation thread.
    *
-   * Returns file metadata and short-lived download URLs. Only participants can list a
-   * conversation’s files.
+   * Returns file metadata and short-lived download URLs. Participants and explicit recipients can
+   * list a conversation’s files.
    *
    * **Requires:** `scopes:read`
    *
@@ -180,8 +180,8 @@ export class ScopesConversationsResourceBase {
   /**
    * Download a conversation file.
    *
-   * Returns a file as base64. Encode slashes in filePath as %2F. Participants and system callers
-   * may download; scope ID 0 selects cross-scope history.
+   * Returns a file as base64. Encode slashes in filePath as %2F. Participants, explicit recipients
+   * and system callers may download; scope ID 0 selects cross-scope history.
    *
    * **Requires:** `scopes:read`
    *

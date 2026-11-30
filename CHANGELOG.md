@@ -11,6 +11,9 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Share conversations with organization members, list recipients and revoke access.
+
+- Conversation detail includes `canSend` so clients can disable sending in conversations shared with the caller.
 - Browse connection workspace trees, discover and invoke integration actions, and generate text completions.
 - Manage Context reporting, graphs, organization learnings, artifacts and comments, and dashboard alerts and queries through `ModusManagement.context`.
 - Discuss Context suggestions and answer pending approvals through `workflows.runs.createSuggestion` and `workflows.runs.resumeSuggestion`.

@@ -4,7 +4,12 @@ import type { ModusConfig } from '../../../../_config.js'
 import type { HttpClient } from '../../../../_http.js'
 import { invokeWithRetry } from '../../../../_request.js'
 import { validateId } from '../../../../_validation.js'
-import type { Conversation } from '../../../../types/conversations.js'
+import type {
+  Conversation,
+  ConversationRecipients,
+  ShareConversationRequest,
+  SharedConversations,
+} from '../../../../types/conversations.js'
 
 /** Generated base for the consumption `modus.conversations` resource. */
 export class ModusConversationsResourceBase {
@@ -29,5 +34,112 @@ export class ModusConversationsResourceBase {
       pathParams: { threadId },
     })
     return data as Conversation
+  }
+
+  /**
+   * List shared conversations.
+   *
+   * Returns conversations shared with the authenticated user.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param options.pageToken - Token from the previous page.
+   * @param options.pageSize - Maximum results per page; defaults to 100.
+   *
+   * @example
+   * ```ts
+   * const shared = await client.modus.conversations.listShared()
+   * ```
+   */
+  async listShared(options: { pageToken?: string; pageSize?: number } = {}): Promise<SharedConversations> {
+    const data = await invokeWithRetry(this.config, this.http, 'ConversationSharingController_received', {
+      query: { pageToken: options.pageToken, pageSize: options.pageSize },
+    })
+    return data as SharedConversations
+  }
+
+  /**
+   * List conversation recipients.
+   *
+   * Returns user IDs with access to a conversation owned by the caller.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param threadId - Conversation thread ID.
+   * @param options.pageToken - Token from the previous page.
+   * @param options.pageSize - Maximum results per page; defaults to 100.
+   *
+   * @example
+   * ```ts
+   * const readers = await client.modus.conversations.listRecipients(threadId)
+   * ```
+   */
+  async listRecipients(
+    threadId: string,
+    options: { pageToken?: string; pageSize?: number } = {},
+  ): Promise<ConversationRecipients> {
+    validateId(threadId, 'thread_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ConversationSharingController_recipients', {
+      pathParams: { threadId },
+      query: { pageToken: options.pageToken, pageSize: options.pageSize },
+    })
+    return data as ConversationRecipients
+  }
+
+  /**
+   * Share a conversation.
+   *
+   * Grants a member of the organization read access to the conversation and its files.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param threadId - Conversation thread ID.
+   * @param userId - Organization member user ID.
+   * @param request - Request body; see `ShareConversationRequest`.
+   * @returns Conversation access granted.
+   *
+   * @example
+   * ```ts
+   * await client.modus.conversations.share(threadId, userId, { title: 'Quarterly review' })
+   * ```
+   */
+  async share(
+    threadId: string,
+    userId: string,
+    request: ShareConversationRequest,
+  ): Promise<void> {
+    validateId(threadId, 'thread_id')
+    validateId(userId, 'user_id')
+    await invokeWithRetry(this.config, this.http, 'ConversationSharingController_share', {
+      pathParams: { threadId, userId },
+      jsonBody: request,
+    })
+  }
+
+  /**
+   * Revoke conversation access.
+   *
+   * Revokes a member’s access to a shared conversation.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param threadId - Conversation thread ID.
+   * @param userId - Organization member user ID.
+   * @returns Conversation access revoked.
+   *
+   * @example
+   * ```ts
+   * await client.modus.conversations.revokeShare(threadId, userId)
+   * ```
+   */
+  async revokeShare(
+    threadId: string,
+    userId: string,
+  ): Promise<void> {
+    validateId(threadId, 'thread_id')
+    validateId(userId, 'user_id')
+    await invokeWithRetry(this.config, this.http, 'ConversationSharingController_revoke', {
+      pathParams: { threadId, userId },
+    })
   }
 }
