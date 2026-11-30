@@ -156,13 +156,22 @@ export class ContextArtifactsResourceBase {
    *
    * **Requires:** `context:write`
    *
+   * @param kind - Artifact kind.
+   * @param id - Artifact ID.
    * @param input - Request body; see `VersionPin`.
    *
    * @example
-   * await mgmt.context.artifacts.setVersionPin({"id": "id", "kind": "dashboard", "versionId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba", "name": null})
+   * await mgmt.context.artifacts.setVersionPin("dashboard", "ID", {"versionId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba", "name": null})
    */
-  async setVersionPin(input: VersionPin): Promise<void> {
+  async setVersionPin(
+    kind: string,
+    id: string,
+    input: VersionPin,
+  ): Promise<void> {
+    validateId(kind, 'kind')
+    validateId(id, 'id')
     await invokeWithRetry(this.config, this.http, 'ArtifactsController_setVersionPin', {
+      pathParams: { kind, id },
       jsonBody: omitUndefined(input as Record<string, unknown>),
     })
   }

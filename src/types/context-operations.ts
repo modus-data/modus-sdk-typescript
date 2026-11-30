@@ -16,6 +16,7 @@ export type ArtifactVersionDownloadResponse = components['schemas']['ArtifactVer
 export type ArtifactVersionResponse = components['schemas']['ArtifactVersionResponseDto']
 export type BatchGetContextItemsRequest = components['schemas']['BatchGetContextItemsRequestDto']
 export type BatchGetContextItemsResponse = components['schemas']['BatchGetContextItemsResponseDto']
+export type ClearConnectionErrors = components['schemas']['ClearConnectionErrorsDto']
 export type ClearContextItemErrors = components['schemas']['ClearContextItemErrorsDto']
 export type ClearItemErrorsResponse = components['schemas']['ClearItemErrorsResponseDto']
 export type ContextGraphNodeRelationsResponse = components['schemas']['ContextGraphNodeRelationsResponseDto']

@@ -7,6 +7,7 @@ import { validateId } from '../../../../_validation.js'
 import type {
   BatchGetContextItemsRequest,
   BatchGetContextItemsResponse,
+  ClearConnectionErrors,
   ClearContextItemErrors,
   ClearItemErrorsResponse,
   CoverageNodeItemsResponse,
@@ -370,8 +371,8 @@ export class ContextReportingResourceBase {
   /**
    * Clear a group of Context item errors.
    *
-   * Clears the errors of a context-type partition, optionally narrowed to one integration
-   * connection, or to one row by `dataPath`.
+   * Clears the errors of one context-type partition across the organization. To clear one
+   * connection or one row, use the connection route.
    *
    * **Requires:** `context:write`
    *
@@ -382,6 +383,32 @@ export class ContextReportingResourceBase {
    */
   async clearItemErrors(input: ClearContextItemErrors): Promise<ClearItemErrorsResponse> {
     const data = await invokeWithRetry(this.config, this.http, 'ContextItemsController_clearErrors', {
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as ClearItemErrorsResponse
+  }
+
+  /**
+   * Clear the Context item errors of a connection.
+   *
+   * Clears the errors of one context-type partition for the connection, or of one row when
+   * `dataPath` is given.
+   *
+   * **Requires:** `context:write`
+   *
+   * @param connectionId - Connection ID.
+   * @param input - Request body; see `ClearConnectionErrors`.
+   *
+   * @example
+   * await mgmt.context.reporting.clearConnectionErrors("CONNECTION_ID", {"contextType": "salesforce_object_field"})
+   */
+  async clearConnectionErrors(
+    connectionId: string,
+    input: ClearConnectionErrors,
+  ): Promise<ClearItemErrorsResponse> {
+    validateId(connectionId, 'connection_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ContextItemsController_clearConnectionErrors', {
+      pathParams: { connectionId },
       jsonBody: omitUndefined(input as Record<string, unknown>),
     })
     return data as ClearItemErrorsResponse

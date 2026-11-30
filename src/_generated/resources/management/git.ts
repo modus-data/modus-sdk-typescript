@@ -3,6 +3,7 @@
 import type { ModusConfig } from '../../../_config.js'
 import type { HttpClient } from '../../../_http.js'
 import { invokeWithRetry, omitUndefined } from '../../../_request.js'
+import { validateId } from '../../../_validation.js'
 import type {
   ConnectGitFork,
   GitConnectFork,
@@ -67,10 +68,16 @@ export class GitResourceBase {
    *
    * **Requires:** `users:write`
    *
+   * @param connectionId - Git connection ID.
    * @param request - Request body; see `ConnectGitFork`.
    */
-  async connectFork(request: ConnectGitFork): Promise<GitConnectFork> {
+  async connectFork(
+    connectionId: string,
+    request: ConnectGitFork,
+  ): Promise<GitConnectFork> {
+    validateId(connectionId, 'connection_id')
     const data = await invokeWithRetry(this.config, this.http, 'GitSyncController_connectPublicFork', {
+      pathParams: { connectionId },
       jsonBody: omitUndefined(request as Record<string, unknown>),
     })
     return data as GitConnectFork

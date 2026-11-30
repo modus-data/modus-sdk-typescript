@@ -186,10 +186,9 @@ describe('CustomContextItemsResource', () => {
     })
 
     const [url, init] = fetch.mock.calls[0] ?? []
-    expect(String(url)).toContain('/api/v1/context/custom-items/batch-delete')
+    expect(String(url)).toContain('/api/v1/context/custom-items/sources/billing-db/delete')
     expect(init?.method).toBe('POST')
     expect(JSON.parse(String(init?.body))).toEqual({
-      sourceId: 'billing-db',
       collectionId: 'contracts',
       externalId: 'c-1',
       kind: 'entity_samples',
@@ -212,7 +211,6 @@ describe('CustomContextItemsResource', () => {
 
     const [, init] = fetch.mock.calls[0] ?? []
     expect(JSON.parse(String(init?.body))).toEqual({
-      sourceId: 'billing-db',
       cascade: true,
       cursor: 'uid-42',
     })
