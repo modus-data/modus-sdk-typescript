@@ -3950,6 +3950,12 @@ export interface components {
              * @description UUID of the newly-created context item. Use it on subsequent GET / PATCH / DELETE calls.
              * @example 7a3f9d2c-1111-4000-a000-000000000abc
              */
+            uid: string;
+            /**
+             * @deprecated
+             * @description Deprecated: use `uid`, which holds the same value.
+             * @example 7a3f9d2c-1111-4000-a000-000000000abc
+             */
             contextItemId: string;
             /**
              * @description Kind of context item created.
@@ -3970,6 +3976,12 @@ export interface components {
         CreatedCustomContextItemResponseDto: {
             /**
              * @description Stable uid of the created or updated custom context item.
+             * @example 7a3f9d2c-1111-4000-a000-000000000abc
+             */
+            uid: string;
+            /**
+             * @deprecated
+             * @description Deprecated: use `uid`, which holds the same value.
              * @example 7a3f9d2c-1111-4000-a000-000000000abc
              */
             contextItemId: string;
@@ -5942,6 +5954,11 @@ export interface components {
         };
         TriggerEvaluationRunResponseDto: {
             /** @description The created run ID */
+            id: string;
+            /**
+             * @deprecated
+             * @description Deprecated: use `id`, which holds the same value.
+             */
             runId: string;
             /** @description Workflow identifier for the run */
             workflowId?: string;
@@ -28141,6 +28158,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The run id. */
+                        id: string;
+                        /** @description Same as `id`. */
                         runId: string;
                         status: string;
                     };
@@ -28543,6 +28563,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The run id. */
+                        id: string;
+                        /** @description Same as `id`. */
                         runId: string;
                         status: string;
                     };
@@ -28797,6 +28820,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The run id. */
+                        id: string;
+                        /** @description Same as `id`. */
                         runId: string;
                         status: string;
                     };
@@ -29022,6 +29048,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The run id. */
+                        id: string;
+                        /** @description Same as `id`. */
                         runId: string;
                         status: string;
                     };

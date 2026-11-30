@@ -25349,12 +25349,18 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "id",
                     "runId",
                     "status"
                   ],
                   "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The run id."
+                    },
                     "runId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Same as `id`."
                     },
                     "status": {
                       "type": "string"
@@ -25427,6 +25433,7 @@
         "tags": [
           "Modus · Chat"
         ],
+        "x-audit-streamed-create": true,
         "security": [
           {
             "bearerAuth": []
@@ -25958,12 +25965,18 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "id",
                     "runId",
                     "status"
                   ],
                   "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The run id."
+                    },
                     "runId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Same as `id`."
                     },
                     "status": {
                       "type": "string"
@@ -26036,6 +26049,7 @@
         "tags": [
           "Runs · Streaming"
         ],
+        "x-audit-streamed-create": true,
         "security": [
           {
             "bearerAuth": []
@@ -26331,12 +26345,18 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "id",
                     "runId",
                     "status"
                   ],
                   "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The run id."
+                    },
                     "runId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Same as `id`."
                     },
                     "status": {
                       "type": "string"
@@ -26409,6 +26429,7 @@
         "tags": [
           "Scopes · Chat"
         ],
+        "x-audit-streamed-create": true,
         "security": [
           {
             "bearerAuth": []
@@ -26526,6 +26547,7 @@
         "tags": [
           "Runs · Streaming"
         ],
+        "x-audit-streamed-create": true,
         "security": [
           {
             "bearerAuth": []
@@ -26652,12 +26674,18 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "id",
                     "runId",
                     "status"
                   ],
                   "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The run id."
+                    },
                     "runId": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Same as `id`."
                     },
                     "status": {
                       "type": "string"
@@ -26730,6 +26758,7 @@
         "tags": [
           "Workflows · Runs"
         ],
+        "x-audit-streamed-create": true,
         "security": [
           {
             "bearerAuth": []
@@ -29303,9 +29332,15 @@
       "CreatedContextItemResponseDto": {
         "type": "object",
         "properties": {
-          "contextItemId": {
+          "uid": {
             "type": "string",
             "description": "UUID of the newly-created context item. Use it on subsequent GET / PATCH / DELETE calls.",
+            "example": "7a3f9d2c-1111-4000-a000-000000000abc"
+          },
+          "contextItemId": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Deprecated: use `uid`, which holds the same value.",
             "example": "7a3f9d2c-1111-4000-a000-000000000abc"
           },
           "kind": {
@@ -29331,6 +29366,7 @@
           }
         },
         "required": [
+          "uid",
           "contextItemId",
           "kind"
         ]
@@ -29338,9 +29374,15 @@
       "CreatedCustomContextItemResponseDto": {
         "type": "object",
         "properties": {
-          "contextItemId": {
+          "uid": {
             "type": "string",
             "description": "Stable uid of the created or updated custom context item.",
+            "example": "7a3f9d2c-1111-4000-a000-000000000abc"
+          },
+          "contextItemId": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Deprecated: use `uid`, which holds the same value.",
             "example": "7a3f9d2c-1111-4000-a000-000000000abc"
           },
           "contextType": {
@@ -29369,6 +29411,7 @@
           }
         },
         "required": [
+          "uid",
           "contextItemId",
           "contextType",
           "dataPath",
@@ -33756,9 +33799,14 @@
       "TriggerEvaluationRunResponseDto": {
         "type": "object",
         "properties": {
-          "runId": {
+          "id": {
             "type": "string",
             "description": "The created run ID"
+          },
+          "runId": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Deprecated: use `id`, which holds the same value."
           },
           "workflowId": {
             "type": "string",
@@ -33766,6 +33814,7 @@
           }
         },
         "required": [
+          "id",
           "runId"
         ]
       },
