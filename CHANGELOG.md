@@ -22,6 +22,7 @@ release, including pre-1.0 (`0.x`) releases.
 - **MAJOR:** `context.files.createUploadUrls()` and `uploadFromUrls()` now call `/upload-urls/batch` and `/upload-from-urls/batch`. The server removed `POST /context/files/upload-urls` and `POST /context/files/upload-from-urls`, so every earlier SDK version gets a 404 on bulk upload (including `uploadDir`) until it upgrades. Release this SDK after the server. Release this SDK after the server.
 - File uploads (`context.files` upload-url, upload-urls, upload-from-url, upload-from-urls), `customItems.batchDelete` and `scopes.applySelectionOps` now call kebab-case paths (`/upload-url`, `/batch-delete`, `/apply-selection-ops`, ...). The camelCase paths are removed; no external caller used them in 30 days of production access logs.
 - **MAJOR:** Custom context relation types `mentions` and `defines` are reserved for system-managed entity links and cannot be written through `customItems.createRelations()`.
+- **MAJOR:** Custom context relation types `duplicates`, `contradicts`, and `refers_to` are reserved for system-managed learning links and cannot be written through `customItems.createRelations()`.
 - **Custom context item writes work for every organization.** `customItems` writes no longer reject with `PermissionDeniedError` ("Custom context item writes are not enabled"); a token with `context:write` is all they need.
 
 ### Removed
