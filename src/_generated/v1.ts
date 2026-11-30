@@ -137,7 +137,7 @@ export interface paths {
         put?: never;
         /**
          * Export audit events
-         * @description Downloads up to 92 days of events as a CSV or JSON file; CSV flattens `context` into columns such as `context.ip`. Over 50,000 matching events is a 400: narrow the range or add a filter. The export is itself recorded. Requires an owner or admin, or a token granted `audit:read`.
+         * @description Downloads up to 92 days of events as a CSV or JSON file, oldest first unless `orderBy` is `occurredAt desc`; CSV columns are labelled. Over 50,000 matching events is a 400: narrow the range or add a filter. The export is itself recorded. Requires an owner or admin, or a token granted `audit:read`.
          *
          *     **Requires:** `audit:read`
          */
@@ -3264,7 +3264,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Compose Modus context (deprecated)
+         * Compose Modus context
          * @deprecated
          * @description Deprecated: use `POST /agent/v1/modus/context` on `https://agent.getmodus.com` instead, with the same body; it allows 90 s, then 504 `UPSTREAM_TIMEOUT`. This endpoint returns 503 after 30 s. Runs the org-wide context composer for the supplied message without invoking the LLM and returns the composed context text.
          *
@@ -3503,7 +3503,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Compose scope context (deprecated)
+         * Compose scope context
          * @deprecated
          * @description Deprecated: use `POST /agent/v1/scopes/{id}/context` on `https://agent.getmodus.com` instead, with the same body; it allows 90 s, then 504 `UPSTREAM_TIMEOUT`. This endpoint returns 503 after 30 s. Composes the published scope context for a user intent without invoking the LLM, for a caller with `use` access.
          *
@@ -3670,7 +3670,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Generate (or return the cached) description for a scope
+         * Generate a scope description
          * @description Synchronously generates an AI description for the scope's configuration via the LLM gateway. If a description already exists for the target variation and `force=false`, the cached value is returned without invoking the LLM (`cached: true`). Requires manage permission on the scope.
          *
          *     **Requires:** `scopes:write`
@@ -6602,6 +6602,18 @@ export interface components {
             /** @description Members of a linked assistant. */
             memberIds?: string[];
         };
+        AuditActionSummaryDto: {
+            /**
+             * @description An action of the window.
+             * @example scopes.deploy
+             */
+            action: string;
+            /**
+             * @description What the action does, as its latest event in the window recorded it.
+             * @example Deploy a scope
+             */
+            summary: string;
+        };
         AuditActorDto: {
             /**
              * @description Whether a person or a service account acted.
@@ -6665,6 +6677,11 @@ export interface components {
              * @example POST /v1/scopes/{id}/deploy
              */
             route?: string;
+            /**
+             * @description What the action did, in the API reference's words. Absent for events recorded before November 2026.
+             * @example Deploy a scope
+             */
+            summary?: string;
         };
         /**
          * @description How the actor authenticated: `browser` (a web session), `pat` (a personal access token), `sat` (a service-account token) or `oauth` (an OAuth access token).
@@ -6708,10 +6725,15 @@ export interface components {
             context: components["schemas"]["AuditContextDto"];
         };
         /**
-         * @description File format. CSV flattens `actor` and `context` into columns such as `context.ip`.
+         * @description File format. CSV has one labelled column per field, such as `IP`.
          * @enum {string}
          */
         AuditExportFormat: "csv" | "json";
+        /**
+         * @description Order of the rows: `occurredAt asc` (default) or `occurredAt desc`.
+         * @enum {string}
+         */
+        AuditExportOrder: "occurredAt asc" | "occurredAt desc";
         AuditFacetsResponseDto: {
             /**
              * @description The distinct actions in the window, up to 200.
@@ -6720,6 +6742,8 @@ export interface components {
              *     ]
              */
             actions: string[];
+            /** @description The summary of each action in `actions` whose events recorded one, to show in place of the action id. */
+            actionSummaries: components["schemas"]["AuditActionSummaryDto"][];
             /** @description The distinct actors in the window, up to 200, each with the name it had at its latest event. */
             actors: components["schemas"]["AuditActorDto"][];
         };
@@ -9111,8 +9135,10 @@ export interface components {
              * @description Export events before this time (RFC 3339); exclusive. At most 92 days after `from`.
              */
             to: string;
-            /** @description File format. CSV flattens `actor` and `context` into columns such as `context.ip`. */
+            /** @description File format. CSV has one labelled column per field, such as `IP`. */
             format: components["schemas"]["AuditExportFormat"];
+            /** @description Order of the rows: `occurredAt asc` (default) or `occurredAt desc`. */
+            orderBy?: components["schemas"]["AuditExportOrder"];
             /** @description Only events by any of these actor ids. Repeat the parameter for several values. */
             actorId?: string[];
             /** @description Only events with any of these exact actions, e.g. `scopes.deploy`. Repeat the parameter for several values. */
@@ -9123,8 +9149,8 @@ export interface components {
             actorType?: ("user" | "service_account")[];
             /** @description Only events authenticated with any of these credentials. Repeat the parameter for several values. */
             credential?: ("browser" | "pat" | "sat" | "oauth")[];
-            /** @description Only events from any of these client kinds. Repeat the parameter for several values. */
-            client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp")[];
+            /** @description Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values. */
+            client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp" | "none")[];
         };
         FailedFinalizeDto: {
             /**
@@ -14177,8 +14203,8 @@ export interface operations {
                 actorType?: ("user" | "service_account")[];
                 /** @description Only events authenticated with any of these credentials. Repeat the parameter for several values. */
                 credential?: ("browser" | "pat" | "sat" | "oauth")[];
-                /** @description Only events from any of these client kinds. Repeat the parameter for several values. */
-                client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp")[];
+                /** @description Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values. */
+                client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp" | "none")[];
                 /** @description `occurredAt asc` or `occurredAt desc` (default). */
                 orderBy?: string;
                 /** @description Events per page, 1 to 200. Defaults to 50. */
@@ -14315,8 +14341,8 @@ export interface operations {
                 actorType?: ("user" | "service_account")[];
                 /** @description Only events authenticated with any of these credentials. Repeat the parameter for several values. */
                 credential?: ("browser" | "pat" | "sat" | "oauth")[];
-                /** @description Only events from any of these client kinds. Repeat the parameter for several values. */
-                client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp")[];
+                /** @description Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values. */
+                client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp" | "none")[];
                 /** @description Count events at or after this time (RFC 3339). */
                 from: string;
                 /** @description Count events before this time (RFC 3339); exclusive. At most 92 days after `from`. */

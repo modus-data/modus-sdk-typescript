@@ -373,7 +373,7 @@ export class ScopesResourceBase {
   }
 
   /**
-   * Generate (or return the cached) description for a scope.
+   * Generate a scope description.
    *
    * Synchronously generates an AI description for the scope's configuration via the LLM gateway. If
    * a description already exists for the target variation and `force=false`, the cached value is

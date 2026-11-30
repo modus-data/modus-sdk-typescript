@@ -120,8 +120,8 @@ export class AuditEventsResourceBase {
    *   for several values.
    * @param options.credential - Only events authenticated with any of these credentials. Repeat the
    *   parameter for several values.
-   * @param options.client - Only events from any of these client kinds. Repeat the parameter for
-   *   several values.
+   * @param options.client - Only events from any of these client kinds; `none` matches events that
+   *   named no client. Repeat the parameter for several values.
    * @param options.from - Count events at or after this time (RFC 3339).
    * @param options.to - Count events before this time (RFC 3339); exclusive. At most 92 days after
    *   `from`.

@@ -135,7 +135,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   ApproveAutomationRunStep: {"optionId": "approve"},
   ApproveAutomationRunStepResponse: {"applied": true},
   AuditEventCountResponse: {"count": 12345, "exportLimit": 50000},
-  AuditFacetsResponse: {"actions": ["scopes.deploy"], "actors": []},
+  AuditFacetsResponse: {"actions": ["scopes.deploy"], "actionSummaries": [], "actors": []},
   CreateMemberGroup: {"name": "Weekly report"},
   CreateSupportTicket: {"title": "title", "description": "description"},
   SupportTicket: {"uid": "ITEM_ID", "title": "title", "description": "description", "status": "open", "creator_user_id": "creator_user_id", "creator_email": "creator_email", "creator_name": "creator_name", "created_at": "created_at", "updated_at": "updated_at"},

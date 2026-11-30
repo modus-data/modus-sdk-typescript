@@ -1237,7 +1237,7 @@
             "name": "client",
             "required": false,
             "in": "query",
-            "description": "Only events from any of these client kinds. Repeat the parameter for several values.",
+            "description": "Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values.",
             "schema": {
               "type": "array",
               "items": {
@@ -1247,7 +1247,8 @@
                   "cli",
                   "sdk-ts",
                   "sdk-py",
-                  "mcp"
+                  "mcp",
+                  "none"
                 ]
               }
             }
@@ -1484,7 +1485,7 @@
             "name": "client",
             "required": false,
             "in": "query",
-            "description": "Only events from any of these client kinds. Repeat the parameter for several values.",
+            "description": "Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values.",
             "schema": {
               "type": "array",
               "items": {
@@ -1494,7 +1495,8 @@
                   "cli",
                   "sdk-ts",
                   "sdk-py",
-                  "mcp"
+                  "mcp",
+                  "none"
                 ]
               }
             }
@@ -1649,7 +1651,7 @@
     },
     "/api/v1/audit-events/export": {
       "post": {
-        "description": "Downloads up to 92 days of events as a CSV or JSON file; CSV flattens `context` into columns such as `context.ip`. Over 50,000 matching events is a 400: narrow the range or add a filter. The export is itself recorded. Requires an owner or admin, or a token granted `audit:read`.\n\n**Requires:** `audit:read`",
+        "description": "Downloads up to 92 days of events as a CSV or JSON file, oldest first unless `orderBy` is `occurredAt desc`; CSV columns are labelled. Over 50,000 matching events is a 400: narrow the range or add a filter. The export is itself recorded. Requires an owner or admin, or a token granted `audit:read`.\n\n**Requires:** `audit:read`",
         "operationId": "AuditEventsController_export",
         "parameters": [],
         "requestBody": {
@@ -35961,7 +35963,7 @@
             }
           }
         },
-        "summary": "Compose Modus context (deprecated)",
+        "summary": "Compose Modus context",
         "tags": [
           "Modus · Context"
         ],
@@ -38770,7 +38772,7 @@
             }
           }
         },
-        "summary": "Compose scope context (deprecated)",
+        "summary": "Compose scope context",
         "tags": [
           "Scopes · Context"
         ],
@@ -40706,7 +40708,7 @@
             }
           }
         },
-        "summary": "Generate (or return the cached) description for a scope",
+        "summary": "Generate a scope description",
         "tags": [
           "Scopes · Description"
         ],
@@ -65124,6 +65126,25 @@
           "name"
         ]
       },
+      "AuditActionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "example": "scopes.deploy",
+            "description": "An action of the window."
+          },
+          "summary": {
+            "type": "string",
+            "example": "Deploy a scope",
+            "description": "What the action does, as its latest event in the window recorded it."
+          }
+        },
+        "required": [
+          "action",
+          "summary"
+        ]
+      },
       "AuditActorDto": {
         "type": "object",
         "properties": {
@@ -65207,6 +65228,11 @@
             "type": "string",
             "example": "POST /v1/scopes/{id}/deploy",
             "description": "The API route the action went through."
+          },
+          "summary": {
+            "type": "string",
+            "example": "Deploy a scope",
+            "description": "What the action did, in the API reference's words. Absent for events recorded before November 2026."
           }
         }
       },
@@ -65283,7 +65309,15 @@
           "csv",
           "json"
         ],
-        "description": "File format. CSV flattens `actor` and `context` into columns such as `context.ip`."
+        "description": "File format. CSV has one labelled column per field, such as `IP`."
+      },
+      "AuditExportOrder": {
+        "type": "string",
+        "enum": [
+          "occurredAt asc",
+          "occurredAt desc"
+        ],
+        "description": "Order of the rows: `occurredAt asc` (default) or `occurredAt desc`."
       },
       "AuditFacetsResponseDto": {
         "type": "object",
@@ -65298,6 +65332,13 @@
               "type": "string"
             }
           },
+          "actionSummaries": {
+            "description": "The summary of each action in `actions` whose events recorded one, to show in place of the action id.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditActionSummaryDto"
+            }
+          },
           "actors": {
             "description": "The distinct actors in the window, up to 200, each with the name it had at its latest event.",
             "type": "array",
@@ -65308,6 +65349,7 @@
         },
         "required": [
           "actions",
+          "actionSummaries",
           "actors"
         ]
       },
@@ -70829,10 +70871,18 @@
             "description": "Export events before this time (RFC 3339); exclusive. At most 92 days after `from`."
           },
           "format": {
-            "description": "File format. CSV flattens `actor` and `context` into columns such as `context.ip`.",
+            "description": "File format. CSV has one labelled column per field, such as `IP`.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/AuditExportFormat"
+              }
+            ]
+          },
+          "orderBy": {
+            "description": "Order of the rows: `occurredAt asc` (default) or `occurredAt desc`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditExportOrder"
               }
             ]
           },
@@ -70880,7 +70930,7 @@
           },
           "client": {
             "type": "array",
-            "description": "Only events from any of these client kinds. Repeat the parameter for several values.",
+            "description": "Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values.",
             "items": {
               "type": "string",
               "enum": [
@@ -70888,7 +70938,8 @@
                 "cli",
                 "sdk-ts",
                 "sdk-py",
-                "mcp"
+                "mcp",
+                "none"
               ]
             }
           }
