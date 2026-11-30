@@ -6700,6 +6700,11 @@ export interface components {
              */
             route?: string;
             /**
+             * @description The name or title of what the action was done to, when the response carried one.
+             * @example Sales
+             */
+            resourceName?: string;
+            /**
              * @description What the action did, in the API reference's words. Absent for events recorded before November 2026.
              * @example Deploy a scope
              */
@@ -6744,6 +6749,16 @@ export interface components {
              */
             resource?: string;
             actor: components["schemas"]["AuditActorDto"];
+            /**
+             * @description Whether the action went through. A `failure` is only a write refused for lack of permission, or a request made with an expired or revoked token.
+             * @example success
+             */
+            outcome: components["schemas"]["AuditOutcome"];
+            /**
+             * @description Why a `failure` failed. Absent for a success.
+             * @example permission_denied
+             */
+            reason?: components["schemas"]["AuditFailureReason"];
             context: components["schemas"]["AuditContextDto"];
         };
         /**
@@ -6769,6 +6784,13 @@ export interface components {
             /** @description The distinct actors in the window, up to 200, each with the name it had at its latest event. */
             actors: components["schemas"]["AuditActorDto"][];
         };
+        /**
+         * @description Why a `failure` failed. Absent for a success.
+         * @enum {string}
+         */
+        AuditFailureReason: "permission_denied" | "credential_expired" | "credential_revoked";
+        /** @enum {string} */
+        AuditOutcome: "success" | "failure";
         AutomationRunListItemDto: {
             /**
              * @description Composite run identifier (`workflowId:temporalRunId`).
@@ -9166,6 +9188,8 @@ export interface components {
             credential?: ("browser" | "pat" | "sat" | "oauth")[];
             /** @description Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values. */
             client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp" | "none")[];
+            /** @description Only events with any of these outcomes: `success` or `failure`. Repeat the parameter for several values. */
+            outcome?: components["schemas"]["AuditOutcome"][];
         };
         FailedFinalizeDto: {
             /**
@@ -14218,6 +14242,8 @@ export interface operations {
                 credential?: ("browser" | "pat" | "sat" | "oauth")[];
                 /** @description Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values. */
                 client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp" | "none")[];
+                /** @description Only events with any of these outcomes: `success` or `failure`. Repeat the parameter for several values. */
+                outcome?: components["schemas"]["AuditOutcome"][];
                 /** @description `occurredAt asc` or `occurredAt desc` (default). */
                 orderBy?: string;
                 /** @description Events per page, 1 to 200. Defaults to 50. */
@@ -14356,6 +14382,8 @@ export interface operations {
                 credential?: ("browser" | "pat" | "sat" | "oauth")[];
                 /** @description Only events from any of these client kinds; `none` matches events that named no client. Repeat the parameter for several values. */
                 client?: ("spa" | "cli" | "sdk-ts" | "sdk-py" | "mcp" | "none")[];
+                /** @description Only events with any of these outcomes: `success` or `failure`. Repeat the parameter for several values. */
+                outcome?: components["schemas"]["AuditOutcome"][];
                 /** @description Count events at or after this time (RFC 3339). */
                 from: string;
                 /** @description Count events before this time (RFC 3339); exclusive. At most 92 days after `from`. */

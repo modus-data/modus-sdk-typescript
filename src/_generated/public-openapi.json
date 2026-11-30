@@ -1254,6 +1254,18 @@
             }
           },
           {
+            "name": "outcome",
+            "required": false,
+            "in": "query",
+            "description": "Only events with any of these outcomes: `success` or `failure`. Repeat the parameter for several values.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AuditOutcome"
+              }
+            }
+          },
+          {
             "name": "orderBy",
             "required": false,
             "in": "query",
@@ -1498,6 +1510,18 @@
                   "mcp",
                   "none"
                 ]
+              }
+            }
+          },
+          {
+            "name": "outcome",
+            "required": false,
+            "in": "query",
+            "description": "Only events with any of these outcomes: `success` or `failure`. Repeat the parameter for several values.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AuditOutcome"
               }
             }
           },
@@ -65533,6 +65557,11 @@
             "example": "POST /v1/scopes/{id}/deploy",
             "description": "The API route the action went through."
           },
+          "resourceName": {
+            "type": "string",
+            "example": "Sales",
+            "description": "The name or title of what the action was done to, when the response carried one."
+          },
           "summary": {
             "type": "string",
             "example": "Deploy a scope",
@@ -65595,6 +65624,24 @@
           "actor": {
             "$ref": "#/components/schemas/AuditActorDto"
           },
+          "outcome": {
+            "example": "success",
+            "description": "Whether the action went through. A `failure` is only a write refused for lack of permission, or a request made with an expired or revoked token.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditOutcome"
+              }
+            ]
+          },
+          "reason": {
+            "example": "permission_denied",
+            "description": "Why a `failure` failed. Absent for a success.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditFailureReason"
+              }
+            ]
+          },
           "context": {
             "$ref": "#/components/schemas/AuditContextDto"
           }
@@ -65604,6 +65651,7 @@
           "occurredAt",
           "action",
           "actor",
+          "outcome",
           "context"
         ]
       },
@@ -65655,6 +65703,22 @@
           "actions",
           "actionSummaries",
           "actors"
+        ]
+      },
+      "AuditFailureReason": {
+        "type": "string",
+        "enum": [
+          "permission_denied",
+          "credential_expired",
+          "credential_revoked"
+        ],
+        "description": "Why a `failure` failed. Absent for a success."
+      },
+      "AuditOutcome": {
+        "type": "string",
+        "enum": [
+          "success",
+          "failure"
         ]
       },
       "AutomationRunListItemDto": {
@@ -71240,6 +71304,13 @@
                 "mcp",
                 "none"
               ]
+            }
+          },
+          "outcome": {
+            "type": "array",
+            "description": "Only events with any of these outcomes: `success` or `failure`. Repeat the parameter for several values.",
+            "items": {
+              "$ref": "#/components/schemas/AuditOutcome"
             }
           }
         },
