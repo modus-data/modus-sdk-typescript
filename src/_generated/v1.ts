@@ -3386,11 +3386,6 @@ export interface components {
              */
             connectionId?: string | null;
             /**
-             * @description Datamap selection id. For custom context, this is the customer-defined source id.
-             * @example 00000000-0000-4000-a000-000000000222
-             */
-            selectionId?: string | null;
-            /**
              * @description Hierarchical path that places the item inside the data map (used for filtering by data asset).
              * @example [
              *       "salesforce",
@@ -5067,8 +5062,6 @@ export interface components {
             };
             /** @description Origin connection id if the row was emitted by an integration, otherwise null. */
             connectionId: string | null;
-            /** @description Selection (per-connection subset) id when the row scopes to a selection, otherwise null. */
-            selectionId: string | null;
         };
         McpCoreToolsConfigDto: {
             /**

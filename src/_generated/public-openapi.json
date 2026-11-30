@@ -28367,12 +28367,6 @@
             "nullable": true,
             "example": "00000000-0000-4000-a000-000000000111"
           },
-          "selectionId": {
-            "type": "string",
-            "description": "Datamap selection id. For custom context, this is the customer-defined source id.",
-            "nullable": true,
-            "example": "00000000-0000-4000-a000-000000000222"
-          },
           "dataPath": {
             "description": "Hierarchical path that places the item inside the data map (used for filtering by data asset).",
             "example": [
@@ -32173,11 +32167,6 @@
             "type": "string",
             "description": "Origin connection id if the row was emitted by an integration, otherwise null.",
             "nullable": true
-          },
-          "selectionId": {
-            "type": "string",
-            "description": "Selection (per-connection subset) id when the row scopes to a selection, otherwise null.",
-            "nullable": true
           }
         },
         "required": [
@@ -32185,8 +32174,7 @@
           "contextType",
           "dataPath",
           "content",
-          "connectionId",
-          "selectionId"
+          "connectionId"
         ]
       },
       "McpCoreToolsConfigDto": {

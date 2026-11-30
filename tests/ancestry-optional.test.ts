@@ -65,7 +65,6 @@ describe('optional ancestry on context item types', () => {
       dataPath: ['custom', 'note-1'],
       content: { title: 'Q3 notes' },
       connectionId: null,
-      selectionId: null,
     }
     expect(omitted.ancestry).toBeUndefined()
 
