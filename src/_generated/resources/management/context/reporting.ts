@@ -7,7 +7,6 @@ import { validateId } from '../../../../_validation.js'
 import type {
   BatchGetContextItemsRequest,
   BatchGetContextItemsResponse,
-  ClearContextItemError,
   ClearContextItemErrors,
   ClearItemErrorsResponse,
   CoverageNodeItemsResponse,
@@ -90,11 +89,16 @@ export class ContextReportingResourceBase {
    * @returns Handle for the requested refresh.
    *
    * @example
-   * await mgmt.context.reporting.refreshCoverage({ connectionId: "connection-id", integrationType: "postgres" })
+   * await mgmt.context.reporting.refreshCoverage("CONNECTION_ID", { integrationType: "postgres" })
    */
-  async refreshCoverage(options: { connectionId: string; integrationType: string }): Promise<CoverageRefreshResponse> {
+  async refreshCoverage(
+    connectionId: string,
+    options: { integrationType: string },
+  ): Promise<CoverageRefreshResponse> {
+    validateId(connectionId, 'connection_id')
     const data = await invokeWithRetry(this.config, this.http, 'ContextReportingController_triggerCoverageRefresh', {
-      query: { connectionId: options.connectionId, integrationType: options.integrationType },
+      pathParams: { connectionId },
+      query: { integrationType: options.integrationType },
     })
     return data as CoverageRefreshResponse
   }
@@ -364,35 +368,10 @@ export class ContextReportingResourceBase {
   }
 
   /**
-   * Clear a Context item error.
-   *
-   * Marks one error row inside a context-type partition as cleared.
-   *
-   * **Requires:** `context:write`
-   *
-   * @param uid - Pass `_` here and identify the error with `contextType` and `dataPath` in the
-   *   request body.
-   * @param input - Request body; see `ClearContextItemError`.
-   *
-   * @example
-   * await mgmt.context.reporting.clearItemError("_", {"contextType": "salesforce_object_field", "dataPath": ["salesforce", "00000000-0000-4000-a000-000000000111", "Account", "Name"]})
-   */
-  async clearItemError(
-    uid: string,
-    input: ClearContextItemError,
-  ): Promise<ClearItemErrorsResponse> {
-    validateId(uid, 'uid')
-    const data = await invokeWithRetry(this.config, this.http, 'ContextItemsController_clearError', {
-      pathParams: { uid },
-      jsonBody: omitUndefined(input as Record<string, unknown>),
-    })
-    return data as ClearItemErrorsResponse
-  }
-
-  /**
    * Clear a group of Context item errors.
    *
-   * Bulk variant of `/clear-error`. Optionally narrows the clear to one integration connection.
+   * Clears the errors of a context-type partition, optionally narrowed to one integration
+   * connection, or to one row by `dataPath`.
    *
    * **Requires:** `context:write`
    *

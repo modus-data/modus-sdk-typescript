@@ -9267,213 +9267,6 @@
         ]
       }
     },
-    "/api/v1/context/artifacts/delete": {
-      "post": {
-        "operationId": "ArtifactsController_delete",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ArtifactIdentityDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "BAD_REQUEST",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Invalid value for query parameter `pageSize`.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "status": "UNAUTHENTICATED",
-                    "message": "Missing or invalid access token.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "FORBIDDEN",
-                    "status": "PERMISSION_DENIED",
-                    "message": "Missing required scope(s) for this operation.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
-                    "info": {
-                      "missing": [
-                        "<required-scope>"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "NOT_FOUND",
-                    "status": "NOT_FOUND",
-                    "message": "Resource not found.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "CONFLICT",
-                    "status": "ALREADY_EXISTS",
-                    "message": "A resource with that identifier already exists.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "PAYLOAD_TOO_LARGE",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Request body exceeds the 1 MiB limit.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Updates that would revoke your own access are not allowed.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "status": "RESOURCE_EXHAUSTED",
-                    "message": "Too many requests. Please retry after a short delay.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "status": "INTERNAL",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Delete an artifact",
-        "tags": [
-          "Context"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-scopes": [
-          "context:write"
-        ],
-        "description": "**Requires:** `context:write`",
-        "x-modus-service": "modus-api",
-        "servers": [
-          {
-            "url": "https://api.getmodus.com"
-          }
-        ]
-      }
-    },
     "/api/v1/context/artifacts/drafts": {
       "post": {
         "operationId": "ArtifactsController_createDraft",
@@ -10072,213 +9865,6 @@
           }
         },
         "summary": "Delete an artifact folder",
-        "tags": [
-          "Context"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-scopes": [
-          "context:write"
-        ],
-        "description": "**Requires:** `context:write`",
-        "x-modus-service": "modus-api",
-        "servers": [
-          {
-            "url": "https://api.getmodus.com"
-          }
-        ]
-      }
-    },
-    "/api/v1/context/artifacts/place": {
-      "post": {
-        "operationId": "ArtifactsController_place",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlaceArtifactDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "BAD_REQUEST",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Invalid value for query parameter `pageSize`.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "status": "UNAUTHENTICATED",
-                    "message": "Missing or invalid access token.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "FORBIDDEN",
-                    "status": "PERMISSION_DENIED",
-                    "message": "Missing required scope(s) for this operation.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
-                    "info": {
-                      "missing": [
-                        "<required-scope>"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "NOT_FOUND",
-                    "status": "NOT_FOUND",
-                    "message": "Resource not found.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "CONFLICT",
-                    "status": "ALREADY_EXISTS",
-                    "message": "A resource with that identifier already exists.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "PAYLOAD_TOO_LARGE",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Request body exceeds the 1 MiB limit.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Updates that would revoke your own access are not allowed.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "status": "RESOURCE_EXHAUSTED",
-                    "message": "Too many requests. Please retry after a short delay.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "status": "INTERNAL",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Move an artifact to a folder",
         "tags": [
           "Context"
         ],
@@ -12463,6 +12049,204 @@
         ]
       }
     },
+    "/api/v1/context/artifacts/{kind}/{id}": {
+      "delete": {
+        "operationId": "ArtifactsController_delete",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "description": "Artifact kind.",
+            "schema": {
+              "$ref": "#/components/schemas/ArtifactKind"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Artifact ID.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Invalid value for query parameter `pageSize`.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "status": "UNAUTHENTICATED",
+                    "message": "Missing or invalid access token.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "status": "PERMISSION_DENIED",
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Resource not found.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "CONFLICT",
+                    "status": "ALREADY_EXISTS",
+                    "message": "A resource with that identifier already exists.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Updates that would revoke your own access are not allowed.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "message": "Too many requests. Please retry after a short delay.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "status": "INTERNAL",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete an artifact",
+        "tags": [
+          "Context"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "context:write"
+        ],
+        "description": "**Requires:** `context:write`",
+        "x-modus-service": "modus-api",
+        "servers": [
+          {
+            "url": "https://api.getmodus.com"
+          }
+        ]
+      }
+    },
     "/api/v1/context/artifacts/{kind}/{id}/comments": {
       "get": {
         "operationId": "ArtifactCommentsController_list",
@@ -13581,6 +13365,232 @@
         ]
       }
     },
+    "/api/v1/context/artifacts/{kind}/{id}/place": {
+      "post": {
+        "operationId": "ArtifactsController_place",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "description": "Artifact kind.",
+            "schema": {
+              "$ref": "#/components/schemas/ArtifactKind"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Artifact ID.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceArtifactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Invalid value for query parameter `pageSize`.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "status": "UNAUTHENTICATED",
+                    "message": "Missing or invalid access token.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "status": "PERMISSION_DENIED",
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Resource not found.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "CONFLICT",
+                    "status": "ALREADY_EXISTS",
+                    "message": "A resource with that identifier already exists.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Request body exceeds the 1 MiB limit.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Updates that would revoke your own access are not allowed.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "message": "Too many requests. Please retry after a short delay.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "status": "INTERNAL",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Move an artifact to a folder",
+        "tags": [
+          "Context"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "context:write"
+        ],
+        "description": "**Requires:** `context:write`",
+        "x-modus-service": "modus-api",
+        "servers": [
+          {
+            "url": "https://api.getmodus.com"
+          }
+        ]
+      }
+    },
     "/api/v1/context/coverage-reports": {
       "get": {
         "description": "Walks the datamap object-type hierarchy and returns one funnel-style coverage card per connection. Each contextType listed shows aggregated (expected, persisted, errored) counts.\n\n**Requires:** `context:read`",
@@ -13704,209 +13714,6 @@
         ],
         "x-required-scopes": [
           "context:read"
-        ],
-        "x-modus-service": "modus-api",
-        "servers": [
-          {
-            "url": "https://api.getmodus.com"
-          }
-        ]
-      }
-    },
-    "/api/v1/context/coverage-reports/refresh": {
-      "post": {
-        "description": "Requests fresh coverage counts for the selected connection.\n\n**Requires:** `context:write`",
-        "operationId": "ContextReportingController_triggerCoverageRefresh",
-        "parameters": [
-          {
-            "name": "connectionId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "integrationType",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Handle for the requested refresh.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CoverageRefreshResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "BAD_REQUEST",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Invalid value for query parameter `pageSize`.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "status": "UNAUTHENTICATED",
-                    "message": "Missing or invalid access token.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "FORBIDDEN",
-                    "status": "PERMISSION_DENIED",
-                    "message": "Missing required scope(s) for this operation.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
-                    "info": {
-                      "missing": [
-                        "<required-scope>"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "NOT_FOUND",
-                    "status": "NOT_FOUND",
-                    "message": "Resource not found.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "CONFLICT",
-                    "status": "ALREADY_EXISTS",
-                    "message": "A resource with that identifier already exists.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Updates that would revoke your own access are not allowed.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "status": "RESOURCE_EXHAUSTED",
-                    "message": "Too many requests. Please retry after a short delay.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "status": "INTERNAL",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Refresh coverage for a connection",
-        "tags": [
-          "Context"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-scopes": [
-          "context:write"
         ],
         "x-modus-service": "modus-api",
         "servers": [
@@ -14315,6 +14122,209 @@
         ],
         "x-required-scopes": [
           "context:read"
+        ],
+        "x-modus-service": "modus-api",
+        "servers": [
+          {
+            "url": "https://api.getmodus.com"
+          }
+        ]
+      }
+    },
+    "/api/v1/context/coverage-reports/{connectionId}/refresh": {
+      "post": {
+        "description": "Requests fresh coverage counts for the selected connection.\n\n**Requires:** `context:write`",
+        "operationId": "ContextReportingController_triggerCoverageRefresh",
+        "parameters": [
+          {
+            "name": "connectionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "integrationType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Handle for the requested refresh.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageRefreshResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Invalid value for query parameter `pageSize`.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "status": "UNAUTHENTICATED",
+                    "message": "Missing or invalid access token.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "status": "PERMISSION_DENIED",
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Resource not found.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "CONFLICT",
+                    "status": "ALREADY_EXISTS",
+                    "message": "A resource with that identifier already exists.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Updates that would revoke your own access are not allowed.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "message": "Too many requests. Please retry after a short delay.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "status": "INTERNAL",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Refresh coverage for a connection",
+        "tags": [
+          "Context"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "context:write"
         ],
         "x-modus-service": "modus-api",
         "servers": [
@@ -26176,7 +26186,7 @@
     },
     "/api/v1/context/items/errors/clear": {
       "post": {
-        "description": "Bulk variant of `/clear-error`. Optionally narrows the clear to one integration connection.\n\n**Requires:** `context:write`",
+        "description": "Clears the errors of a context-type partition, optionally narrowed to one integration connection, or to one row by `dataPath`.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemsController_clearErrors",
         "parameters": [],
         "requestBody": {
@@ -28136,246 +28146,6 @@
           }
         },
         "summary": "Update context item access",
-        "tags": [
-          "Context"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-scopes": [
-          "context:write"
-        ],
-        "x-modus-service": "modus-api",
-        "servers": [
-          {
-            "url": "https://api.getmodus.com"
-          }
-        ]
-      }
-    },
-    "/api/v1/context/items/{uid}/clear-error": {
-      "post": {
-        "description": "Marks one error row inside a context-type partition as cleared.\n\n**Requires:** `context:write`",
-        "operationId": "ContextItemsController_clearError",
-        "parameters": [
-          {
-            "name": "uid",
-            "required": true,
-            "in": "path",
-            "description": "Pass `_` here and identify the error with `contextType` and `dataPath` in the request body.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClearContextItemErrorDto"
-              },
-              "examples": {
-                "single": {
-                  "value": {
-                    "contextType": "salesforce_object_field",
-                    "dataPath": [
-                      "salesforce",
-                      "00000000-0000-4000-a000-000000000111",
-                      "Account",
-                      "Name"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClearItemErrorsResponseDto"
-                }
-              }
-            }
-          },
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "BAD_REQUEST",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Invalid value for query parameter `pageSize`.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "status": "UNAUTHENTICATED",
-                    "message": "Missing or invalid access token.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "FORBIDDEN",
-                    "status": "PERMISSION_DENIED",
-                    "message": "Missing required scope(s) for this operation.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
-                    "info": {
-                      "missing": [
-                        "<required-scope>"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "NOT_FOUND",
-                    "status": "NOT_FOUND",
-                    "message": "Resource not found.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "CONFLICT",
-                    "status": "ALREADY_EXISTS",
-                    "message": "A resource with that identifier already exists.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "PAYLOAD_TOO_LARGE",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Request body exceeds the 1 MiB limit.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Updates that would revoke your own access are not allowed.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "status": "RESOURCE_EXHAUSTED",
-                    "message": "Too many requests. Please retry after a short delay.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "status": "INTERNAL",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Clear a Context item error",
         "tags": [
           "Context"
         ],
@@ -64997,25 +64767,6 @@
           "name"
         ]
       },
-      "ArtifactIdentityDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ArtifactKind"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "kind"
-        ]
-      },
       "ArtifactKind": {
         "type": "string",
         "enum": [
@@ -65671,6 +65422,13 @@
       "BatchCreateCustomContextItemRelationsResponseDto": {
         "type": "object",
         "properties": {
+          "relations": {
+            "description": "The relations created or updated, in request order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomContextItemRelationResponseDto"
+            }
+          },
           "upsertedCount": {
             "type": "integer",
             "description": "Number of relations created or updated by the batch.",
@@ -65678,6 +65436,7 @@
           }
         },
         "required": [
+          "relations",
           "upsertedCount"
         ]
       },
@@ -66103,33 +65862,6 @@
           "teams"
         ]
       },
-      "ClearContextItemErrorDto": {
-        "type": "object",
-        "properties": {
-          "contextType": {
-            "type": "string",
-            "description": "Context type partition the row lives in.",
-            "example": "salesforce_object_field"
-          },
-          "dataPath": {
-            "description": "Hierarchical path identifying the specific row inside the partition.",
-            "example": [
-              "salesforce",
-              "00000000-0000-4000-a000-000000000111",
-              "Account",
-              "Name"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "contextType",
-          "dataPath"
-        ]
-      },
       "ClearContextItemErrorsDto": {
         "type": "object",
         "properties": {
@@ -66142,6 +65874,19 @@
             "type": "string",
             "description": "Optional connection id to narrow the clear to a single integration connection.",
             "example": "00000000-0000-4000-a000-000000000111"
+          },
+          "dataPath": {
+            "description": "Hierarchical path of one row inside the partition. When present, only that row is cleared and `connectionId` is ignored.",
+            "example": [
+              "salesforce",
+              "00000000-0000-4000-a000-000000000111",
+              "Account",
+              "Name"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -68559,6 +68304,31 @@
           "entity_samples"
         ],
         "description": "Shape of custom context item to create."
+      },
+      "CustomContextItemRelationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The relation's id: the URL-encoded `fromUid`, `relationType` and the URL-encoded `toUid`, joined by `:`. A relation is idempotent by that triple, and `:` cannot appear in any of the three parts.",
+            "example": "00000000-0000-4000-a000-000000000abc:depends_on:00000000-0000-4000-a000-000000000def"
+          },
+          "fromUid": {
+            "type": "string"
+          },
+          "toUid": {
+            "type": "string"
+          },
+          "relationType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fromUid",
+          "toUid",
+          "relationType"
+        ]
       },
       "DashboardAccessDto": {
         "type": "object",
@@ -71207,6 +70977,11 @@
       "FileUploadResourceDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The upload's id, the same value as `uploadId`; the audit log names the upload by it.",
+            "example": "7a3f9d2c-1111-4000-a000-000000000abc"
+          },
           "uploadId": {
             "type": "string",
             "description": "Upload id — same value returned by `uploadUrl`/`uploadUrls`.",
@@ -71275,6 +71050,7 @@
           }
         },
         "required": [
+          "id",
           "uploadId",
           "status"
         ]
@@ -74566,25 +74342,11 @@
       "PlaceArtifactDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ArtifactKind"
-              }
-            ]
-          },
           "folderId": {
             "type": "string",
             "nullable": true
           }
-        },
-        "required": [
-          "id",
-          "kind"
-        ]
+        }
       },
       "PlatformToolActionsResponseDto": {
         "type": "object",
@@ -78605,6 +78367,11 @@
       "UploadUrlResponseDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The upload's id, the same value as `uploadId`; the audit log names the upload by it.",
+            "example": "7a3f9d2c-1111-4000-a000-000000000abc"
+          },
           "uploadId": {
             "type": "string",
             "description": "Server-generated id for this upload. Use it on `GET /context/files/{uploadId}`.",
@@ -78647,6 +78414,7 @@
           }
         },
         "required": [
+          "id",
           "uploadId",
           "uploadUrl",
           "s3Key",

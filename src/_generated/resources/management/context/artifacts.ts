@@ -9,7 +9,6 @@ import type {
   ArtifactDraftResponse,
   ArtifactEditionSavedResponse,
   ArtifactFolderResponse,
-  ArtifactIdentity,
   ArtifactPublishedResponse,
   ArtifactReportDownloadResponse,
   ArtifactRestoredResponse,
@@ -286,13 +285,22 @@ export class ContextArtifactsResourceBase {
    *
    * **Requires:** `context:write`
    *
+   * @param kind - Artifact kind.
+   * @param id - Artifact ID.
    * @param input - Request body; see `PlaceArtifact`.
    *
    * @example
-   * await mgmt.context.artifacts.move({"id": "id", "kind": "dashboard"})
+   * await mgmt.context.artifacts.move("dashboard", "ID", {"folderId": "00000000-0000-4000-a000-000000000001"})
    */
-  async move(input: PlaceArtifact): Promise<void> {
+  async move(
+    kind: string,
+    id: string,
+    input: PlaceArtifact,
+  ): Promise<void> {
+    validateId(kind, 'kind')
+    validateId(id, 'id')
     await invokeWithRetry(this.config, this.http, 'ArtifactsController_place', {
+      pathParams: { kind, id },
       jsonBody: omitUndefined(input as Record<string, unknown>),
     })
   }
@@ -336,14 +344,20 @@ export class ContextArtifactsResourceBase {
    *
    * **Requires:** `context:write`
    *
-   * @param input - Request body; see `ArtifactIdentity`.
+   * @param kind - Artifact kind.
+   * @param id - Artifact ID.
    *
    * @example
-   * await mgmt.context.artifacts.delete({"id": "id", "kind": "dashboard"})
+   * await mgmt.context.artifacts.delete("dashboard", "ID")
    */
-  async delete(input: ArtifactIdentity): Promise<void> {
+  async delete(
+    kind: string,
+    id: string,
+  ): Promise<void> {
+    validateId(kind, 'kind')
+    validateId(id, 'id')
     await invokeWithRetry(this.config, this.http, 'ArtifactsController_delete', {
-      jsonBody: omitUndefined(input as Record<string, unknown>),
+      pathParams: { kind, id },
     })
   }
 

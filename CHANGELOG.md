@@ -38,6 +38,9 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Removed
 
+- **MAJOR, BREAKING:** `management.context.artifacts.move()` and `delete()` take the artifact's `kind` and `id` as arguments (`move(kind, id, { folderId })`, `delete(kind, id)`); the old `POST /context/artifacts/place` and `/delete` endpoints are gone.
+- **MAJOR, BREAKING:** `management.context.reporting.refreshCoverage(connectionId, { integrationType })` takes the connection as an argument; the `connectionId` query parameter and its endpoint are gone.
+- **MAJOR, BREAKING:** `management.context.reporting.clearItemError()` is removed; the endpoint behind it is gone. Call `clearItemErrors({ contextType, dataPath })` to clear one row.
 - **MAJOR, BREAKING:** `workflows.interfaces(id).deleteAll()` is removed; the endpoint behind it, `DELETE /workflows/{id}/interfaces`, is gone. Call `delete(interfaceId)` for each interface.
 - **MAJOR:** `selectionId` is removed from context items and from the row `context.items.lookup()` returns; the API no longer sends it. `dataPath` places the item (for custom context, `dataPath[1]` is the source id).
 - **MAJOR:** `connections.listSelections()` and `connections.iterSelections()` and the `ConnectionSelection` type are removed; the endpoint behind them is gone. A scope's `connectionSet` entry names parts through `preferences`.
