@@ -195,18 +195,18 @@ export class ScopesResourceBase {
    *
    * @param threadId - Conversation thread identifier.
    * @param uploadId - Upload identifier.
-   * @param options.fileName - File name returned by `createUploadUrl`.
+   * @param request - Request body; see `ThreadUploadFileName`.
    */
   async getUploadContentUrl(
     threadId: number | string,
     uploadId: number | string,
-    options: { fileName: string },
+    request: ThreadUploadFileName,
   ): Promise<ThreadUploadContentUrl> {
     validateId(threadId, 'thread_id')
     validateId(uploadId, 'upload_id')
     const data = await invokeWithRetry(this.config, this.http, 'ThreadUploadsController_content', {
       pathParams: { threadId, uploadId },
-      query: { fileName: options.fileName },
+      jsonBody: request,
     })
     return data as ThreadUploadContentUrl
   }

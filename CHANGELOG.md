@@ -39,6 +39,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Removed
 
+- **MAJOR, BREAKING:** the conversation file listing no longer returns `signedUrl` and `expiresAt` on each file (`ConversationFile`); download a file with its path.
+- **MAJOR, BREAKING:** `management.context.artifacts.getDownload()` and `getVersionDownload()`, `management.context.reporting.getImagePreview()` and `scopes.getUploadContentUrl()` send `POST` instead of `GET`, so the audit log records each download; the old `GET .../download`, `GET .../image-preview` and `GET .../files/{uploadId}/content` endpoints are gone. `getUploadContentUrl(threadId, uploadId, request)` takes the file name in a request body (`{ fileName }`) instead of an `options.fileName` query parameter.
 - **MAJOR, BREAKING:** `management.context.artifacts.setVersionPin()` takes the artifact's `kind` and `id` as arguments (`setVersionPin(kind, id, { versionId, name })`); the old `PUT /context/artifacts/version-pin` endpoint is gone.
 - **MAJOR, BREAKING:** `management.context.artifacts.move()` and `delete()` take the artifact's `kind` and `id` as arguments (`move(kind, id, { folderId })`, `delete(kind, id)`); the old `POST /context/artifacts/place` and `/delete` endpoints are gone.
 - **MAJOR, BREAKING:** `management.context.reporting.refreshCoverage(connectionId, { integrationType })` takes the connection as an argument; the `connectionId` query parameter and its endpoint are gone.

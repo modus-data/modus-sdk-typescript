@@ -962,20 +962,20 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/artifacts/reports/{id}/download": {
+    "/api/v1/context/artifacts/reports/{id}/download-url": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        get?: never;
+        put?: never;
         /**
          * Get an artifact download URL
          * @description **Requires:** `context:read`
          */
-        get: operations["ArtifactsController_download"];
-        put?: never;
-        post?: never;
+        post: operations["ArtifactsController_download"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1062,20 +1062,20 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/artifacts/reports/{id}/versions/{versionId}/download": {
+    "/api/v1/context/artifacts/reports/{id}/versions/{versionId}/download-url": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        get?: never;
+        put?: never;
         /**
          * Get an artifact version download URL
          * @description **Requires:** `context:read`
          */
-        get: operations["ArtifactsController_versionDownload"];
-        put?: never;
-        post?: never;
+        post: operations["ArtifactsController_versionDownload"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2532,20 +2532,20 @@ export interface paths {
         patch: operations["ContextItemAccessController_updateAccess"];
         trace?: never;
     };
-    "/api/v1/context/items/{uid}/image-preview": {
+    "/api/v1/context/items/{uid}/image-preview-url": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        get?: never;
+        put?: never;
         /**
          * Get a Context item image preview URL
          * @description **Requires:** `context:read`
          */
-        get: operations["ContextItemsController_imagePreview"];
-        put?: never;
-        post?: never;
+        post: operations["ContextItemsController_imagePreview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2934,22 +2934,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/conversations/{threadId}/files/{uploadId}/content": {
+    "/api/v1/conversations/{threadId}/files/{uploadId}/content-url": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        get?: never;
+        put?: never;
         /**
          * Get conversation upload content URL
          * @description Returns a short-lived URL for the parsed content of an uploaded file.
          *
          *     **Requires:** `scopes:invoke`
          */
-        get: operations["ThreadUploadsController_content"];
-        put?: never;
-        post?: never;
+        post: operations["ThreadUploadsController_content"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3625,7 +3625,7 @@ export interface paths {
         };
         /**
          * List files attached to a conversation thread
-         * @description Returns file metadata and short-lived download URLs. Participants and explicit recipients can list a conversation’s files.
+         * @description Returns file metadata. Download a file with its path. Participants and explicit recipients can list a conversation’s files.
          *
          *     **Requires:** `scopes:read`
          */
@@ -7618,16 +7618,6 @@ export interface components {
              * @example text/csv
              */
             mimeType: string;
-            /**
-             * @description Short-lived pre-signed download URL for the file bytes. Omitted when conversationFilesBucket is not configured or bytes are fetched via GET .../files/:filePath.
-             * @example https://modus-files.s3.amazonaws.com/.../report.csv?X-Amz-Signature=...
-             */
-            signedUrl?: string;
-            /**
-             * @description ISO-8601 timestamp at which `signedUrl` expires.
-             * @example 2026-05-01T11:00:00.000Z
-             */
-            expiresAt?: string;
             /**
              * @description ISO-8601 file creation timestamp, when known.
              * @example 2026-05-01T10:30:00.000Z
@@ -11654,7 +11644,7 @@ export interface components {
             completedAt: string;
             parsed: boolean;
             parsedContentPreview: string | null;
-            /** @description Whether `GET …/{uploadId}/content` has parsed content to serve. */
+            /** @description Whether `POST …/{uploadId}/content-url` has parsed content to serve. */
             hasParsedContent: boolean;
             /** @description Full parsed content, inlined when small enough. */
             parsedContentFull?: string;
@@ -41259,10 +41249,7 @@ export interface operations {
     };
     ThreadUploadsController_content: {
         parameters: {
-            query: {
-                /** @description File name returned by `uploadUrl`. */
-                fileName: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 /** @description Conversation thread identifier. */
@@ -41272,7 +41259,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThreadUploadFileNameDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -41375,6 +41366,25 @@ export interface operations {
                      *         "code": "CONFLICT",
                      *         "status": "ALREADY_EXISTS",
                      *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "PAYLOAD_TOO_LARGE",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Request body exceeds the 1 MiB limit.",
                      *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                      *       }
                      *     }

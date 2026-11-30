@@ -10317,8 +10317,8 @@
         ]
       }
     },
-    "/api/v1/context/artifacts/reports/{id}/download": {
-      "get": {
+    "/api/v1/context/artifacts/reports/{id}/download-url": {
+      "post": {
         "operationId": "ArtifactsController_download",
         "parameters": [
           {
@@ -11406,8 +11406,8 @@
         ]
       }
     },
-    "/api/v1/context/artifacts/reports/{id}/versions/{versionId}/download": {
-      "get": {
+    "/api/v1/context/artifacts/reports/{id}/versions/{versionId}/download-url": {
+      "post": {
         "operationId": "ArtifactsController_versionDownload",
         "parameters": [
           {
@@ -28435,8 +28435,8 @@
         ]
       }
     },
-    "/api/v1/context/items/{uid}/image-preview": {
-      "get": {
+    "/api/v1/context/items/{uid}/image-preview-url": {
+      "post": {
         "operationId": "ContextItemsController_imagePreview",
         "parameters": [
           {
@@ -32635,8 +32635,8 @@
         ]
       }
     },
-    "/api/v1/conversations/{threadId}/files/{uploadId}/content": {
-      "get": {
+    "/api/v1/conversations/{threadId}/files/{uploadId}/content-url": {
+      "post": {
         "description": "Returns a short-lived URL for the parsed content of an uploaded file.\n\n**Requires:** `scopes:invoke`",
         "operationId": "ThreadUploadsController_content",
         "parameters": [
@@ -32659,18 +32659,18 @@
               "example": "00000000-0000-4000-a000-000000000001",
               "type": "string"
             }
-          },
-          {
-            "name": "fileName",
-            "required": true,
-            "in": "query",
-            "description": "File name returned by `uploadUrl`.",
-            "schema": {
-              "example": "Q3-churn-report.pdf",
-              "type": "string"
-            }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadUploadFileNameDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -32771,6 +32771,24 @@
                     "code": "CONFLICT",
                     "status": "ALREADY_EXISTS",
                     "message": "A resource with that identifier already exists.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Request body exceeds the 1 MiB limit.",
                     "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                   }
                 }
@@ -40179,7 +40197,7 @@
     },
     "/api/v1/scopes/{id}/conversations/{threadId}/files": {
       "get": {
-        "description": "Returns file metadata and short-lived download URLs. Participants and explicit recipients can list a conversation’s files.\n\n**Requires:** `scopes:read`",
+        "description": "Returns file metadata. Download a file with its path. Participants and explicit recipients can list a conversation’s files.\n\n**Requires:** `scopes:read`",
         "operationId": "ScopeConversationsController_files",
         "parameters": [
           {
@@ -67322,16 +67340,6 @@
             "description": "Best-guess MIME type based on the file extension.",
             "example": "text/csv"
           },
-          "signedUrl": {
-            "type": "string",
-            "description": "Short-lived pre-signed download URL for the file bytes. Omitted when conversationFilesBucket is not configured or bytes are fetched via GET .../files/:filePath.",
-            "example": "https://modus-files.s3.amazonaws.com/.../report.csv?X-Amz-Signature=..."
-          },
-          "expiresAt": {
-            "type": "string",
-            "description": "ISO-8601 timestamp at which `signedUrl` expires.",
-            "example": "2026-05-01T11:00:00.000Z"
-          },
           "createdAt": {
             "type": "string",
             "description": "ISO-8601 file creation timestamp, when known.",
@@ -77516,7 +77524,7 @@
           },
           "hasParsedContent": {
             "type": "boolean",
-            "description": "Whether `GET …/{uploadId}/content` has parsed content to serve."
+            "description": "Whether `POST …/{uploadId}/content-url` has parsed content to serve."
           },
           "parsedContentFull": {
             "type": "string",

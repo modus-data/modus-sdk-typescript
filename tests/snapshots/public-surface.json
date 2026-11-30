@@ -375,7 +375,7 @@
   "ScopesResource.get": "(scopeId: number | string, options?: { view?: VariationView; }): Promise<Scope>",
   "ScopesResource.getAssistantHistory": "(threadId: number | string, options?: { beforeMessageIndex?: number; }): Promise<Conversation>",
   "ScopesResource.getContext": "(scopeId: number | string, message: string, options?: { limit?: number; }): Promise<SkillContextComposition>",
-  "ScopesResource.getUploadContentUrl": "(threadId: number | string, uploadId: number | string, options: { fileName: string; }): Promise<ThreadUploadContentUrl>",
+  "ScopesResource.getUploadContentUrl": "(threadId: number | string, uploadId: number | string, request: ThreadUploadFileName): Promise<ThreadUploadContentUrl>",
   "ScopesResource.list": "(options?: { pageSize?: number; pageToken?: string; search?: string; view?: VariationView; managerId?: number; }): Promise<Page<Scope>>",
   "ScopesResource.resumeBuild": "(scopeId: number | string, runId: string, input: { sessionId: string; decision: \"approve\" | \"deny\"; approvalTarget: { toolName: string; args: Record<string, unknown>; }; }): ChatSession",
   "ScopesResource.route": "(request: ScopeRouteRequest): Promise<ScopeRouteResponse>",
