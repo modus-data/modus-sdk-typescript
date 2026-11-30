@@ -186,7 +186,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/custom-items/relations": {
+    "/api/v1/context/custom-items/relations/batch": {
         parameters: {
             query?: never;
             header?: never;
@@ -646,7 +646,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/files/upload-from-urls": {
+    "/api/v1/context/files/upload-from-urls/batch": {
         parameters: {
             query?: never;
             header?: never;
@@ -690,7 +690,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/context/files/upload-urls": {
+    "/api/v1/context/files/upload-urls/batch": {
         parameters: {
             query?: never;
             header?: never;
@@ -1139,7 +1139,7 @@ export interface paths {
         patch: operations["ScopesController_update"];
         trace?: never;
     };
-    "/api/v1/scopes/{id}/apply-selection-ops": {
+    "/api/v1/scopes/{id}/apply-selection": {
         parameters: {
             query?: never;
             header?: never;

@@ -2199,7 +2199,7 @@
         ]
       }
     },
-    "/api/v1/context/custom-items/relations": {
+    "/api/v1/context/custom-items/relations/batch": {
       "post": {
         "description": "Creates or updates typed relations between context items. Both endpoints must be visible context items in your organization (custom or integration-mined). Idempotent by (fromUid, toUid, relationType).\n\n**Requires:** `context:write`",
         "operationId": "CustomContextItemsController_createRelations",
@@ -7643,7 +7643,7 @@
         ]
       }
     },
-    "/api/v1/context/files/upload-from-urls": {
+    "/api/v1/context/files/upload-from-urls/batch": {
       "post": {
         "description": "Fetches up to 100 files from external URLs (same 50MB/MIME allow-list as the single-URL endpoint). Always returns 200 — a blocked/bad URL or a fetch/validation failure only fails its own entry (`failed[]`), never the whole request. Structural problems (empty `urls`, over 100 entries) reject the whole request (422).\n\n**Requires:** `context:write`",
         "operationId": "ContextFilesController_uploadFromUrls",
@@ -8095,7 +8095,7 @@
         ]
       }
     },
-    "/api/v1/context/files/upload-urls": {
+    "/api/v1/context/files/upload-urls/batch": {
       "post": {
         "description": "Issues presigned S3 PUT URLs for up to 100 files (same 50MB/MIME allow-list as the single-file endpoint). Always returns 200 — a bad MIME type or oversize file only fails its own entry (`failed[]`), never the whole request. Structural problems (empty `files`, over 100 entries) reject the whole request (422).\n\n**Requires:** `context:write`",
         "operationId": "ContextFilesController_uploadUrls",
@@ -13341,7 +13341,7 @@
         ]
       }
     },
-    "/api/v1/scopes/{id}/apply-selection-ops": {
+    "/api/v1/scopes/{id}/apply-selection": {
       "post": {
         "description": "Applies edits to the scope draft. Preview with `validateOnly: true` to return the planned selection. `enableToolAction` adds one built-in action. Use `setConnectionPreferences` for connection selections and their derived grants. Root ops are deprecated.\n\n**Requires:** `scopes:write`",
         "operationId": "ScopesController_applySelectionOps",

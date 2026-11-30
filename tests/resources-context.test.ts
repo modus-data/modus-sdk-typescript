@@ -238,7 +238,7 @@ describe('CustomContextItemsResource', () => {
 
     expect(count).toBe(1)
     const [url, init] = fetch.mock.calls[0] ?? []
-    expect(String(url)).toContain('/api/v1/context/custom-items/relations')
+    expect(String(url)).toContain('/api/v1/context/custom-items/relations/batch')
     expect(JSON.parse(String(init?.body))).toEqual({
       relations: [{
         fromUid: 'source-1',

@@ -63,7 +63,7 @@ describe('ModusManagement.scopes', () => {
     const scope = await mgmt.scopes.applySelectionOps(42, ops)
     expect(scope.id).toBe(42)
     const [url, init] = fetch.mock.calls[0] ?? []
-    expect(String(url)).toBe(`${BASE}/api/v1/scopes/42/apply-selection-ops`)
+    expect(String(url)).toBe(`${BASE}/api/v1/scopes/42/apply-selection`)
     expect(init?.method).toBe('POST')
     expect(JSON.parse(String(init?.body))).toEqual({ ops })
   })

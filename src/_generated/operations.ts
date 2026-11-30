@@ -161,7 +161,7 @@ export const OPERATIONS = {
   },
   "ContextFilesController_uploadFromUrls": {
     method: "POST",
-    path: "/api/v1/context/files/upload-from-urls",
+    path: "/api/v1/context/files/upload-from-urls/batch",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
@@ -183,7 +183,7 @@ export const OPERATIONS = {
   },
   "ContextFilesController_uploadUrls": {
     method: "POST",
-    path: "/api/v1/context/files/upload-urls",
+    path: "/api/v1/context/files/upload-urls/batch",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
@@ -326,7 +326,7 @@ export const OPERATIONS = {
   },
   "CustomContextItemsController_createRelations": {
     method: "POST",
-    path: "/api/v1/context/custom-items/relations",
+    path: "/api/v1/context/custom-items/relations/batch",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
@@ -1019,7 +1019,7 @@ export const OPERATIONS = {
   },
   "ScopesController_applySelectionOps": {
     method: "POST",
-    path: "/api/v1/scopes/{id}/apply-selection-ops",
+    path: "/api/v1/scopes/{id}/apply-selection",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: ["id"],
