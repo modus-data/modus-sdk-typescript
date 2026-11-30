@@ -420,7 +420,7 @@ export const OPERATIONS = {
     pathParams: ["dashboardId"],
     queryParams: [],
     requestSchema: "CreateDashboardElementDto",
-    responseSchema: "DashboardElementResponseDto",
+    responseSchema: "CreatedDashboardElementResponseDto",
     idempotent: false,
   },
   "DashboardsController_delete": {

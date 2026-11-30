@@ -1956,7 +1956,8 @@ export interface paths {
         post: operations["WorkflowInterfacesController_add"];
         /**
          * Remove every interface from a workflow
-         * @description Deletes all interface rows attached to the workflow. Useful when recreating the interface set from scratch.
+         * @deprecated
+         * @description Deletes all interface rows attached to the workflow. Use `DELETE /workflows/{id}/interfaces/{interfaceId}` for each interface instead.
          *
          *     **Requires:** `workflows:write`
          */
@@ -4005,6 +4006,16 @@ export interface components {
              * @example Acme renewal contract
              */
             title: string | null;
+        };
+        CreatedDashboardElementResponseDto: {
+            dashboardId: string;
+            /** @description Current draft revision; pass it as expectedRevision on the next write. */
+            draftRevision: number;
+            element: {
+                [key: string]: unknown;
+            } & components["schemas"]["DashboardElementDto"];
+            /** @description Id of the created element; the same as `element.id`. */
+            id: string;
         };
         CreatedIngestedDataResponseDto: {
             /**
@@ -10952,7 +10963,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DashboardElementResponseDto"];
+                    "application/json": components["schemas"]["CreatedDashboardElementResponseDto"];
                 };
             };
             /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */

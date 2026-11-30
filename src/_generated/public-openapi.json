@@ -4705,7 +4705,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DashboardElementResponseDto"
+                  "$ref": "#/components/schemas/CreatedDashboardElementResponseDto"
                 }
               }
             }
@@ -23083,7 +23083,8 @@
         ]
       },
       "delete": {
-        "description": "Deletes all interface rows attached to the workflow. Useful when recreating the interface set from scratch.\n\n**Requires:** `workflows:write`",
+        "deprecated": true,
+        "description": "Deletes all interface rows attached to the workflow. Use `DELETE /workflows/{id}/interfaces/{interfaceId}` for each interface instead.\n\n**Requires:** `workflows:write`",
         "operationId": "WorkflowInterfacesController_deleteAll",
         "parameters": [
           {
@@ -29416,6 +29417,36 @@
           "contextType",
           "dataPath",
           "title"
+        ]
+      },
+      "CreatedDashboardElementResponseDto": {
+        "type": "object",
+        "properties": {
+          "dashboardId": {
+            "type": "string"
+          },
+          "draftRevision": {
+            "type": "integer",
+            "description": "Current draft revision; pass it as expectedRevision on the next write."
+          },
+          "element": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardElementDto"
+              }
+            ],
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the created element; the same as `element.id`."
+          }
+        },
+        "required": [
+          "dashboardId",
+          "draftRevision",
+          "element",
+          "id"
         ]
       },
       "CreatedIngestedDataResponseDto": {
