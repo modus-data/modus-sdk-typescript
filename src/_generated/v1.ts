@@ -3442,7 +3442,7 @@ export interface paths {
         head?: never;
         /**
          * Update a scope
-         * @description Updates the scope draft. `updateMask` limits which fields change. `managerId` alone moves or detaches the scope. `connectionSet` entries name a connection and what the scope reads in it (`preferences`). Lists replace the stored list. Cannot remove your own access.
+         * @description Updates the scope draft. `updateMask` limits which fields change. `managerId` alone moves or detaches the scope; a move requires that you can use the scope. `connectionSet` entries name a connection and what the scope reads in it (`preferences`). Lists replace the stored list. Cannot remove your own access.
          *
          *     **Requires:** `scopes:write`
          */
@@ -4158,7 +4158,7 @@ export interface paths {
         get: operations["ScopeSupervisionController_get"];
         /**
          * Replace draft subordinate supervision list
-         * @description Writes the supplied subordinate id list into the draft variation. Replaces the previous list fully — supply an empty array to clear all subordinates. Requires manage permission on the supervisor; the change is not visible to runners until the scope is deployed.
+         * @description Replaces the draft subordinate list; an empty array clears it. Each scope you add must exist and be one you can use; scopes already listed can be kept or removed. Requires manage permission on the supervisor. A deployed scope picks it up at the next deploy; a never-deployed one shows it at once.
          *
          *     **Requires:** `scopes:write`
          */
@@ -4180,7 +4180,7 @@ export interface paths {
         get?: never;
         /**
          * Replace active subordinate supervision list
-         * @description Writes directly into the active variation supervision set, bypassing the draft deploy cycle. Requires `scopes:write` plus manage permission on the supervisor. Use to correct a live supervision graph without going through the builder.
+         * @description Replaces the active subordinate list without a deploy; an empty array clears it. Each scope you add must exist and be one you can use; scopes already in the list can be kept or removed. Requires manage permission on the supervisor.
          *
          *     **Requires:** `scopes:write`
          */

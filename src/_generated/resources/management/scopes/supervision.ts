@@ -42,9 +42,10 @@ export class ScopesSupervisionResourceBase {
   /**
    * Replace draft subordinate supervision list.
    *
-   * Writes the supplied subordinate id list into the draft variation. Replaces the previous list
-   * fully — supply an empty array to clear all subordinates. Requires manage permission on the
-   * supervisor; the change is not visible to runners until the scope is deployed.
+   * Replaces the draft subordinate list; an empty array clears it. Each scope you add must exist
+   * and be one you can use; scopes already listed can be kept or removed. Requires manage
+   * permission on the supervisor. A deployed scope picks it up at the next deploy; a never-deployed
+   * one shows it at once.
    *
    * **Requires:** `scopes:write`
    *
@@ -62,9 +63,9 @@ export class ScopesSupervisionResourceBase {
   /**
    * Replace active subordinate supervision list.
    *
-   * Writes directly into the active variation supervision set, bypassing the draft deploy cycle.
-   * Requires `scopes:write` plus manage permission on the supervisor. Use to correct a live
-   * supervision graph without going through the builder.
+   * Replaces the active subordinate list without a deploy; an empty array clears it. Each scope you
+   * add must exist and be one you can use; scopes already in the list can be kept or removed.
+   * Requires manage permission on the supervisor.
    *
    * **Requires:** `scopes:write`
    *
