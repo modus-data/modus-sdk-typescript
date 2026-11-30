@@ -6,10 +6,30 @@ import { aipListParams, buildAipPage, type Page } from '../../../_pagination.js'
 import { asRecord, invokeWithRetry, omitUndefined } from '../../../_request.js'
 import { validateId, validatePageSize } from '../../../_validation.js'
 import type {
+  CreatePersonalAssistant,
+  PersonalAssistant,
+  PersonalAssistantId,
+  UpdatePersonalAssistant,
+} from '../../../types/assistants.js'
+import type {
   McpExposureCatalog,
   McpExposureCatalogRequest,
 } from '../../../management/scopes/mcp-exposure-catalog.js'
-import type { Scope } from '../../../types/scopes.js'
+import type {
+  Scope,
+  ScopeCachedDescription,
+  ScopeGenerateDescriptionRequest,
+  ScopeGeneratedDescription,
+  ScopeGoalOptions,
+  ScopeMcpConnection,
+  ScopeMcpConnectionDetail,
+  ScopeMcpConnectionList,
+  ScopeMcpCreateRequest,
+  ScopeMcpDiscoverRequest,
+  ScopeMcpDiscoverResponse,
+  ScopeVariationList,
+  SelectableCallTarget,
+} from '../../../types/scopes.js'
 import type { VariationView } from '../../../types/views.js'
 
 /** Generated base for the management `scopes` resource. */
@@ -223,5 +243,257 @@ export class ScopesResourceBase {
       jsonBody: {},
     })
     return data as Scope
+  }
+
+  /**
+   * List scope versions.
+   *
+   * Lists a scope's versions, newest first. Returns 404 if you cannot access the scope.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param scopeId - Numeric scope id.
+   * @param options.limit - Max versions to return. Defaults to 100 and is capped there.
+   */
+  async listVariations(
+    scopeId: number | string,
+    options: { limit?: number } = {},
+  ): Promise<ScopeVariationList> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopesController_listVariations', {
+      pathParams: { id: scopeId },
+      query: { limit: options.limit },
+    })
+    return data as ScopeVariationList
+  }
+
+  /**
+   * List the tools an MCP server advertises.
+   *
+   * Stateless discovery — connects to the supplied MCP URL with the supplied auth config and
+   * returns the advertised tool definitions. No connection row is persisted.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param request - Request body; see `ScopeMcpDiscoverRequest`.
+   */
+  async discoverMcpConnections(request: ScopeMcpDiscoverRequest): Promise<ScopeMcpDiscoverResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeMcpConnectionsController_discover', {
+      jsonBody: request,
+    })
+    return data as ScopeMcpDiscoverResponse
+  }
+
+  /**
+   * Test + save an MCP connection on a scope.
+   *
+   * Three-step saga: validate the MCP URL (SSRF/shape check), list tools, persist auth credentials
+   * in AWS Secrets Manager, then write the snapshot row. On snapshot-insert failure the secret is
+   * rolled back. Returns the persisted connection summary.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param scopeId - Numeric scope id.
+   * @param request - Request body; see `ScopeMcpCreateRequest`.
+   */
+  async createMcpConnection(
+    scopeId: number | string,
+    request: ScopeMcpCreateRequest,
+  ): Promise<ScopeMcpConnection> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeMcpConnectionsController_create', {
+      pathParams: { id: scopeId },
+      jsonBody: request,
+    })
+    return data as ScopeMcpConnection
+  }
+
+  /**
+   * List MCP connections attached to a scope.
+   *
+   * Returns the scope’s MCP connections, newest first. The caller must be able to use the scope.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param scopeId - Numeric scope id.
+   */
+  async listMcpConnections(scopeId: number | string): Promise<ScopeMcpConnectionList> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeMcpConnectionsController_list', {
+      pathParams: { id: scopeId },
+    })
+    return data as ScopeMcpConnectionList
+  }
+
+  /**
+   * Read a single MCP connection.
+   *
+   * Returns the full snapshot (including the rich tool definitions with input schemas) for one MCP
+   * connection on a scope. Caller must at least `use` the scope. Requires `scopes:read`.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param scopeId - Numeric scope id.
+   * @param connectionId - MCP connection UUID.
+   */
+  async getMcpConnection(
+    scopeId: number | string,
+    connectionId: number | string,
+  ): Promise<ScopeMcpConnectionDetail> {
+    validateId(scopeId, 'scope_id')
+    validateId(connectionId, 'connection_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeMcpConnectionsController_get', {
+      pathParams: { id: scopeId, connId: connectionId },
+    })
+    return data as ScopeMcpConnectionDetail
+  }
+
+  /**
+   * Fetch the cached generated description for a scope.
+   *
+   * Returns the latest generated description for the requested variation, or the active variation
+   * if omitted. Returns null when no description exists. Requires access to the scope.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param scopeId - Numeric scope id.
+   * @param options.variationId - Variation UUID. When omitted, the scope's active variation is
+   *   used.
+   */
+  async getGeneratedDescription(
+    scopeId: number | string,
+    options: { variationId?: string } = {},
+  ): Promise<ScopeCachedDescription> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeDescriptionController_getGenerated', {
+      pathParams: { id: scopeId },
+      query: { variationId: options.variationId },
+    })
+    return data as ScopeCachedDescription
+  }
+
+  /**
+   * Generate (or return the cached) description for a scope.
+   *
+   * Synchronously generates an AI description for the scope's configuration via the LLM gateway. If
+   * a description already exists for the target variation and `force=false`, the cached value is
+   * returned without invoking the LLM (`cached: true`). Requires manage permission on the scope.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param scopeId - Numeric scope id.
+   * @param request - Request body; see `ScopeGenerateDescriptionRequest`.
+   */
+  async generateDescription(
+    scopeId: number | string,
+    request: ScopeGenerateDescriptionRequest,
+  ): Promise<ScopeGeneratedDescription> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeDescriptionController_generate', {
+      pathParams: { id: scopeId },
+      jsonBody: request,
+    })
+    return data as ScopeGeneratedDescription
+  }
+
+  /**
+   * List selectable call targets.
+   *
+   * Lists scopes that the given scope may call.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param scopeId - Numeric scope id.
+   */
+  async listSelectableCallTargets(scopeId: number | string): Promise<SelectableCallTarget[]> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopesController_selectableCallTargets', {
+      pathParams: { id: scopeId },
+    })
+    return data as SelectableCallTarget[]
+  }
+
+  /**
+   * Suggest scope goals.
+   *
+   * Drafts example goals from the connections the caller can use and the scope purpose. The caller
+   * must be able to manage the scope.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param scopeId - Numeric scope id.
+   */
+  async getGoalOptions(scopeId: number | string): Promise<ScopeGoalOptions> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeGoalOptionsController_get', {
+      pathParams: { id: scopeId },
+    })
+    return data as ScopeGoalOptions
+  }
+
+  /**
+   * List assistants.
+   *
+   * Lists assistants the caller can use or manage, including their conversation identifiers.
+   *
+   * **Requires:** `scopes:read`
+   */
+  async listAssistants(): Promise<PersonalAssistant[]> {
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_list')
+    return data as PersonalAssistant[]
+  }
+
+  /**
+   * Create an assistant.
+   *
+   * Creates an assistant owned by the authenticated person and publishes its scope.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param request - Request body; see `CreatePersonalAssistant`.
+   */
+  async createAssistant(request: CreatePersonalAssistant): Promise<PersonalAssistantId> {
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_create', {
+      jsonBody: request,
+    })
+    return data as PersonalAssistantId
+  }
+
+  /**
+   * Update an assistant.
+   *
+   * Updates an assistant the authenticated person is allowed to manage.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param assistantId - Assistant UUID.
+   * @param request - Request body; see `UpdatePersonalAssistant`.
+   */
+  async updateAssistant(
+    assistantId: number | string,
+    request: UpdatePersonalAssistant,
+  ): Promise<PersonalAssistantId> {
+    validateId(assistantId, 'assistant_id')
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_update', {
+      pathParams: { id: assistantId },
+      jsonBody: request,
+    })
+    return data as PersonalAssistantId
+  }
+
+  /**
+   * Delete an assistant.
+   *
+   * Deletes an assistant owned or managed by the authenticated person.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param assistantId - Assistant UUID.
+   */
+  async deleteAssistant(assistantId: number | string): Promise<void> {
+    validateId(assistantId, 'assistant_id')
+    await invokeWithRetry(this.config, this.http, 'AssistantsController_remove', {
+      pathParams: { id: assistantId },
+    })
   }
 }

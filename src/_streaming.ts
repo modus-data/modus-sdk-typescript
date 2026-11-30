@@ -1,6 +1,7 @@
 import type {
   ApprovalRequiredEvent,
   AssistantContentResetEvent,
+  BrowserDraftEvent,
   CancelledEvent,
   DoneEvent,
   ErrorEvent,
@@ -60,6 +61,24 @@ function* parseData(data: Record<string, unknown>, id: string | undefined): Gene
       ...withId,
     }
     yield event
+  } else if (eventType === 'tool_end') {
+    const tool = data.tool as Record<string, unknown> | undefined
+    if (data.subAgent || tool?.toolName !== 'propose_browser_edit' || tool.success !== true) return
+    let result = tool.result
+    if (typeof result === 'string') {
+      try {
+        result = JSON.parse(result)
+      } catch {
+        return
+      }
+    }
+    const proposal = result as Record<string, unknown> | undefined
+    if (proposal?.kind !== 'browser_edit' || proposal.status !== 'awaiting_user_application') return
+    const { targetId, expectedValue, text } = proposal
+    if (typeof targetId === 'string' && typeof expectedValue === 'string' && typeof text === 'string' && text.length <= 100_000) {
+      const event: BrowserDraftEvent = { type: 'browser_draft', targetId, expectedValue, text, ...withId }
+      yield event
+    }
   } else if (eventType === 'approval_required') {
     // Project to the declared fields, as the Python parser does: unknown or mistyped frame data never reaches callers.
     const event: ApprovalRequiredEvent = { type: 'approval_required' }
@@ -107,7 +126,7 @@ function* parseData(data: Record<string, unknown>, id: string | undefined): Gene
     }
     yield event
   }
-  // Keepalives, tool and progress events, and unknown future types yield nothing.
+  // Keepalives, other tool and progress events, and unknown future types yield nothing.
 }
 
 /**

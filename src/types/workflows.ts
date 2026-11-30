@@ -17,3 +17,5 @@ export type Agent = Workflow
 export type AgentType = WorkflowType
 /** @deprecated Use `WorkflowType` instead. */
 export const AgentType = WorkflowType
+
+export type WorkflowEmailAddress = components['schemas']['EmailAddressDto']

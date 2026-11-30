@@ -3,10 +3,17 @@
 import type { ModusConfig } from '../../../_config.js'
 import type { HttpClient } from '../../../_http.js'
 import { aipListParams, buildAipPage, type Page } from '../../../_pagination.js'
-import { asRecord, invokeWithRetry } from '../../../_request.js'
+import { asRecord, invokeWithRetry, omitUndefined } from '../../../_request.js'
 import { validateId, validatePageSize } from '../../../_validation.js'
+import type {
+  ApproveAutomationRunStep,
+  ApproveAutomationRunStepResponse,
+  ListAutomationRunsResponse,
+  ListInboundEmailsResponse,
+  ReportedIssueStreaksResponse,
+} from '../../../types/organization-operations.js'
 import type { VariationView } from '../../../types/views.js'
-import type { Workflow, WorkflowType } from '../../../types/workflows.js'
+import type { Workflow, WorkflowEmailAddress, WorkflowType } from '../../../types/workflows.js'
 
 /** Generated base for the management `workflows` resource. */
 export class WorkflowsResourceBase {
@@ -163,5 +170,212 @@ export class WorkflowsResourceBase {
       jsonBody: {},
     })
     return data as Workflow
+  }
+
+  /**
+   * Get workflow email address.
+   *
+   * Get the inbound address of a workflow you manage.
+   *
+   * **Requires:** `workflows:read`
+   *
+   * @param workflowId - Numeric workflow id.
+   *
+   * @example
+   * await management.workflows.getEmailAddress(42)
+   */
+  async getEmailAddress(workflowId: number | string): Promise<WorkflowEmailAddress> {
+    validateId(workflowId, 'workflow_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowEmailAddressController_get', {
+      pathParams: { id: workflowId },
+    })
+    return data as WorkflowEmailAddress
+  }
+
+  /**
+   * Rotate workflow email address.
+   *
+   * Replace the inbound address of a workflow you manage. The previous address accepts mail for
+   * seven days.
+   *
+   * **Requires:** `workflows:write`
+   *
+   * @param workflowId - Numeric workflow id.
+   *
+   * @example
+   * await management.workflows.rotateEmailAddress(42)
+   */
+  async rotateEmailAddress(workflowId: number | string): Promise<WorkflowEmailAddress> {
+    validateId(workflowId, 'workflow_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowEmailAddressController_rotate', {
+      pathParams: { id: workflowId },
+    })
+    return data as WorkflowEmailAddress
+  }
+
+  /**
+   * Disable workflow email address.
+   *
+   * Disable a workflow email address so incoming mail is dropped.
+   *
+   * **Requires:** `workflows:write`
+   *
+   * @param workflowId - Numeric workflow id.
+   *
+   * @example
+   * await management.workflows.disableEmailAddress(42)
+   */
+  async disableEmailAddress(workflowId: number | string): Promise<WorkflowEmailAddress> {
+    validateId(workflowId, 'workflow_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowEmailAddressController_disable', {
+      pathParams: { id: workflowId },
+    })
+    return data as WorkflowEmailAddress
+  }
+
+  /**
+   * Enable workflow email address.
+   *
+   * Enable the existing address of a deployed email-triggered workflow.
+   *
+   * **Requires:** `workflows:write`
+   *
+   * @param workflowId - Numeric workflow id.
+   *
+   * @example
+   * await management.workflows.enableEmailAddress(42)
+   */
+  async enableEmailAddress(workflowId: number | string): Promise<WorkflowEmailAddress> {
+    validateId(workflowId, 'workflow_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowEmailAddressController_enable', {
+      pathParams: { id: workflowId },
+    })
+    return data as WorkflowEmailAddress
+  }
+
+  /**
+   * Revoke previous workflow email address.
+   *
+   * Stop accepting mail at the previous address before its grace period ends.
+   *
+   * **Requires:** `workflows:write`
+   *
+   * @param workflowId - Numeric workflow id.
+   *
+   * @example
+   * await management.workflows.revokePreviousEmailAddress(42)
+   */
+  async revokePreviousEmailAddress(workflowId: number | string): Promise<WorkflowEmailAddress> {
+    validateId(workflowId, 'workflow_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowEmailAddressController_revokePrevious', {
+      pathParams: { id: workflowId },
+    })
+    return data as WorkflowEmailAddress
+  }
+
+  /**
+   * List the emails a workflow's email trigger received.
+   *
+   * Newest first, with what became of each email. Requires manage permission on the workflow:
+   * returns 403 if you can only use it, and 404 if you cannot access it.
+   *
+   * **Requires:** `workflows:read`
+   *
+   * @param workflowId - Numeric workflow id.
+   * @param options.pageToken - Opaque page token from a previous response's `nextPageToken`. Omit
+   *   for the first page.
+   * @param options.pageSize - Max emails per page. Defaults to 10.
+   *
+   * @example
+   * await mgmt.workflows.listInboundEmails(42)
+   */
+  async listInboundEmails(
+    workflowId: number | string,
+    options: { pageToken?: string; pageSize?: number } = {},
+  ): Promise<ListInboundEmailsResponse> {
+    validateId(workflowId, 'workflow_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowInboundEmailsController_list', {
+      pathParams: { id: workflowId },
+      query: { pageToken: options.pageToken, pageSize: options.pageSize },
+    })
+    return data as ListInboundEmailsResponse
+  }
+
+  /**
+   * Approve a pending workflow step.
+   *
+   * Sends the chosen option for a workflow run step that is waiting for a person. Returns 404 when
+   * the caller cannot use the workflow. A step assigned to someone else is refused unless the
+   * caller can manage that workflow.
+   *
+   * **Requires:** `workflows:write`
+   *
+   * @param workflowId - Numeric workflow id.
+   * @param runId - Workflow run identifier.
+   * @param stepId - Workflow node id awaiting approval.
+   * @param input - Request body; see `ApproveAutomationRunStep`.
+   *
+   * @example
+   * await mgmt.workflows.approveRunStep(42, "RUN_ID", "STEP_ID", {"optionId": "approve"})
+   */
+  async approveRunStep(
+    workflowId: number | string,
+    runId: string,
+    stepId: string,
+    input: ApproveAutomationRunStep,
+  ): Promise<ApproveAutomationRunStepResponse> {
+    validateId(workflowId, 'workflow_id')
+    validateId(runId, 'run_id')
+    validateId(stepId, 'step_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowRunsController_approveStep', {
+      pathParams: { id: workflowId, runId, stepId },
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as ApproveAutomationRunStepResponse
+  }
+
+  /**
+   * List recent runs across the workflows the caller may use.
+   *
+   * Returns run history across workflows the caller may use. Supports status, timeframe, approval
+   * scope, search and pagination filters. Inaccessible workflows contribute no runs or counts.
+   *
+   * **Requires:** `workflows:read`
+   *
+   * @param options.status - Filter by run status (running / awaiting_human / completed / error /
+   *   cancelled / all_executions).
+   * @param options.timeframe - Filter by run timeframe (e.g. last_hour / last_day / last_week).
+   * @param options.approvalScope - Approval scope filter (mine / all). Only meaningful with
+   *   `status=awaiting_human`.
+   * @param options.search - Case-insensitive substring filter on the parent workflow name.
+   * @param options.pageSize - Max items per page. Defaults to 25. Must be between 1 and 100.
+   * @param options.pageToken - Opaque page token from a previous response's `nextPageToken`. Omit
+   *   for the first page.
+   *
+   * @example
+   * await mgmt.workflows.listAllRuns()
+   */
+  async listAllRuns(options: { status?: string; timeframe?: string; approvalScope?: string; search?: string; pageSize?: number; pageToken?: string } = {}): Promise<ListAutomationRunsResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'AllRunsController_listAll', {
+      query: { status: options.status, timeframe: options.timeframe, approvalScope: options.approvalScope, search: options.search, pageSize: options.pageSize, pageToken: options.pageToken },
+    })
+    return data as ListAutomationRunsResponse
+  }
+
+  /**
+   * List workflows whose last 3 runs reported an issue.
+   *
+   * Returns the ids of the workflows the caller may use whose last 3 finished runs all completed
+   * with an issue reported by one of their steps. Only workflows with such a run in the last 30
+   * days are checked, at most 25.
+   *
+   * **Requires:** `workflows:read`
+   *
+   * @example
+   * await mgmt.workflows.listReportedIssueStreaks()
+   */
+  async listReportedIssueStreaks(): Promise<ReportedIssueStreaksResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'AllRunsController_listReportedIssueStreaks')
+    return data as ReportedIssueStreaksResponse
   }
 }

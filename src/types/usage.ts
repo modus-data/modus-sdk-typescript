@@ -8,3 +8,7 @@ export type UsageTotals = components['schemas']['UsageTotalsDto']
 export type UsageRollup = 'hour' | 'day'
 export type UsageUsersReport = components['schemas']['ListUsageUsersResponseDto']
 export type UsageUser = components['schemas']['UsageUserDto']
+
+export type UsageServiceAccountsReport = components['schemas']['UsageServiceAccountsResponseDto']
+
+export type UserActivityReport = components['schemas']['UserActivityResponseDto']

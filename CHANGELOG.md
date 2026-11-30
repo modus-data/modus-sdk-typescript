@@ -11,6 +11,14 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Browse connection workspace trees, discover and invoke integration actions, and generate text completions.
+- Manage Context reporting, graphs, organization learnings, artifacts and comments, and dashboard alerts and queries through `ModusManagement.context`.
+- Discuss Context suggestions and answer pending approvals through `workflows.runs.createSuggestion` and `workflows.runs.resumeSuggestion`.
+- Read connection and Git synchronization status, manage connection access, and inspect credential-free LLM and directory synchronization metadata.
+- Get user activity and the service accounts active in a usage window.
+- Manage a workflow's inbound email address, including rotation, disabling delivery, re-enabling delivery and revoking the previous address.
+- List, approve, dismiss and undo context suggestions through `management.context.suggestions`.
+
 - `scopes.applySelectionOps` accepts `enableToolAction` with a built-in tool and action key to enable one action in a scope draft while preserving its other settings.
 
 - `management.auditEvents.list()` reads your organization's audit log, filterable by time range, actor, action and resource (owners and admins; events are kept for 92 days).

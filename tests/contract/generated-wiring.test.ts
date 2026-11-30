@@ -8,6 +8,7 @@ import { Modus } from '../../src/index.js'
 import { ValidationError } from '../../src/_exceptions.js'
 import { ModusManagement } from '../../src/management/index.js'
 import type { Page } from '../../src/_pagination.js'
+import { requestBodyProperties } from './openapi-spec.js'
 
 const CLIENTS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const SURFACE_PATH = join(CLIENTS_DIR, 'sdk-surface.json')
@@ -20,10 +21,11 @@ const TEST_KEY = 'modus_x'
 const BOUND_ID = '1'
 const PATH_ARG = 'p-1'
 
-type QueryArgument = string | number | boolean
+type QueryScalar = string | number | boolean
+type QueryArgument = QueryScalar | QueryScalar[]
 
 /** The value a query argument takes, per OpenAPI scalar; one per key of `QUERY_ARG_TYPES`. */
-const QUERY_SAMPLES: Record<string, QueryArgument> = {
+const QUERY_SAMPLES: Record<string, QueryScalar> = {
   string: 'q',
   integer: 7,
   number: 1.5,
@@ -31,19 +33,21 @@ const QUERY_SAMPLES: Record<string, QueryArgument> = {
 }
 
 /** Resolved parameter schemas per operation, from the same derivation the emitter uses. */
-const docsByOperation = specDocs(JSON.parse(readFileSync(SPEC_PATH, 'utf8'))) as Record<
+const openapi = JSON.parse(readFileSync(SPEC_PATH, 'utf8')) as Record<string, unknown>
+const docsByOperation = specDocs(openapi) as Record<
   string,
-  { schemas: Record<string, { type?: string } | null> }
+  { responseIsArray: boolean; schemas: Record<string, { type?: string; items?: { type?: string } } | null> }
 >
 
 /** The argument a query parameter is called with, chosen by the scalar the spec gives it. */
 function querySample(operationId: string, name: string): QueryArgument {
-  const type = docsByOperation[operationId]?.schemas?.[name]?.type
+  const schema = docsByOperation[operationId]?.schemas?.[name]
+  const type = schema?.type === 'array' ? schema.items?.type : schema?.type
   const sample = type ? QUERY_SAMPLES[type] : undefined
   if (sample === undefined) {
     throw new Error(`${operationId}: no wire sample for query parameter "${name}" (${type})`)
   }
-  return sample
+  return schema?.type === 'array' ? [sample, sample] : sample
 }
 
 /**
@@ -52,6 +56,207 @@ function querySample(operationId: string, name: string): QueryArgument {
  * with the Python wiring test's `_SAMPLES`.
  */
 const SAMPLES: Record<string, Record<string, unknown>> = {
+  TestEnvironmentLoad: { status: "loading", connections: 2 },
+  PersonalAssistant: {"id": "00000000-0000-4000-a000-000000000001", "name": "Research", "personal": true, "owned": true, "canManage": true, "privateOnly": true, "memberIds": [], "access": null, "scope": null, "threadId": null},
+  CreatePersonalAssistant: {"id": "00000000-0000-4000-a000-000000000001", "name": "Research", "access": {"visibility": "private", "groupPermissions": {}, "sharedWith": []}},
+  UpdatePersonalAssistant: {"name": "Research"},
+  PersonalAssistantId: {"id": "00000000-0000-4000-a000-000000000001"},
+  ModelRouting: { mappings: [] },
+  ReplaceModelRouting: { mappings: [] },
+  CategorizeIntegrationActions: { appName: "Example", actions: [{ key: "read", name: "Read" }] },
+  IntegrationActionCategories: { categories: { read: "Read" } },
+  ResolveWorkspaceTreeDisplays: { idPaths: ["folder"] },
+  WorkspaceTreeDisplayLabels: { labels: {} },
+  DisconnectedIntegrationAccount: { success: true, accountId: "account" },
+  ConnectionProbe: { outcome: "success" },
+  StartConnectionDiscovery: {},
+  ConnectionDiscovery: { workflowId: "workflow", runId: "run" },
+  McpServers: {"servers": []},
+  McpServerProbeRequest: {"mcp_url": "https://example.com/mcp"},
+  McpServerProbe: {"reachable": true, "authRequired": false, "oauthSupported": false, "dynamicRegistration": false},
+  McpServerUnsavedTest: {"mcp_url": "https://example.com/mcp", "auth_method": "token", "token": "test"},
+  McpServerToolCount: {"toolCount": 1},
+  McpServerTools: {"tools": {}},
+  UpdateConnectionSettings: { settings: {} },
+  UpdatedConnectionSettings: { settings: {} },
+  PlatformActions: { actions: [] },
+  InvokeConnectionAction: { input: {} },
+  ConnectionActionResult: { success: true, result: {} },
+  CompletionRequest: { prompt: "Hello" },
+  Completion: { answer: "Hello" },
+  WorkspaceTreePage: { items: [], nextCursor: null },
+  ConnectGitFork: {"connectionId": "11111111-2222-4333-8444-555555555555"},
+  ConnectionDeletion: {"connectionId": "11111111-2222-4333-8444-555555555555"},
+  ConnectionGroupAccess: {"groupAccess": {}, "profiles": []},
+  ConnectionViews: {"connections": []},
+  DirectorySyncOverview: {"enabled": false},
+  DirectorySyncSetup: {clientId: 'client', serviceAccountEmail: 'directory@example.com', scopes: ['admin.directory.group.readonly']},
+  DirectorySyncActivation: {status: 'active'},
+  DirectorySyncDisabled: {disabled: true},
+  DirectorySyncRetry: {started: true},
+  DirectorySyncGroups: {groups: [], nextCursor: null},
+  DirectorySyncUsedGroup: {memberGroupUid: 'group', created: true, syncStarted: true},
+  DirectorySyncMappedGroups: {converted: []},
+  ActivateDirectorySync: {provider: 'google_workspace', workspaceDomain: 'example.com', bootstrapSubject: 'admin@example.com'},
+  MapDirectorySyncGroup: {externalGroupId: 'group'},
+  DirectorySyncMappedGroup: {memberGroupUid: '65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba', externalGroupId: 'group', name: 'Engineers'},
+  MapDirectorySyncGroups: {mappings: [{memberGroupUid: '65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba', externalGroupId: 'group'}]},
+  GitConnectFork: {"status": "no-fork-detected"},
+  GitDisconnect: {"disconnected": true},
+  GitForkState: {"template": {"owner": "acme", "repo": "template", "htmlUrl": "https://example.com", "forkUrl": "https://example.com/fork"}, "fork": null, "alreadyConnected": false},
+  GitStatus: {"connected": false, "config": null, "htmlUrl": null},
+  GitSyncState: {"connected": false, "htmlBaseUrl": null, "defaultBranch": null, "items": []},
+  IntegrationAppActions: {"actions": [], "totalActions": 0},
+  ConnectionSuggestionRequest: { method: "dwd", mode: "workspace" },
+  ConnectionSuggestionResponse: { suggestion: null },
+  IntegrationAccounts: { accounts: [], totalAccounts: 0 },
+  IntegrationApps: {"apps": []},
+  LlmProviderCatalog: {"providers": [], "nextPageToken": null},
+  PausedConnectionsPage: {"paused": [], "nextPageToken": null},
+  RenameConnection: {"name": "Warehouse"},
+  RenamedConnection: {"connectionId": "11111111-2222-4333-8444-555555555555", "name": "Warehouse"},
+  SlackChannelRefresh: {"status": "started", "workflowId": "workflow"},
+  SlackChannels: {"channels": [], "totalCount": 0, "inventoryTotalCount": 0, "hasMore": false},
+  SlackConnectionRules: {},
+  UpdateConnectionCachePolicy: {"category": "warehouse"},
+  UpdateConnectionGroupAccess: {"groupAccess": {}},
+  UpdateConnectionProfiles: {"profiles": []},
+  UpdateWorkspaceAccess: {"integrationId": "warehouse", "mode": "all", "include": [], "exclude": []},
+  UpdatedConnectionCachePolicy: {"cache": {}},
+  UpdatedConnectionGroupAccess: {"success": true, "groupAccess": {}},
+  UpdatedConnectionProfiles: {"success": true, "profiles": []},
+  UpdatedWorkspaceAccess: {"success": true, "workspaceAccessPreferences": {}, "orchestratorTriggered": false},
+
+  ScopeGoalOptions: { options: [] },
+  // Organization and workflow API examples
+  ApproveAutomationRunStep: {"optionId": "approve"},
+  ApproveAutomationRunStepResponse: {"applied": true},
+  AuditEventCountResponse: {"count": 12345, "exportLimit": 50000},
+  AuditFacetsResponse: {"actions": ["scopes.deploy"], "actors": []},
+  CreateMemberGroup: {"name": "Weekly report"},
+  CreateSupportTicket: {"title": "title", "description": "description"},
+  SupportTicket: {"uid": "ITEM_ID", "title": "title", "description": "description", "status": "open", "creator_user_id": "creator_user_id", "creator_email": "creator_email", "creator_name": "creator_name", "created_at": "created_at", "updated_at": "updated_at"},
+  MemberGroup: {"uid": "group_1", "name": "Engineering", "description": null, "member_ids": [], "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"},
+  GroupAccessResponse: {"entries": []},
+  ListAutomationRunsResponse: {"runs": [], "counts": {"all_executions": 100, "running": 1, "awaiting_human": 0, "error": 2, "completed": 97}},
+  ListInboundEmailsResponse: {"emails": [], "nextPageToken": null},
+  ListSupportTicketsResponse: {"tickets": []},
+  MutateMemberGroupResponse: {"success": true},
+  MutateMembers: {"clerkUserIds": ["clerk-user-id"]},
+  MyMemberGroupIdsResponse: {"group_ids": []},
+  OrganizationModelSettings: {"disabledModelIds": ["gpt-5-mini"]},
+  OrganizationProfile: {"description": null},
+  OrganizationSettings: {"internal_domains": [], "memory_enabled": true, "context_suggestions_enabled": true},
+  ReplaceGroupAccess: {"entries": []},
+  ReplaceSensitivityOverrides: {"overrides": []},
+  ReportedIssueStreaksResponse: {"agentIds": [42]},
+  SecuritySummary: {"levelCounts": {"sensitive": 1, "flagged": 1}, "locationSunburst": {"id": "id", "name": "Weekly report"}, "categorySunburst": {"id": "id", "name": "Weekly report"}, "infoTypeDetails": []},
+  SensitivityOverridesResponse: {"overrides": []},
+  SetOrgSetting: {"value": "value"},
+  SettingValueResponse: {"value": "value"},
+  UpdateMemberGroup: {},
+  UpdateOrganization: {"publicMetadata": {}},
+  UpdateOrganizationProfile: {},
+  UpdateOrganizationResponse: {"success": true},
+  UserPreferenceInput: {"visibility": "shared", "groupPermissions": {}, "sharedWith": []},
+  UserPreferences: {},
+  // End Organization and workflow API examples
+  ScopeVariationList: {"variations": [], "nextPageToken": null},
+  SelectableCallTarget: {"id": 42, "name": "Example"},
+  ScopeMcpDiscoverRequest: {"url": "https://api.example.com/mcp", "auth": {"type": "none"}},
+  ScopeMcpDiscoverResponse: {"tools": []},
+  ScopeMcpCreateRequest: {"name": "MCP", "url": "https://api.example.com/mcp", "auth": {"type": "none"}},
+  ScopeMcpConnection: {"id": "00000000-0000-4000-a000-000000000001", "skillId": 42, "name": "MCP", "url": "https://api.example.com/mcp", "authType": "none", "toolCount": 0, "discoveredTools": [], "discoveryCompletedAt": "2026-05-01T10:00:00Z", "createdAt": "2026-05-01T10:00:00Z", "updatedAt": "2026-05-01T10:00:00Z"},
+  ScopeMcpConnectionDetail: {"id": "00000000-0000-4000-a000-000000000001", "skillId": 42, "name": "MCP", "url": "https://api.example.com/mcp", "authType": "none", "toolCount": 0, "discoveredTools": [], "discoveryCompletedAt": "2026-05-01T10:00:00Z", "createdAt": "2026-05-01T10:00:00Z", "updatedAt": "2026-05-01T10:00:00Z"},
+  ScopeMcpConnectionList: {"connections": [], "nextPageToken": null},
+  ScopeCachedDescription: {"generatedDescription": null},
+  ScopeGenerateDescriptionRequest: {},
+  ScopeGeneratedDescription: {"generatedDescription": "Example", "variationId": "00000000-0000-4000-a000-000000000001", "cached": false},
+  ScopeRouteRequest: {"message": "Find revenue"},
+  ScopeRouteResponse: {"outcome": "none"},
+  ConversationSearchResult: {"titleMatches": [], "contentMatches": []},
+  ConversationRenameRequest: {"title": "Example"},
+  ConversationRenameResponse: {"title": "Example"},
+  ConversationFiles: {"files": [], "nextPageToken": null},
+  ConversationFileDownload: {"fileName": "report.txt", "filePath": "/report.txt", "contentBase64": "YQ==", "sizeBytes": 1, "mimeType": "text/plain"},
+  ThreadUploadRequest: {"fileName": "report.txt", "contentType": "text/plain", "fileSize": 1},
+  ThreadUploadSlot: {"uploadId": "00000000-0000-4000-a000-000000000001", "uploadUrl": "https://example.com/upload", "fileName": "report.txt", "contentType": "text/plain", "expiresAt": "2026-11-30T12:00:00Z", "headers": {}},
+  ThreadUploadFileName: {"fileName": "report.txt"},
+  ThreadUploadResult: {"uploadId": "00000000-0000-4000-a000-000000000001", "fileName": "report.txt", "fileSize": 1, "contentType": "text/plain", "status": "completed", "createdAt": "2026-11-30T12:00:00Z", "completedAt": "2026-11-30T12:00:00Z", "parsed": false, "parsedContentPreview": null, "hasParsedContent": false, "summary": null},
+  ThreadUploadContentUrl: {"url": "https://example.com/file", "expiresAt": "2026-11-30T12:00:00Z"},
+  // Context public API examples
+  ArtifactCommentCountsResponse: {"open": 1, "locations": {}},
+  ArtifactCommentThreadIdResponse: {"id": "id"},
+  ArtifactCommentThreadResponse: {"id": "id", "anchor": null, "assignee": null, "resolvedBy": null, "messages": []},
+  ArtifactDirectoryResponse: {"folders": [], "visibleFolders": [], "artifacts": [], "recent": [], "selected": null, "page": 1, "total": 1, "pageSize": 1},
+  ArtifactDraftResponse: {"id": "id", "title": "title", "kind": "report", "folderId": null, "status": "draft", "description": "description", "contextItemId": "context-item-id", "updatedAt": "updated-at", "canManage": true},
+  ArtifactEditionSavedResponse: {"id": "id", "revision": "revision"},
+  ArtifactFolderResponse: {"id": "id", "parentId": null, "name": "Weekly report"},
+  ArtifactIdentity: {"id": "id", "kind": "dashboard"},
+  ArtifactPublishedResponse: {"id": "id", "revision": "revision"},
+  ArtifactReportDownloadResponse: {"downloadUrl": "download-url", "expiresAt": "2026-11-30T12:05:00Z", "sourceFiles": []},
+  ArtifactRestoredResponse: {"title": "title", "revision": "revision"},
+  ArtifactTitleResponse: {"title": "title"},
+  ArtifactVersionDownloadResponse: {"downloadUrl": "download-url", "expiresAt": "2026-11-30T12:05:00Z", "title": "title", "fileName": "file-name", "contentType": "content-type", "revision": "revision"},
+  ArtifactVersionResponse: {"id": "id", "version": 1, "kind": "published", "createdAt": null, "createdBy": null, "pinName": null},
+  BatchGetContextItemsRequest: {"uids": ["7a3f9d2c-1111-4000-a000-000000000abc", "8b4c1f3d-2222-4000-a000-000000000def"]},
+  BatchGetContextItemsResponse: {"contextItems": []},
+  ClearContextItemError: {"contextType": "salesforce_object_field", "dataPath": ["salesforce", "00000000-0000-4000-a000-000000000111", "Account", "Name"]},
+  ClearContextItemErrors: {"contextType": "salesforce_object_field"},
+  ClearItemErrorsResponse: {"clearedCount": 3},
+  ContextGraphNodeRelationsResponse: {"node": {}, "subgraph": {}, "meta": {}},
+  ContextGraphViewResponse: {"subgraph": {}, "meta": {}},
+  CoverageNodeItemsResponse: {"success": true, "items": [], "totalCount": 1, "hasMore": true, "cursor": null},
+  CoverageRefreshResponse: {"success": true, "workflowId": "workflow-id", "runId": "run-id"},
+  CoverageReportsResponse: {"success": true, "reports": []},
+  CreateArtifactFolder: {"name": "Weekly report"},
+  CreateDashboardAlert: {"tileId": "tile-id", "name": "Weekly report", "operator": "above", "threshold": 1, "schedule": {"frequency": "hourly", "time_of_day": "09:00", "timezone": "UTC"}, "recipientUserIds": []},
+  CreateDocumentDraft: {"requestId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba", "kind": "report"},
+  CreateOrgLearning: {"learningType": "glossary", "text": "text"},
+  DashboardAlertRecipientOptionResponse: {"userId": "user-id", "name": "Weekly report", "email": null, "imageUrl": null},
+  DashboardAlertResponse: {"id": 1, "dashboardId": "dashboard-id", "tileId": "tile-id", "tileTitle": null, "name": "Weekly report", "operator": "above", "threshold": 1, "format": {}, "schedule": null, "recipients": [], "owner": {}, "isEnabled": true, "lastCheckAt": null, "nextCheckAt": null, "workflowUrl": "workflow-url", "canEdit": true, "canDelete": true, "canViewRuns": true, "createdAt": "created-at"},
+  DashboardExecutionCancelledResponse: {"cancelled": true},
+  DashboardFilterOptionsResponse: {"rows": []},
+  DashboardHistoryEntryResponse: {"id": "id", "version": null, "kind": "published", "createdAt": "2026-11-30T12:00:00Z", "createdBy": "created-by", "pinName": null},
+  DashboardSummaryResponse: {"success": true},
+  DashboardTileExecutionResponse: {"executionId": "execution-id", "rows": [], "metadata": {}, "cacheStatus": null},
+  DataAssetsResponse: {"success": true, "connections": [], "dataAssets": [], "totalCount": 1, "limit": 1, "offset": 1},
+  EditCountsResponse: {"success": true, "users": []},
+  EmailDashboard: {"email": "member@example.com", "requestId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba"},
+  ExecuteDashboardFilterOptions: {},
+  ExecuteDashboardTile: {"tileId": "tile-id", "filters": {}},
+  FilterCountsResponse: {"success": true, "dataAssetCounts": {}},
+  ImagePreviewResponse: {"url": "url", "expiresAt": "2026-11-30T12:05:00Z"},
+  ListContextItemsResponse: {"contextItems": [], "nextPageToken": "eyJjcmVhdGVkQXQiOiIyMDI2LTA1LTAxIiwidWlkIjoiYWJjIn0"},
+  ListDashboardAlertsResponse: {"available": true, "alerts": []},
+  ListOrgLearningsResponse: {"items": [], "nextPageToken": null},
+  Message: {"requestId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba", "body": "Please review this report.", "mentions": []},
+  NewActivityResponse: {"windowStart": "window-start", "windowEnd": "window-end", "learnings": {"count": 1, "needsReview": 1}, "uploads": {"count": 1}, "connections": {"count": 1, "groups": []}},
+  NewThread: {"requestId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba", "body": "Please review this report.", "mentions": []},
+  OrgLearningUidResponse: {"uid": "ITEM_ID"},
+  PlaceArtifact: {"id": "id", "kind": "dashboard"},
+  PublishArtifact: {"expectedRevision": "expected-revision", "expectedTitle": "expected-title"},
+  PublishedArtifactDownload: {"name": "Weekly report", "fileName": "file-name", "mimeType": "mime-type", "contentBase64": "content-base64", "sizeBytes": 1},
+  PublishedArtifactListResponse: {"nextPageToken": null, "items": []},
+  RawObjectResponse: {"content": "content"},
+  RenameDocument: {"title": "title", "expectedTitle": "expected-title"},
+  RequestRescanBody: {"contextItemUid": "context-item-uid"},
+  RescanRequestedResponse: {id: "workflow-id"},
+  RescanStatusResponse: {"supported": true, "rescan": {"state": "running", "processed": 1, "errored": 1}, "finished": {"processed": 1, "errored": 1}},
+  SaveArtifactEdition: {"threadId": "thread-id", "filePath": "reports/weekly.html", "previewSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "expectedRevision": "expected-revision"},
+  SaveGeneratedReport: {"threadId": "thread-id", "filePath": "reports/weekly.html"},
+  SavedArtifactResponse: {"id": "id"},
+  SavedReportLookupResponse: {"id": null},
+  SearchContextEntitiesRequest: {},
+  SearchContextEntitiesResponse: {"entities": [], "standaloneItems": [], "nextPageToken": null},
+  SearchContextItemsRequest: {},
+  TimeQuantilesResponse: {"success": true, "quantiles": null},
+  UpdateDashboardAlert: {},
+  UpdateOrgLearning: {},
+  UpdateThread: {},
+  UsageTopResponse: {"available": true, "dataThrough": null, "items": []},
+  VersionPin: {"id": "id", "kind": "dashboard", "versionId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba", "name": null},
+  // End Context public API examples
   Conversation: {
     threadId: 'thread-1', scopeId: 0, messages: [],
     createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
@@ -193,6 +398,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
     "uploadId": "up-1",
     "status": "processing"
   },
+  WorkflowEmailAddress: {"address": "intake@example.org", "label": "intake", "status": "active", "createdAt": "2026-01-01T00:00:00Z", "previous": null},
   Workflow: { id: 5, name: 'Weekly report', type: 'task', status: 'active' },
   AgentInterface: {
     id: 'int_1', agentId: 42, type: 'mcp', name: 'Internal', config: {},
@@ -200,6 +406,10 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   },
   ScopeInterface: {"id": "if-1", "scopeId": 1, "type": "slack", "name": "Slack", "config": {"accessMode": "all"}, "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z"},
   Supervision: {"supervisorAgentId": 1, "subordinateAgentIds": [2]},
+  ApproveSuggestion: {"optionIndex": 0},
+  ContextSuggestion: {"id": "suggestion_1", "fingerprint": "s-1", "status": "open", "title": "Sales", "problem": "Missing description", "priority": 1, "recommendedResolution": "Add a description", "alternativeResolutions": []},
+  ContextSuggestionResolution: {"success": true},
+  ContextSuggestionUndo: {"reopenedId": "suggestion-2", "needsReview": false},
   SetSupervisionRequest: {"subordinateAgentIds": [2]},
   McpExposureCatalogRequest: {
     toolset: { web_search: ['tavily_search'] },
@@ -234,6 +444,8 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   ContextItemsQueryResult: { rows: [{ n: '3' }], rowCount: 1, truncated: false },
   MemorySearchResult: { memories: [] },
   MemoryUpdate: { memory: 'Updated text.' },
+  UsageServiceAccountsReport: {"service_accounts": []},
+  UserActivityReport: {"org_id": "org_test", "since": "2026-01-01", "until": "2026-01-02", "first_activity_at": null, "kpis": {"dau": 0, "wau": 0, "mau": 0, "dau_delta_pct": null, "wau_delta_pct": null, "mau_delta_pct": null}, "series": [], "users": [], "service_accounts": []},
   UsageUsersReport: { users: [] },
 }
 
@@ -296,7 +508,8 @@ function responseBody(testCase: GeneratedCase): unknown {
   if (testCase.pagination) return { [testCase.pagination.items]: [], nextPageToken: '' }
   const returns = testCase.exposure.returns
   const value = returns ? SAMPLES[returns] : {}
-  return testCase.exposure.unwrap ? { [testCase.exposure.unwrap]: [value] } : value
+  if (testCase.exposure.unwrap) return { [testCase.exposure.unwrap]: [value] }
+  return docsByOperation[testCase.operationId]?.responseIsArray ? [value] : value
 }
 
 type Resource = Record<string, (...args: unknown[]) => Promise<unknown>>
@@ -357,8 +570,9 @@ function expectedPath(testCase: GeneratedCase): string {
 }
 
 /** The query string a sampled argument must serialise to. */
-function wireValue(operationId: string, name: string): string {
-  return String(querySample(operationId, name))
+function wireValues(operationId: string, name: string): string[] {
+  const value = querySample(operationId, name)
+  return (Array.isArray(value) ? value : [value]).map(String)
 }
 
 /** The exposed filters of a paginated exposure, for the page-2 and omission checks. */
@@ -409,7 +623,7 @@ describe('generated resource wiring', () => {
     )
   })
 
-  it.each(named(cases))('%s calls the spec method, path and query', async (_name, testCase) => {
+  it.each(named(cases))('%s sends the spec method, path, query and body', async (_name, testCase) => {
     const fetch = vi.fn().mockResolvedValue(jsonResponse(responseBody(testCase)))
     const resource = client(testCase, fetch as unknown as typeof globalThis.fetch)
 
@@ -424,12 +638,15 @@ describe('generated resource wiring', () => {
     const unexpected = [...sent.keys()].filter((key) => !allowed.has(key))
     expect(unexpected, `query keys not in the spec: ${unexpected.join(', ')}`).toEqual([])
     for (const name of filters(testCase)) {
-      expect(sent.get(name), `${name} not forwarded`).toBe(wireValue(testCase.operationId, name))
+      expect(sent.getAll(name), `${name} not forwarded`).toEqual(wireValues(testCase.operationId, name))
     }
     if (testCase.exposure.emptyBody) expect(JSON.parse(String(init.body))).toEqual({})
     const body = testCase.exposure.body
     if (body) {
-      expect(JSON.parse(String(init.body)), 'body not forwarded').toEqual(SAMPLES[body.type])
+      const sentBody = JSON.parse(String(init.body)) as Record<string, unknown>
+      expect(sentBody, 'body not forwarded').toEqual(SAMPLES[body.type])
+      const allowedBody = requestBodyProperties(openapi, testCase.operationId)
+      expect(Object.keys(sentBody).filter(key => !allowedBody.has(key)), 'body keys not in OpenAPI').toEqual([])
     }
   })
 
@@ -449,8 +666,8 @@ describe('generated resource wiring', () => {
       [1, 'page 2'],
     ] as const) {
       for (const name of filters(testCase)) {
-        expect(requestQuery(fetch, index).get(name), `${name} missing on ${where}`).toBe(
-          wireValue(testCase.operationId, name),
+        expect(requestQuery(fetch, index).getAll(name), `${name} missing on ${where}`).toEqual(
+          wireValues(testCase.operationId, name),
         )
       }
     }

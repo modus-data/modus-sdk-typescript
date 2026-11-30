@@ -3,9 +3,15 @@
 import type { ModusConfig } from '../../../_config.js'
 import type { HttpClient } from '../../../_http.js'
 import { aipListParams, buildAipPage, type Page } from '../../../_pagination.js'
-import { asRecord, invokeWithRetry } from '../../../_request.js'
-import { validatePageSize } from '../../../_validation.js'
-import type { Connection } from '../../../types/connections.js'
+import { asRecord, invokeWithRetry, omitUndefined } from '../../../_request.js'
+import { validateId, validatePageSize } from '../../../_validation.js'
+import type {
+  CategorizeIntegrationActions,
+  Connection,
+  ConnectionActionResult,
+  IntegrationActionCategories,
+  InvokeConnectionAction,
+} from '../../../types/connections.js'
 
 /** Generated base for the consumption `connections` resource. */
 export class ConnectionsResourceBase {
@@ -61,5 +67,40 @@ export class ConnectionsResourceBase {
       (raw) => raw as Connection,
       (token) => this.listPage(pageSize, token, type),
     )
+  }
+
+  /**
+   * Invoke an integration action.
+   *
+   * **Requires:** one of `workflows:invoke`, `connections:manage`
+   *
+   * @param request - Request body; see `InvokeConnectionAction`.
+   */
+  async invokeAction(
+    connectionId: number | string,
+    operation: number | string,
+    request: InvokeConnectionAction,
+  ): Promise<ConnectionActionResult> {
+    validateId(connectionId, 'connection_id')
+    validateId(operation, 'operation')
+    const data = await invokeWithRetry(this.config, this.http, 'HostedConnectionsController_invokePublicOperation', {
+      pathParams: { connectionId, operationName: operation },
+      jsonBody: omitUndefined(request as Record<string, unknown>),
+    })
+    return data as ConnectionActionResult
+  }
+
+  /**
+   * Categorize integration app actions.
+   *
+   * **Requires:** one of `workflows:invoke`, `connections:manage`
+   *
+   * @param request - Request body; see `CategorizeIntegrationActions`.
+   */
+  async categorizeActions(request: CategorizeIntegrationActions): Promise<IntegrationActionCategories> {
+    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_categorizePublicActions', {
+      jsonBody: omitUndefined(request as Record<string, unknown>),
+    })
+    return data as IntegrationActionCategories
   }
 }

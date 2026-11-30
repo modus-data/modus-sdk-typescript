@@ -8,6 +8,7 @@ export type DashboardElementsList = components['schemas']['DashboardElementsList
 export type DashboardElementSummary = components['schemas']['DashboardElementSummaryDto']
 /** One element's full draft settings, plus the current `draftRevision`. */
 export type DashboardElementResult = components['schemas']['DashboardElementResponseDto']
+export type CreatedDashboardElement = components['schemas']['CreatedDashboardElementResponseDto']
 /** `"chart"`, `"kpi"`, `"table"`, `"markdown"` or `"filter"`. */
 export type DashboardElementKind = components['schemas']['DashboardElementKind']
 /** Grid position of an element: `x` (0-11), `y`, `w` (1-12) and `h`. */

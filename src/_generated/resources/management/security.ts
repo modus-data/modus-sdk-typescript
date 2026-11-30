@@ -1,0 +1,109 @@
+// Auto-generated resource bases. Do not edit by hand.
+
+import type { ModusConfig } from '../../../_config.js'
+import type { HttpClient } from '../../../_http.js'
+import { invokeWithRetry, omitUndefined } from '../../../_request.js'
+import type {
+  GroupAccessResponse,
+  ReplaceGroupAccess,
+  ReplaceSensitivityOverrides,
+  SecuritySummary,
+  SensitivityOverridesResponse,
+} from '../../../types/organization-operations.js'
+
+/** Generated base for the management `security` resource. */
+export class SecurityResourceBase {
+  /** @internal */
+  constructor(
+    protected readonly http: HttpClient,
+    protected readonly config: ModusConfig,
+  ) {}
+
+  /**
+   * Get DLP sensitivity summary.
+   *
+   * Returns level counts (sensitive/flagged items) plus two sunburst chart trees: one by data
+   * location (integration → asset) and one by DLP category. Requires `security:read`.
+   *
+   * **Requires:** `security:read`
+   *
+   * @example
+   * await mgmt.security.getSummary()
+   */
+  async getSummary(): Promise<SecuritySummary> {
+    const data = await invokeWithRetry(this.config, this.http, 'SecurityController_getSummary')
+    return data as SecuritySummary
+  }
+
+  /**
+   * List sensitivity level overrides.
+   *
+   * Lists per-org overrides that override the platform defaults for DLP info-type sensitivity
+   * levels. Requires `security:read`.
+   *
+   * **Requires:** `security:read`
+   *
+   * @example
+   * await mgmt.security.listOverrides()
+   */
+  async listOverrides(): Promise<SensitivityOverridesResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'SecurityController_listOverrides')
+    return data as SensitivityOverridesResponse
+  }
+
+  /**
+   * Replace sensitivity level overrides.
+   *
+   * Replaces ALL per-org sensitivity overrides in a single transaction. An empty array clears all
+   * overrides, restoring platform defaults. Requires `security:write`.
+   *
+   * **Requires:** `security:write`
+   *
+   * @param input - Request body; see `ReplaceSensitivityOverrides`.
+   *
+   * @example
+   * await mgmt.security.replaceOverrides({"overrides": []})
+   */
+  async replaceOverrides(input: ReplaceSensitivityOverrides): Promise<SensitivityOverridesResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'SecurityController_replaceOverrides', {
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as SensitivityOverridesResponse
+  }
+
+  /**
+   * List group sensitivity access.
+   *
+   * Lists which member groups are allowed to access which sensitivity levels. Requires
+   * `security:read`.
+   *
+   * **Requires:** `security:read`
+   *
+   * @example
+   * await mgmt.security.listGroupAccess()
+   */
+  async listGroupAccess(): Promise<GroupAccessResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'SecurityController_listGroupAccess')
+    return data as GroupAccessResponse
+  }
+
+  /**
+   * Replace group sensitivity access.
+   *
+   * Replaces ALL group → level access assignments in a single transaction. An empty array clears
+   * all assignments. Requires `security:write`.
+   *
+   * **Requires:** `security:write`
+   *
+   * @param input - Request body; see `ReplaceGroupAccess`.
+   *
+   * @example
+   * await mgmt.security.replaceGroupAccess({"entries": []})
+   */
+  async replaceGroupAccess(input: ReplaceGroupAccess): Promise<GroupAccessResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'SecurityController_replaceGroupAccess', {
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as GroupAccessResponse
+  }
+}

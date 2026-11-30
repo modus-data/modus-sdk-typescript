@@ -1,5 +1,5 @@
 import { ScopesResourceBase } from '../_generated/resources/consumption/scopes.js'
-import { startChat, type ChatOptions, type ChatSession } from '../_chat.js'
+import { resumeScopeBuilder, startChat, type ChatOptions, type ChatSession, type WorkflowChatOptions } from '../_chat.js'
 import { invokeWithRetry, omitUndefined } from '../_request.js'
 import { validateId } from '../_validation.js'
 import type { SkillContextComposition } from '../types/context-compose.js'
@@ -73,6 +73,16 @@ export class ScopesResource extends ScopesResourceBase {
       jsonBody: omitUndefined({ message, limit: options.limit }),
     })
     return data as SkillContextComposition
+  }
+
+  /** Start a builder turn for a scope the caller can manage. */
+  build(scopeId: number | string, message: string, options: WorkflowChatOptions = {}): ChatSession {
+    return startChat(this.http, this.config, { kind: 'scope-builder', id: scopeId }, message, options)
+  }
+
+  /** Resume a stopped scope builder using the approval target emitted by the run. */
+  resumeBuild(scopeId: number | string, runId: string, input: { sessionId: string; decision: 'approve' | 'deny'; approvalTarget: { toolName: string; args: Record<string, unknown> } }): ChatSession {
+    return resumeScopeBuilder(this.http, this.config, scopeId, runId, input)
   }
 
   /**

@@ -32,6 +32,7 @@ export type {
   ErrorEvent,
   RunEvent,
   ApprovalRequiredEvent,
+  BrowserDraftEvent,
   RunEventBase,
   StreamTimeoutEvent,
   TokenEvent,
@@ -46,12 +47,16 @@ export type {
   AgentRunCreateRequest,
   AgentRunListItem,
   ApprovalScope,
+  BrowserDraftRunCreateRequest,
   CancelRunRequest,
   CreateAgentRunRequest,
   EditQueuedRunRequest,
   FollowUpRunRequest,
   InterruptRunRequest,
   ModusRunCreateRequest,
+  ContextSuggestionRunCreateRequest,
+  DashboardAssistantRunCreateRequest,
+  DashboardCopilotRunCreateRequest,
   ResumeRunRequest,
   RunAdmission,
   RunStatus,
@@ -60,6 +65,8 @@ export type {
   WorkflowActionRequest,
 } from './types/agent-runs.js'
 export type { AgentRunStream } from './resources/workflows/runs.js'
+export type { CompletionsResource } from './resources/completions.js'
+export type { WorkflowCopilotRunCreateRequest } from './types/agent-runs.js'
 export type {
   Conversation,
   ConversationKind,
@@ -67,7 +74,7 @@ export type {
   Message,
 } from './types/conversations.js'
 export { conversationScopeId, conversationSkillId } from './types/conversations.js'
-export type { Connection } from './types/connections.js'
+export type { Connection, InvokeConnectionAction, ConnectionActionResult, CategorizeIntegrationActions, IntegrationActionCategories } from './types/connections.js'
 export type { SupervisionView, VariationView } from './types/views.js'
 export type {
   ContextItem,
@@ -136,6 +143,7 @@ export type { IngestedDataResource } from './resources/ingested-data.js'
 import { ModusClientBase } from './_client-base.js'
 import { WorkflowsResource } from './resources/workflows.js'
 import { ConnectionsResource } from './resources/connections.js'
+import { CompletionsResource } from './resources/completions.js'
 import { ContextResource } from './resources/context/context.js'
 import { IngestedDataResource } from './resources/ingested-data.js'
 import { ModusResource } from './resources/modus/modus.js'
@@ -155,6 +163,7 @@ export class Modus extends ModusClientBase {
   readonly workflows: WorkflowsResource
   readonly context: ContextResource
   readonly connections: ConnectionsResource
+  readonly completions: CompletionsResource
   readonly suggestions: SuggestionsResource
   readonly ingestedData: IngestedDataResource
 
@@ -165,7 +174,15 @@ export class Modus extends ModusClientBase {
     this.workflows = new WorkflowsResource(this.http, this.config)
     this.context = new ContextResource(this.http, this.config)
     this.connections = new ConnectionsResource(this.http, this.config)
+    this.completions = new CompletionsResource(this.http, this.config)
     this.suggestions = new SuggestionsResource(this.http, this.config)
     this.ingestedData = new IngestedDataResource(this.http, this.config)
   }
 }
+export type {
+  ConversationSearchResult, ConversationRenameRequest, ConversationRenameResponse,
+  ConversationFiles, ConversationFileDownload, ScopeRouteRequest, ScopeRouteResponse,
+  ThreadUploadRequest, ThreadUploadSlot, ThreadUploadFileName, ThreadUploadResult, ThreadUploadContentUrl,
+} from './types/scopes.js'
+
+export type { CompletionRequest, Completion } from './types/completions.js'

@@ -7,6 +7,11 @@ import { ManagementAuditEventsResource } from './audit-events.js'
 import { ManagementUsageResource } from './usage.js'
 import { ManagementToolsResource } from './tools.js'
 import { ManagementUsersResource } from './users.js'
+import { ManagementGitResource } from './git.js'
+import { ManagementLlmResource } from './llm.js'
+import { ManagementSecurityResource } from './security.js'
+import { ManagementDirectorySyncResource } from './directory-sync.js'
+import { ManagementConnectionsResource } from './connections.js'
 
 /**
  * Configure scopes, workflows, context, usage, audit events, tools, and users.
@@ -23,6 +28,11 @@ export class ModusManagement extends ModusClientBase {
   readonly auditEvents: ManagementAuditEventsResource
   readonly tools: ManagementToolsResource
   readonly users: ManagementUsersResource
+  readonly git: ManagementGitResource
+  readonly llm: ManagementLlmResource
+  readonly security: ManagementSecurityResource
+  readonly directorySync: ManagementDirectorySyncResource
+  readonly connections: ManagementConnectionsResource
 
   constructor(options: ModusOptions = {}) {
     super(options)
@@ -33,6 +43,11 @@ export class ModusManagement extends ModusClientBase {
     this.auditEvents = new ManagementAuditEventsResource(this.http, this.config)
     this.tools = new ManagementToolsResource(this.http, this.config)
     this.users = new ManagementUsersResource(this.http, this.config)
+    this.git = new ManagementGitResource(this.http, this.config)
+    this.llm = new ManagementLlmResource(this.http, this.config)
+    this.security = new ManagementSecurityResource(this.http, this.config)
+    this.directorySync = new ManagementDirectorySyncResource(this.http, this.config)
+    this.connections = new ManagementConnectionsResource(this.http, this.config)
   }
 }
 
@@ -61,10 +76,32 @@ export type { ManagementContextItemsResource } from './context/items.js'
 export type { BatchUploadOptions, ManagementContextFilesResource } from './context/files.js'
 export type { ManagementDashboardElementsResource, ManagementDashboardsResource } from './context/dashboards.js'
 export type { ManagementUsageResource } from './usage.js'
-export type { ManagementAuditEventsResource } from './audit-events.js'
+export type { AuditExportRequest, ManagementAuditEventsResource } from './audit-events.js'
 export type { AuditEvent, AuditEventOrder } from './types/audit-events.js'
 export type { ManagementToolsResource } from './tools.js'
 export type { ManagementUsersResource, MemberGroup, OrgMember } from './users.js'
+export type { ManagementGitResource } from './git.js'
+export type { ManagementLlmResource } from './llm.js'
+export type { ManagementSecurityResource } from './security.js'
+export type { ManagementDirectorySyncResource } from './directory-sync.js'
+export type {
+  LlmProviderCatalog,
+  DirectorySyncOverview,
+  DirectorySyncSetup,
+  DirectorySyncActivation,
+  DirectorySyncDisabled,
+  DirectorySyncRetry,
+  DirectorySyncGroups,
+  DirectorySyncUsedGroup,
+  DirectorySyncMappedGroups,
+  ActivateDirectorySync,
+  MapDirectorySyncGroups,
+  MapDirectorySyncGroup,
+  DirectorySyncMappedGroup,
+} from '../types/provider-catalog.js'
+export type { ManagementConnectionsResource } from './connections.js'
+export type { ConnectionDeletion, UpdateConnectionGroupAccess, UpdatedConnectionGroupAccess } from '../types/managed-connections.js'
+export type { GitStatus, GitSyncState, GitForkState, GitConnectFork, GitDisconnect, ConnectGitFork } from '../types/git.js'
 export type {
   AddEvaluationCase,
   EvaluationCase,
@@ -76,6 +113,8 @@ export type {
   UpdateEvaluationConfig,
 } from './types/evaluations.js'
 export type { JsonObjectInput, JsonObjectListInput } from './types/json-blob.js'
+export type { ContextSuggestionsResource } from './context/context.js'
+export type { ApproveSuggestion, ContextSuggestion, ContextSuggestionResolution, ContextSuggestionUndo } from './types/context-suggestions.js'
 export type { CreatedContextItem } from '../types/context.js'
 export type { ToolCatalogEntry } from '../types/tools.js'
 export type {
@@ -86,6 +125,8 @@ export type {
   UsageRollup,
   UsageTotals,
   UsageUser,
+  UsageServiceAccountsReport,
+  UserActivityReport,
   UsageUsersReport,
 } from '../types/usage.js'
 export type {
@@ -139,6 +180,7 @@ export type {
   DashboardElementLayout,
   DashboardElementPatch,
   DashboardElementResult,
+  CreatedDashboardElement,
   DashboardElementsList,
   DashboardElementSummary,
   DashboardLayoutElement,
@@ -159,3 +201,34 @@ export type {
   MemorySearchResult,
   MemoryUpdate,
 } from './types/memories.js'
+
+export type { WorkflowEmailAddress } from '../types/workflows.js'
+export type {
+  ScopeVariationList, SelectableCallTarget, ScopeMcpDiscoverRequest, ScopeMcpDiscoverResponse,
+  ScopeMcpCreateRequest, ScopeMcpConnection, ScopeMcpConnectionDetail, ScopeMcpConnectionList,
+  ScopeCachedDescription, ScopeGenerateDescriptionRequest, ScopeGeneratedDescription,
+} from '../types/scopes.js'
+
+export type * as ContextOperations from '../types/context-operations.js'
+export type * as ConnectionOperations from '../types/managed-connections.js'
+export type * as AuditOperations from './types/audit-events.js'
+export type {
+  ContextArtifactsResource, ContextArtifactCommentsResource, ContextDashboardAlertsResource,
+  ContextGraphResource, ContextOrgLearningsResource, ContextReportingResource,
+} from './context/context.js'
+
+export type * from '../types/organization-operations.js'
+
+export type { UpdateConnectionProfiles, UpdatedConnectionProfiles, UpdateWorkspaceAccess, UpdatedWorkspaceAccess, UpdateConnectionCachePolicy, UpdatedConnectionCachePolicy, RenameConnection, RenamedConnection } from '../types/managed-connections.js'
+export type { ScopeGoalOptions } from '../types/scopes.js'
+
+
+export type { UpdateConnectionSettings, UpdatedConnectionSettings } from '../types/managed-connections.js'
+
+export type { McpServers, McpServerProbeRequest, McpServerProbe, McpServerUnsavedTest, McpServerToolCount, McpServerTools } from '../types/mcp-servers.js'
+
+export type { ConnectionProbe, StartConnectionDiscovery, ConnectionDiscovery } from '../types/managed-connections.js'
+
+export type { ResolveWorkspaceTreeDisplays, WorkspaceTreeDisplayLabels } from '../types/managed-connections.js'
+export type { ModelRouting, ReplaceModelRouting } from '../types/provider-catalog.js'
+export type { PersonalAssistant, CreatePersonalAssistant, UpdatePersonalAssistant, PersonalAssistantId } from '../types/assistants.js'

@@ -52,7 +52,7 @@ describe('mgmt.context.dashboards.elements(id)', () => {
   })
 
   it('create() posts the element body', async () => {
-    const fetch = vi.fn().mockResolvedValue(jsonResponse(ELEMENT, 201))
+    const fetch = vi.fn().mockResolvedValue(jsonResponse({ ...ELEMENT, id: ELEMENT.element.id }, 201))
     const created = await managementWith(fetch).context.dashboards.elements('dash-1').create({
       expectedRevision: 3,
       kind: 'chart',
@@ -60,6 +60,7 @@ describe('mgmt.context.dashboards.elements(id)', () => {
       layout: { x: 0, y: 4, w: 6, h: 4 },
     })
     expect(created.element.id).toBe('tile-1')
+    expect(created.id).toBe('tile-1')
     const request = requestOf(fetch)
     expect(request.method).toBe('POST')
     expect(request.url).toContain('/api/v1/context/dashboards/dash-1/elements')

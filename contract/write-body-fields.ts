@@ -166,6 +166,7 @@ export const SDK_REQUEST_BODY_FIELDS: Record<string, readonly string[]> = {
   ],
   ScopeMemoriesController_search: ['query', 'userId', 'limit'],
   ScopeMemoriesController_update: ['memory', 'metadata'],
+  ContextSuggestionsController_approve: ['optionIndex'],
   ScopeSupervisionController_set: ['subordinateAgentIds'],
   ScopeSupervisionController_setActive: ['subordinateAgentIds'],
   ScopeInterfacesController_add: ['type', 'name', 'config'],

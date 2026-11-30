@@ -1,16 +1,11 @@
-import type { ModusConfig } from '../_config.js'
+import { UsersResourceBase } from '../_generated/resources/management/users.js'
 import type { components } from '../_generated/v1.js'
-import type { HttpClient } from '../_http.js'
 import { invokeWithRetry } from '../_request.js'
 
 export type MemberGroup = components['schemas']['MemberGroupDto']
 export type OrgMember = components['schemas']['OrgMemberDto']
 
-export class ManagementUsersResource {
-  constructor(
-    private readonly http: HttpClient,
-    private readonly config: ModusConfig,
-  ) {}
+export class ManagementUsersResource extends UsersResourceBase {
 
   /** List member groups in the organization. */
   async listMemberGroups(): Promise<MemberGroup[]> {

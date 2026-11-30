@@ -3,8 +3,16 @@
 import type { ModusConfig } from '../../../../_config.js'
 import type { HttpClient } from '../../../../_http.js'
 import { aipListParams, buildAipPage, type Page } from '../../../../_pagination.js'
+import { updateMaskQuery } from '../../../../_query.js'
 import { asRecord, invokeWithRetry } from '../../../../_request.js'
 import { validateId, validatePageSize } from '../../../../_validation.js'
+import type {
+  ConversationFileDownload,
+  ConversationFiles,
+  ConversationRenameRequest,
+  ConversationRenameResponse,
+  ConversationSearchResult,
+} from '../../../../types/scopes.js'
 import type { ConversationListItem } from '../../../../types/conversations.js'
 
 /** Generated base for the consumption `scopes.conversations` resource. */
@@ -80,5 +88,117 @@ export class ScopesConversationsResourceBase {
       (raw) => raw as ConversationListItem,
       (token) => this.listPage(pageSize, token, source, sourceRef),
     )
+  }
+
+  /**
+   * Search conversations.
+   *
+   * Search titles and recent messages, returning up to 10 matches per category. Use scope ID 0 to
+   * search your conversation history across scopes.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param options.q - Free-text query. Title matches search user-managed titles; content matches
+   *   scan recent message bodies.
+   * @param options.limitPerLevel - Maximum matches returned per search level (title and content).
+   *   Must be between 1 and 10.
+   */
+  async search(options: { q: string; limitPerLevel?: number }): Promise<ConversationSearchResult> {
+    validateId(this.scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeConversationsController_search', {
+      pathParams: { id: this.scopeId },
+      query: { q: options.q, limitPerLevel: options.limitPerLevel },
+    })
+    return data as ConversationSearchResult
+  }
+
+  /**
+   * Delete a conversation thread.
+   *
+   * Permanently deletes the conversation and its history. Participants and scope managers may
+   * delete it. Repeated deletion succeeds. Use scope ID 0 for cross-scope history.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param threadId - Opaque thread id to delete.
+   */
+  async delete(threadId: number | string): Promise<void> {
+    validateId(threadId, 'thread_id')
+    validateId(this.scopeId, 'scope_id')
+    await invokeWithRetry(this.config, this.http, 'ScopeConversationsController_delete', {
+      pathParams: { id: this.scopeId, threadId },
+    })
+  }
+
+  /**
+   * Rename a conversation thread.
+   *
+   * Participants can update the conversation title. Use scope ID 0 for cross-scope history. An
+   * update mask excluding title leaves it unchanged.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param threadId - Opaque thread id to rename.
+   * @param request - Request body; see `ConversationRenameRequest`.
+   * @param options.updateMask - Comma-separated list of fields to update. Omit to update all
+   *   provided fields.
+   */
+  async rename(
+    threadId: number | string,
+    request: ConversationRenameRequest,
+    options: { updateMask?: string } = {},
+  ): Promise<ConversationRenameResponse> {
+    validateId(threadId, 'thread_id')
+    validateId(this.scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeConversationsController_rename', {
+      pathParams: { id: this.scopeId, threadId },
+      query: updateMaskQuery(options.updateMask),
+      jsonBody: request,
+    })
+    return data as ConversationRenameResponse
+  }
+
+  /**
+   * List files attached to a conversation thread.
+   *
+   * Returns file metadata and short-lived download URLs. Only participants can list a
+   * conversation’s files.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param threadId - Opaque thread id whose files to enumerate.
+   */
+  async files(threadId: number | string): Promise<ConversationFiles> {
+    validateId(threadId, 'thread_id')
+    validateId(this.scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeConversationsController_files', {
+      pathParams: { id: this.scopeId, threadId },
+    })
+    return data as ConversationFiles
+  }
+
+  /**
+   * Download a conversation file.
+   *
+   * Returns a file as base64. Encode slashes in filePath as %2F. Participants and system callers
+   * may download; scope ID 0 selects cross-scope history.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param threadId - Opaque thread/checkpoint id that contains the file.
+   * @param filePath - URL-encoded path to the file in the deepagents virtual filesystem (e.g.
+   *   `%2Foutput%2Freport.csv`).
+   */
+  async file(
+    threadId: number | string,
+    filePath: number | string,
+  ): Promise<ConversationFileDownload> {
+    validateId(threadId, 'thread_id')
+    validateId(filePath, 'file_path')
+    validateId(this.scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeConversationsController_file', {
+      pathParams: { id: this.scopeId, threadId, filePath },
+    })
+    return data as ConversationFileDownload
   }
 }

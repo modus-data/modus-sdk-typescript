@@ -2,13 +2,22 @@
 
 import type { ModusConfig } from '../../../../_config.js'
 import type { HttpClient } from '../../../../_http.js'
-import { asRecord, invokeWithRetry } from '../../../../_request.js'
+import { asRecord, invokeWithRetry, omitUndefined } from '../../../../_request.js'
 import { validateId } from '../../../../_validation.js'
 import type {
   Dashboard,
   DashboardDraftSnapshot,
   DashboardVersion,
 } from '../../../../types/context-dashboards.js'
+import type {
+  DashboardExecutionCancelledResponse,
+  DashboardFilterOptionsResponse,
+  DashboardHistoryEntryResponse,
+  DashboardTileExecutionResponse,
+  EmailDashboard,
+  ExecuteDashboardFilterOptions,
+  ExecuteDashboardTile,
+} from '../../../../types/context-operations.js'
 
 /** Generated base for the management `context.dashboards` resource. */
 export class ContextDashboardsResourceBase {
@@ -186,5 +195,121 @@ export class ContextDashboardsResourceBase {
       pathParams: { dashboardId, versionId },
     })
     return asRecord(data) as unknown as Dashboard
+  }
+
+  /**
+   * List dashboard history.
+   *
+   * **Requires:** `context:read`
+   *
+   * @param dashboardId - Dashboard id, as shown in the app URL.
+   *
+   * @example
+   * await mgmt.context.dashboards.listHistory("DASHBOARD_ID", { kind: "published" })
+   */
+  async listHistory(
+    dashboardId: string,
+    options: { kind: string },
+  ): Promise<DashboardHistoryEntryResponse[]> {
+    validateId(dashboardId, 'dashboard_id')
+    const data = await invokeWithRetry(this.config, this.http, 'DashboardsController_history', {
+      pathParams: { dashboardId },
+      query: { kind: options.kind },
+    })
+    return data as DashboardHistoryEntryResponse[]
+  }
+
+  /**
+   * Email a published dashboard link.
+   *
+   * **Requires:** `context:write`
+   *
+   * @param dashboardId - Dashboard id, as shown in the app URL.
+   * @param input - Request body; see `EmailDashboard`.
+   *
+   * @example
+   * await mgmt.context.dashboards.email("DASHBOARD_ID", {"email": "member@example.com", "requestId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba"})
+   */
+  async email(
+    dashboardId: string,
+    input: EmailDashboard,
+  ): Promise<void> {
+    validateId(dashboardId, 'dashboard_id')
+    await invokeWithRetry(this.config, this.http, 'DashboardsController_email', {
+      pathParams: { dashboardId },
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+  }
+
+  /**
+   * Run a dashboard tile.
+   *
+   * **Requires:** `context:read`
+   *
+   * @param dashboardId - Dashboard id, as shown in the app URL.
+   * @param input - Request body; see `ExecuteDashboardTile`.
+   *
+   * @example
+   * await mgmt.context.dashboards.executeTile("DASHBOARD_ID", {"tileId": "tile-id", "filters": {}})
+   */
+  async executeTile(
+    dashboardId: string,
+    input: ExecuteDashboardTile,
+  ): Promise<DashboardTileExecutionResponse> {
+    validateId(dashboardId, 'dashboard_id')
+    const data = await invokeWithRetry(this.config, this.http, 'DashboardsController_execute', {
+      pathParams: { dashboardId },
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as DashboardTileExecutionResponse
+  }
+
+  /**
+   * Get options for a dashboard filter.
+   *
+   * **Requires:** `context:read`
+   *
+   * @param dashboardId - Dashboard id, as shown in the app URL.
+   * @param filterId - Dashboard filter ID.
+   * @param input - Request body; see `ExecuteDashboardFilterOptions`.
+   *
+   * @example
+   * await mgmt.context.dashboards.getFilterOptions("DASHBOARD_ID", "FILTER_ID", {})
+   */
+  async getFilterOptions(
+    dashboardId: string,
+    filterId: string,
+    input: ExecuteDashboardFilterOptions,
+  ): Promise<DashboardFilterOptionsResponse> {
+    validateId(dashboardId, 'dashboard_id')
+    validateId(filterId, 'filter_id')
+    const data = await invokeWithRetry(this.config, this.http, 'DashboardsController_filterOptions', {
+      pathParams: { dashboardId, filterId },
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as DashboardFilterOptionsResponse
+  }
+
+  /**
+   * Cancel a dashboard tile query.
+   *
+   * **Requires:** `context:write`
+   *
+   * @param dashboardId - Dashboard id, as shown in the app URL.
+   * @param executionId - Execution ID supplied when running the query.
+   *
+   * @example
+   * await mgmt.context.dashboards.cancelExecution("DASHBOARD_ID", "EXECUTION_ID")
+   */
+  async cancelExecution(
+    dashboardId: string,
+    executionId: string,
+  ): Promise<DashboardExecutionCancelledResponse> {
+    validateId(dashboardId, 'dashboard_id')
+    validateId(executionId, 'execution_id')
+    const data = await invokeWithRetry(this.config, this.http, 'DashboardsController_cancelExecution', {
+      pathParams: { dashboardId, executionId },
+    })
+    return data as DashboardExecutionCancelledResponse
   }
 }

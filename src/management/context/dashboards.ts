@@ -8,7 +8,7 @@ import type {
   CreateDashboardElementInput,
   CreateDashboardInput,
   Dashboard,
-  DashboardElementResult,
+  CreatedDashboardElement,
   DashboardPublishResult,
   DashboardView,
   PublishDashboardInput,
@@ -59,7 +59,7 @@ export class ManagementDashboardElementsResource extends ContextDashboardsElemen
    * })
    * ```
    */
-  async create(input: CreateDashboardElementInput): Promise<DashboardElementResult> {
+  async create(input: CreateDashboardElementInput): Promise<CreatedDashboardElement> {
     return asRecord(
       await invokeWithRetry(this.config, this.http, 'DashboardsController_createElement', {
         pathParams: { dashboardId: this.dashboardId },
@@ -70,7 +70,7 @@ export class ManagementDashboardElementsResource extends ContextDashboardsElemen
           layout: input.layout,
         },
       }),
-    ) as unknown as DashboardElementResult
+    ) as unknown as CreatedDashboardElement
   }
 
   /**

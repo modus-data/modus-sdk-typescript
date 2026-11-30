@@ -96,6 +96,73 @@ describe('agent-service resources', () => {
     expect(events.at(-1)).toMatchObject({ type: 'done', runId: 'modus-1' })
   })
 
+  it('starts dashboard assistant and copilot runs at dashboard and selected-element routes', async () => {
+    const fetch = vi.fn().mockImplementation(async () =>
+      sseResponse(['data: {"type":"done","runId":"turn","threadId":"thread-1"}\n\n']),
+    )
+    const { runs } = resource(fetch)
+    const ask = { sessionId: 'turn', message: 'Explain revenue', view: { versionId: 'v1', filters: { region: 'West' } } }
+    const edit = { sessionId: 'turn', message: 'Move the tile' }
+    for (const turn of [
+      runs.askDashboard('dashboard', ask),
+      runs.askDashboardElement('dashboard', 'tile', ask),
+      runs.editDashboard('dashboard', edit),
+      runs.editDashboardElement('dashboard', 'tile', edit),
+    ]) {
+      for await (const event of turn) expect(event.type).toBe('done')
+    }
+    expect(fetch.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+      '/agent/v1/context/dashboards/dashboard/assistant/runs',
+      '/agent/v1/context/dashboards/dashboard/elements/tile/assistant/runs',
+      '/agent/v1/context/dashboards/dashboard/copilot/runs',
+      '/agent/v1/context/dashboards/dashboard/elements/tile/copilot/runs',
+    ])
+    expect(JSON.parse(fetch.mock.calls[1]?.[1]?.body)).toEqual({ ...ask, streamProtocolVersion: 2 })
+    expect(JSON.parse(fetch.mock.calls[3]?.[1]?.body)).toEqual({ ...edit, streamProtocolVersion: 2 })
+  })
+
+  it('streams typed replacement text from a browser draft', async () => {
+    const proposal = { kind: 'browser_edit', status: 'awaiting_user_application', targetId: 'reply', expectedValue: 'Before', text: 'After' }
+    const tool = { toolName: 'propose_browser_edit', result: JSON.stringify(proposal), success: true }
+    const fetch = vi.fn().mockResolvedValue(sseResponse([
+      'id: 7-1\n', `data: ${JSON.stringify({ type: 'tool_end', tool })}\n\n`,
+      'data: {"type":"done","runId":"draft"}\n\n',
+    ]))
+    const request = { message: 'Draft this', sessionId: 'session', subordinateSkillIds: [42], target: { id: 'reply', value: 'Before' } }
+    const stream = resource(fetch).runs.createBrowserDraft(request)
+    const events = []
+    for await (const event of stream) events.push(event)
+
+    expect(fetch.mock.calls[0]?.[0]).toBe('http://localhost:3130/agent/v1/browser/drafts/runs')
+    expect(JSON.parse(fetch.mock.calls[0]?.[1]?.body)).toEqual({ ...request, streamProtocolVersion: 2 })
+    expect(events[0]).toEqual({ type: 'browser_draft', id: '7-1', targetId: 'reply', expectedValue: 'Before', text: 'After' })
+  })
+
+  it('discusses and resumes a Context suggestion at its own run routes', async () => {
+    const fetch = vi.fn().mockImplementation(async () =>
+      sseResponse(['data: {"type":"done","runId":"turn","threadId":"thread-1"}\n\n']),
+    )
+    const { runs } = resource(fetch)
+    const sessionId = 'suggestion-discussion'
+    const target = { toolName: 'update_context_for_suggestion', args: { uid: 'item-1' } }
+    const start = runs.createSuggestion('suggestion-id', { message: 'Explain the change', sessionId })
+    const resume = runs.resumeSuggestion('suggestion-id', start.runId, {
+      sessionId, decision: 'deny', approvalTarget: target,
+    })
+
+    const events = []
+    for await (const event of start) events.push(event)
+    for await (const event of resume) events.push(event)
+    expect(events).toHaveLength(2)
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      'http://localhost:3130/agent/v1/context/suggestions/suggestion-id/runs',
+      `http://localhost:3130/agent/v1/context/suggestions/suggestion-id/runs/${start.runId}/resume`,
+    ])
+    expect(JSON.parse(fetch.mock.calls[1]?.[1]?.body)).toEqual({
+      sessionId, decision: 'deny', approvalTarget: target, streamProtocolVersion: 2,
+    })
+  })
+
   it('createModus mints sessionId when omitted', async () => {
     const fetch = vi.fn().mockResolvedValue(
       sseResponse(['data: {"type":"done","runId":"modus-2","threadId":"t2"}\n\n']),

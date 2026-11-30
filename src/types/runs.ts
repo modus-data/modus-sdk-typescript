@@ -39,6 +39,14 @@ export interface ApprovalRequiredEvent extends RunEventBase {
   options?: ReadonlyArray<{ id: string; label: string }>
 }
 
+/** A complete replacement draft awaiting the caller's review and application. */
+export interface BrowserDraftEvent extends RunEventBase {
+  readonly type: 'browser_draft'
+  targetId: string
+  expectedValue: string
+  text: string
+}
+
 export interface ErrorEvent extends RunEventBase {
   readonly type: 'error'
   message: string
@@ -83,3 +91,4 @@ export type RunEvent =
   | StreamTimeoutEvent
   | AssistantContentResetEvent
   | ApprovalRequiredEvent
+  | BrowserDraftEvent

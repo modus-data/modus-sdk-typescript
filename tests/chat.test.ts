@@ -33,6 +33,20 @@ function sentBody(fetch: ReturnType<typeof vi.fn>, call = 0): Record<string, unk
 }
 
 describe('chat()', () => {
+  it('resumes a scope builder with its original session and exact approval target', async () => {
+    const approval = { type: 'approval_required', toolName: 'publish_scope', args: { scopeId: 17, draftUpdatedAt: 'v1', requestedBy: 'user_1' } }
+    const { client, fetch } = clientWith(
+      sse([approval, { type: 'done', runId: 'run-1', threadId: 'agent_0_session', content: '' }]),
+      sse([{ type: 'done', runId: 'run-2', threadId: 'agent_0_session', content: 'Published.' }]),
+    )
+    const chat = client.scopes.build(17, 'Build it', { threadId: 'session' })
+    await chat
+    await chat.resume({ decision: 'approve' })
+    expect(String(fetch.mock.calls[0]?.[0])).toBe(`${AGENT}/agent/v1/scopes/17/builder/runs`)
+    expect(String(fetch.mock.calls[1]?.[0])).toBe(`${AGENT}/agent/v1/scopes/17/builder/runs/run-1/resume`)
+    expect(sentBody(fetch, 1)).toMatchObject({ sessionId: 'session', decision: 'approve', approvalTarget: { toolName: approval.toolName, args: approval.args } })
+  })
+
   it('await chat() resolves the server final answer', async () => {
     const { client } = clientWith(sse(ANSWER_FRAMES))
 

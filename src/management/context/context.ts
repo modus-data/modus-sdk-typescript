@@ -1,3 +1,10 @@
+import { ContextArtifactsResourceBase } from '../../_generated/resources/management/context/artifacts.js'
+import { ContextArtifactCommentsResourceBase } from '../../_generated/resources/management/context/artifactComments.js'
+import { ContextDashboardAlertsResourceBase } from '../../_generated/resources/management/context/dashboardAlerts.js'
+import { ContextGraphResourceBase } from '../../_generated/resources/management/context/graph.js'
+import { ContextOrgLearningsResourceBase } from '../../_generated/resources/management/context/orgLearnings.js'
+import { ContextReportingResourceBase } from '../../_generated/resources/management/context/reporting.js'
+import { ContextSuggestionsResourceBase } from '../../_generated/resources/management/context/suggestions.js'
 import type { OperationId } from '../../_generated/operations.js'
 import type { ModusConfig } from '../../_config.js'
 import type { HttpClient } from '../../_http.js'
@@ -15,26 +22,61 @@ import { ManagementDashboardsResource } from './dashboards.js'
 import { ManagementContextFilesResource } from './files.js'
 import { ManagementContextItemsResource } from './items.js'
 
+/** Review suggestions using the same visibility rules as the Context page. */
+export class ContextSuggestionsResource extends ContextSuggestionsResourceBase {}
+
+/** Manage artifact drafts, folders, publications, and versions. */
+export class ContextArtifactsResource extends ContextArtifactsResourceBase {}
+
+/** List and manage artifact comment threads. */
+export class ContextArtifactCommentsResource extends ContextArtifactCommentsResourceBase {}
+
+/** Configure and manage published dashboard alerts. */
+export class ContextDashboardAlertsResource extends ContextDashboardAlertsResourceBase {}
+
+/** Read the Context graph and its node relations. */
+export class ContextGraphResource extends ContextGraphResourceBase {}
+
+/** List and manage organization learnings. */
+export class ContextOrgLearningsResource extends ContextOrgLearningsResourceBase {}
+
+/** Read Context reports and manage coverage refreshes. */
+export class ContextReportingResource extends ContextReportingResourceBase {}
+
 /**
  * Create and update context items (notes, links, saved queries, file uploads).
  *
  * Call path: `mgmt.context` after `new ModusManagement(...)`.
  */
 export class ManagementContextResource {
+  readonly suggestions: ContextSuggestionsResource
   readonly items: ManagementContextItemsResource
   readonly customItems: CustomContextItemsResource
   readonly files: ManagementContextFilesResource
   readonly dashboards: ManagementDashboardsResource
+  readonly artifacts: ContextArtifactsResource
+  readonly artifactComments: ContextArtifactCommentsResource
+  readonly dashboardAlerts: ContextDashboardAlertsResource
+  readonly graph: ContextGraphResource
+  readonly orgLearnings: ContextOrgLearningsResource
+  readonly reporting: ContextReportingResource
 
   /** @internal */
   constructor(
     private readonly http: HttpClient,
     private readonly config: ModusConfig,
   ) {
+    this.suggestions = new ContextSuggestionsResource(http, config)
     this.items = new ManagementContextItemsResource(http, config)
     this.customItems = new CustomContextItemsResource(http, config)
     this.files = new ManagementContextFilesResource(http, config)
     this.dashboards = new ManagementDashboardsResource(http, config)
+    this.artifacts = new ContextArtifactsResource(http, config)
+    this.artifactComments = new ContextArtifactCommentsResource(http, config)
+    this.dashboardAlerts = new ContextDashboardAlertsResource(http, config)
+    this.graph = new ContextGraphResource(http, config)
+    this.orgLearnings = new ContextOrgLearningsResource(http, config)
+    this.reporting = new ContextReportingResource(http, config)
   }
 
   /**

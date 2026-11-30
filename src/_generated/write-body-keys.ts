@@ -16,6 +16,7 @@ export const WRITE_BODY_ALLOWED_KEYS: Partial<Record<OperationId, readonly strin
   ContextItemsController_move: ["destinationFolderUid", "destinationFolderPath"],
   ContextItemsController_update: ["contextType", "content", "description", "userFeedback", "topics"],
   ContextItemsQueryController_query: ["sql", "maxRows"],
+  ContextSuggestionsController_approve: ["optionIndex"],
   CustomContextItemsController_batchCreate: ["items"],
   CustomContextItemsController_batchDelete: ["sourceId", "collectionId", "externalId", "kind", "cascade", "cursor"],
   CustomContextItemsController_create: ["kind", "sourceId", "sourceName", "collectionId", "collectionName", "externalId", "fieldName", "name", "entityType", "description", "content", "url", "attributes", "dataType", "value", "samples", "raw", "topics", "idempotencyKey", "access"],

@@ -13,7 +13,7 @@ import type { ApprovalRequiredEvent, RunEvent } from './types/runs.js'
 
 /** What a chat talks to: a scope, a workflow, or Modus itself. */
 export type ChatTarget =
-  | { readonly kind: 'scopes' | 'workflows'; readonly id: number | string }
+  | { readonly kind: 'scopes' | 'workflows' | 'scope-builder'; readonly id: number | string }
   | { readonly kind: 'modus' }
 
 /** Options shared by every `chat()` method. */
@@ -46,6 +46,7 @@ function effectiveThreadId(threadId?: string): string | undefined {
 
 function runsPath(target: ChatTarget): string {
   if (target.kind === 'modus') return '/agent/v1/modus/runs'
+  if (target.kind === 'scope-builder') return `/agent/v1/scopes/${encodeURIComponent(String(target.id))}/builder/runs`
   return `/agent/v1/${target.kind}/${encodeURIComponent(String(target.id))}/runs`
 }
 
@@ -187,10 +188,15 @@ export class ChatSession implements PromiseLike<ChatResult> {
     }
     const { runId, threadId } = this.final
     validateId(runId, 'run_id')
+    const builder = this.request!.path.includes('/builder/runs')
+    if (builder && (!this.approval?.toolName || !this.approval.args)) {
+      throw new ModusError('Scope builder resume requires its publish approval')
+    }
+    const sessionId = builder ? this.request!.sessionId : threadId
     return new ChatSession(this.http, {
-      path: `/agent/v1/runs/${encodeURIComponent(runId)}/resume`,
-      body: { sessionId: threadId, decision: input.decision },
-      sessionId: threadId,
+      path: builder ? `${this.request!.path}/${encodeURIComponent(runId)}/resume` : `/agent/v1/runs/${encodeURIComponent(runId)}/resume`,
+      body: { sessionId, decision: input.decision, ...(builder ? { approvalTarget: { toolName: this.approval!.toolName, args: this.approval!.args } } : {}) },
+      sessionId,
       baseUrl: this.request!.baseUrl,
     })
   }
@@ -276,7 +282,7 @@ function chatRequest(
   options: ChatOptions | WorkflowChatOptions,
 ): ChatRequest {
   if (target.kind !== 'modus') validateId(target.id, `${target.kind.slice(0, -1)}_id`)
-  const runsWithOwnModels = target.kind === 'workflows'
+  const runsWithOwnModels = target.kind === 'workflows' || target.kind === 'scope-builder'
   if (!runsWithOwnModels) validateChatModel(options.model)
   const baseUrl = requireAgentHost(config)
   const sessionId = resolveAgentRunSessionId(effectiveThreadId(options.threadId))
@@ -291,4 +297,22 @@ function chatRequest(
     sessionId,
     baseUrl,
   }
+}
+
+/** Resume a previously stopped scope builder with its publish approval. */
+export function resumeScopeBuilder(
+  http: HttpClient,
+  config: ModusConfig,
+  scopeId: number | string,
+  runId: string,
+  input: { sessionId: string; decision: 'approve' | 'deny'; approvalTarget: { toolName: string; args: Record<string, unknown> } },
+): ChatSession {
+  validateId(scopeId, 'scope_id')
+  validateId(runId, 'run_id')
+  validateId(input.sessionId, 'session_id')
+  const sessionId = input.sessionId
+  return new ChatSession(http, {
+    path: `/agent/v1/scopes/${encodeURIComponent(String(scopeId))}/builder/runs/${encodeURIComponent(runId)}/resume`,
+    body: { ...input }, sessionId, baseUrl: requireAgentHost(config),
+  })
 }

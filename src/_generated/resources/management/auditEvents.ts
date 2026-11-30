@@ -6,6 +6,10 @@ import { aipListParams, buildAipPage, type Page } from '../../../_pagination.js'
 import { asRecord, invokeWithRetry } from '../../../_request.js'
 import { validatePageSize } from '../../../_validation.js'
 import type { AuditEvent, AuditEventOrder } from '../../../management/types/audit-events.js'
+import type {
+  AuditEventCountResponse,
+  AuditFacetsResponse,
+} from '../../../types/organization-operations.js'
 
 /** Generated base for the management `auditEvents` resource. */
 export class AuditEventsResourceBase {
@@ -73,5 +77,62 @@ export class AuditEventsResourceBase {
       (raw) => raw as AuditEvent,
       (token) => this.listPage(pageSize, token, from, to, resource, orderBy),
     )
+  }
+
+  /**
+   * List audit event filter values.
+   *
+   * Returns the distinct actions and actors of the events in a time window (at most 92 days), up to
+   * 200 of each, to offer as choices for the `action` and `actorId` filters. Requires an owner or
+   * admin, or a token granted `audit:read`.
+   *
+   * **Requires:** `audit:read`
+   *
+   * @param options.from - Read values from events at or after this time (RFC 3339).
+   * @param options.to - Read values from events before this time (RFC 3339); exclusive.
+   *
+   * @example
+   * await mgmt.auditEvents.listFacets({ from: "2026-11-30T12:00:00Z", to: "2026-11-30T12:00:00Z" })
+   */
+  async listFacets(options: { from: string; to: string }): Promise<AuditFacetsResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'AuditEventsController_facets', {
+      query: { from: options.from, to: options.to },
+    })
+    return data as AuditFacetsResponse
+  }
+
+  /**
+   * Count audit events.
+   *
+   * Returns how many events an export of the same time range (at most 92 days) and filters would
+   * hold, counted no further than `exportLimit + 1`: a `count` above `exportLimit` means more than
+   * `exportLimit` events match and the export would be refused. Requires an owner or admin, or a
+   * token granted `audit:read`.
+   *
+   * **Requires:** `audit:read`
+   *
+   * @param options.actorId - Only events by any of these actor ids. Repeat the parameter for
+   *   several values.
+   * @param options.action - Only events with any of these exact actions, e.g. `scopes.deploy`.
+   *   Repeat the parameter for several values.
+   * @param options.resource - Only events on exactly this resource id.
+   * @param options.actorType - Only events by an actor of any of these types. Repeat the parameter
+   *   for several values.
+   * @param options.credential - Only events authenticated with any of these credentials. Repeat the
+   *   parameter for several values.
+   * @param options.client - Only events from any of these client kinds. Repeat the parameter for
+   *   several values.
+   * @param options.from - Count events at or after this time (RFC 3339).
+   * @param options.to - Count events before this time (RFC 3339); exclusive. At most 92 days after
+   *   `from`.
+   *
+   * @example
+   * await mgmt.auditEvents.count({ from: "2026-11-30T12:00:00Z", to: "2026-11-30T12:00:00Z" })
+   */
+  async count(options: { actorId?: readonly string[]; action?: readonly string[]; resource?: string; actorType?: readonly string[]; credential?: readonly string[]; client?: readonly string[]; from: string; to: string }): Promise<AuditEventCountResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'AuditEventsController_count', {
+      query: { actorId: options.actorId, action: options.action, resource: options.resource, actorType: options.actorType, credential: options.credential, client: options.client, from: options.from, to: options.to },
+    })
+    return data as AuditEventCountResponse
   }
 }
