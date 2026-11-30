@@ -27,6 +27,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Removed
 
+- **MAJOR, BREAKING:** `workflows.interfaces(id).deleteAll()` is removed; the endpoint behind it, `DELETE /workflows/{id}/interfaces`, is gone. Call `delete(interfaceId)` for each interface.
 - **MAJOR:** `selectionId` is removed from context items and from the row `context.items.lookup()` returns; the API no longer sends it. `dataPath` places the item (for custom context, `dataPath[1]` is the source id).
 - **MAJOR:** `connections.listSelections()` and `connections.iterSelections()` and the `ConnectionSelection` type are removed; the endpoint behind them is gone. A scope's `connectionSet` entry names parts through `preferences`.
 

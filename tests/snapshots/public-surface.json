@@ -186,7 +186,6 @@
   "SuggestionsResource.recordEvent": "(id: string, event: RecordSuggestionEventRequest): Promise<void>",
   "WorkflowInterfacesResource.create": "(options: AddAgentInterface): Promise<AgentInterface>",
   "WorkflowInterfacesResource.delete": "(interfaceId: string): Promise<void>",
-  "WorkflowInterfacesResource.deleteAll": "(): Promise<void>",
   "WorkflowInterfacesResource.list": "(): Promise<AgentInterface[]>",
   "WorkflowInterfacesResource.update": "(interfaceId: string, options: UpdateAgentInterface, updateMask?: string): Promise<AgentInterface>",
   "WorkflowRunsResource.active": "(options?: { pageSize?: number; pageToken?: string; }): Promise<Page<ActiveConversationRun>>",

@@ -1281,17 +1281,6 @@ export const OPERATIONS = {
     responseSchema: null,
     idempotent: false,
   },
-  "WorkflowInterfacesController_deleteAll": {
-    method: "DELETE",
-    path: "/api/v1/workflows/{id}/interfaces",
-    service: "modus-api",
-    serverUrl: "https://api.getmodus.com",
-    pathParams: ["id"],
-    queryParams: [],
-    requestSchema: null,
-    responseSchema: null,
-    idempotent: false,
-  },
   "WorkflowInterfacesController_list": {
     method: "GET",
     path: "/api/v1/workflows/{id}/interfaces",
