@@ -115,6 +115,10 @@ export class ConnectionsResourceBase {
   /**
    * List connection views.
    *
+   * Lists saved connections. A row with `accessDenied: true` (no Use) carries only its identity.
+   * `canManage: true` means you hold Manage, which lets you edit the connection and wire it into
+   * scopes; a usable row with no `error` and `canManage: false` returns `settings: {}`.
+   *
    * **Requires:** `context:read`
    */
   async listViews(options: { limit?: number; categories?: readonly string[]; operation?: string; connectionIds?: readonly string[]; includeDisabled?: boolean } = {}): Promise<ConnectionViews> {
@@ -126,6 +130,10 @@ export class ConnectionsResourceBase {
 
   /**
    * Get connection group access.
+   *
+   * Returns each group's grant. `use` lets the group's members reach the connection through scopes;
+   * `manage` also lets them edit it, change its access and wire it into scopes, and always includes
+   * `use`. Needs a role that can view integrations, and Use on the connection.
    *
    * **Requires:** `context:read`
    */
@@ -139,6 +147,10 @@ export class ConnectionsResourceBase {
 
   /**
    * Update connection group access.
+   *
+   * Replaces the groups' grants; `{use: false, manage: true}` is stored as Use and Manage. Where
+   * separate grants are enabled, `{use: true, manage: false}` grants Use only, and returns 400
+   * unless a group with members keeps `manage` and you keep it too.
    *
    * **Requires:** one of `connections:manage`, `context:write`
    *

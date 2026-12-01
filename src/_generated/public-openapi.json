@@ -4521,6 +4521,7 @@
     },
     "/api/v1/connections/views": {
       "get": {
+        "description": "Lists saved connections. A row with `accessDenied: true` (no Use) carries only its identity. `canManage: true` means you hold Manage, which lets you edit the connection and wire it into scopes; a usable row with no `error` and `canManage: false` returns `settings: {}`.\n\n**Requires:** `context:read`",
         "operationId": "ConnectionSettingsController_views",
         "parameters": [
           {
@@ -4743,7 +4744,6 @@
         "x-required-scopes": [
           "context:read"
         ],
-        "description": "**Requires:** `context:read`",
         "x-modus-service": "modus-api",
         "servers": [
           {
@@ -4754,6 +4754,7 @@
     },
     "/api/v1/connections/{connectionId}/access": {
       "get": {
+        "description": "Returns each group's grant. `use` lets the group's members reach the connection through scopes; `manage` also lets them edit it, change its access and wire it into scopes, and always includes `use`. Needs a role that can view integrations, and Use on the connection.\n\n**Requires:** `context:read`",
         "operationId": "ConnectionSettingsController_getAccess",
         "parameters": [
           {
@@ -4939,7 +4940,6 @@
         "x-required-scopes": [
           "context:read"
         ],
-        "description": "**Requires:** `context:read`",
         "x-modus-service": "modus-api",
         "servers": [
           {
@@ -4950,6 +4950,7 @@
     },
     "/api/v1/connections/{connectionId}/access/update": {
       "post": {
+        "description": "Replaces the groups' grants; `{use: false, manage: true}` is stored as Use and Manage. Where separate grants are enabled, `{use: true, manage: false}` grants Use only, and returns 400 unless a group with members keeps `manage` and you keep it too.\n\n**Requires:** one of `connections:manage`, `context:write`",
         "operationId": "ConnectionSettingsController_updateAccess",
         "parameters": [
           {
@@ -5164,7 +5165,6 @@
           "connections:manage",
           "context:write"
         ],
-        "description": "**Requires:** one of `connections:manage`, `context:write`",
         "x-modus-service": "modus-api",
         "servers": [
           {
@@ -53296,7 +53296,7 @@
         ]
       },
       "delete": {
-        "description": "Hard-deletes a tenant member group and its memberships (FK cascade), and removes it from every connection access policy that grants it. Returns 409 when the group is the only one granted access to a connection. Requires `users:write`.\n\n**Requires:** `users:write`",
+        "description": "Deletes a tenant member group and its memberships, and removes it from every connection access policy that grants it. Returns 409 when the group is the only one granted access to a connection, or holds its last Manage grant. Requires `users:write`.\n\n**Requires:** `users:write`",
         "operationId": "MemberGroupsController_delete",
         "parameters": [
           {

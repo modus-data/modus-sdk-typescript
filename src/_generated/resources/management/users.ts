@@ -237,9 +237,9 @@ export class UsersResourceBase {
   /**
    * Delete a member group.
    *
-   * Hard-deletes a tenant member group and its memberships (FK cascade), and removes it from every
-   * connection access policy that grants it. Returns 409 when the group is the only one granted
-   * access to a connection. Requires `users:write`.
+   * Deletes a tenant member group and its memberships, and removes it from every connection access
+   * policy that grants it. Returns 409 when the group is the only one granted access to a
+   * connection, or holds its last Manage grant. Requires `users:write`.
    *
    * **Requires:** `users:write`
    *

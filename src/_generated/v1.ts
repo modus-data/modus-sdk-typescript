@@ -427,7 +427,9 @@ export interface paths {
         };
         /**
          * List connection views
-         * @description **Requires:** `context:read`
+         * @description Lists saved connections. A row with `accessDenied: true` (no Use) carries only its identity. `canManage: true` means you hold Manage, which lets you edit the connection and wire it into scopes; a usable row with no `error` and `canManage: false` returns `settings: {}`.
+         *
+         *     **Requires:** `context:read`
          */
         get: operations["ConnectionSettingsController_views"];
         put?: never;
@@ -447,7 +449,9 @@ export interface paths {
         };
         /**
          * Get connection group access
-         * @description **Requires:** `context:read`
+         * @description Returns each group's grant. `use` lets the group's members reach the connection through scopes; `manage` also lets them edit it, change its access and wire it into scopes, and always includes `use`. Needs a role that can view integrations, and Use on the connection.
+         *
+         *     **Requires:** `context:read`
          */
         get: operations["ConnectionSettingsController_getAccess"];
         put?: never;
@@ -469,7 +473,9 @@ export interface paths {
         put?: never;
         /**
          * Update connection group access
-         * @description **Requires:** one of `connections:manage`, `context:write`
+         * @description Replaces the groups' grants; `{use: false, manage: true}` is stored as Use and Manage. Where separate grants are enabled, `{use: true, manage: false}` grants Use only, and returns 400 unless a group with members keeps `manage` and you keep it too.
+         *
+         *     **Requires:** one of `connections:manage`, `context:write`
          */
         post: operations["ConnectionSettingsController_updateAccess"];
         delete?: never;
@@ -4840,7 +4846,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a member group
-         * @description Hard-deletes a tenant member group and its memberships (FK cascade), and removes it from every connection access policy that grants it. Returns 409 when the group is the only one granted access to a connection. Requires `users:write`.
+         * @description Deletes a tenant member group and its memberships, and removes it from every connection access policy that grants it. Returns 409 when the group is the only one granted access to a connection, or holds its last Manage grant. Requires `users:write`.
          *
          *     **Requires:** `users:write`
          */
