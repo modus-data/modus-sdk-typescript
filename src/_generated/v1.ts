@@ -13124,7 +13124,9 @@ export interface components {
              * @enum {string}
              */
             decision: "approve" | "deny" | "connected" | "cancelled";
-            /** @description The paused call an approval decision answers. Only that call is resolved and any other paused write is rejected; without it the first pending approval is resolved. */
+            /** @description Id of the pending approval or connection request to answer. Other requests remain pending. */
+            interruptId?: string;
+            /** @description The paused call an approval decision answers. Only that call is resolved; other requests remain pending. Without a target or interruptId, the first pending approval is resolved. */
             approvalTarget?: components["schemas"]["ApprovalTargetDto"];
         };
         RunAdmissionResponseDto: {
