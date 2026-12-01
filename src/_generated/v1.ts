@@ -6700,11 +6700,6 @@ export interface components {
              */
             route?: string;
             /**
-             * @description The name or title of what the action was done to, when the response carried one.
-             * @example Sales
-             */
-            resourceName?: string;
-            /**
              * @description What the action did, in the API reference's words. Absent for events recorded before November 2026.
              * @example Deploy a scope
              */

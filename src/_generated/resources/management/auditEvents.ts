@@ -34,6 +34,8 @@ export class AuditEventsResourceBase {
    * @param options.from - Only events at or after this time (RFC 3339).
    * @param options.to - Only events before this time (RFC 3339); exclusive.
    * @param options.resource - Only events on exactly this resource id.
+   * @param options.outcome - Only events with any of these outcomes: `success` or `failure`. Repeat
+   *   the parameter for several values.
    * @param options.orderBy - `occurredAt asc` or `occurredAt desc` (default).
    * @returns A page of auditEvents.
    */
@@ -43,11 +45,12 @@ export class AuditEventsResourceBase {
     from?: string
     to?: string
     resource?: string
+    outcome?: readonly string[]
     orderBy?: AuditEventOrder
   } = {}): Promise<Page<AuditEvent>> {
     const pageSize = options.pageSize ?? 50
     validatePageSize(pageSize, 200)
-    return this.listPage(pageSize, options.pageToken, options.from, options.to, options.resource, options.orderBy)
+    return this.listPage(pageSize, options.pageToken, options.from, options.to, options.resource, options.outcome, options.orderBy)
   }
 
   protected async listPage(
@@ -56,12 +59,14 @@ export class AuditEventsResourceBase {
     from?: string,
     to?: string,
     resource?: string,
+    outcome?: readonly string[],
     orderBy?: AuditEventOrder,
   ): Promise<Page<AuditEvent>> {
-    const extra: Record<string, string> = {}
+    const extra: Record<string, string | readonly string[]> = {}
     if (from !== undefined) extra.from = from
     if (to !== undefined) extra.to = to
     if (resource !== undefined) extra.resource = resource
+    if (outcome !== undefined) extra.outcome = outcome
     if (orderBy !== undefined) extra.orderBy = orderBy
     const data = asRecord(
       await invokeWithRetry(this.config, this.http, 'AuditEventsController_list', {
@@ -75,7 +80,7 @@ export class AuditEventsResourceBase {
       data,
       'auditEvents',
       (raw) => raw as AuditEvent,
-      (token) => this.listPage(pageSize, token, from, to, resource, orderBy),
+      (token) => this.listPage(pageSize, token, from, to, resource, outcome, orderBy),
     )
   }
 
@@ -122,6 +127,8 @@ export class AuditEventsResourceBase {
    *   parameter for several values.
    * @param options.client - Only events from any of these client kinds; `none` matches events that
    *   named no client. Repeat the parameter for several values.
+   * @param options.outcome - Only events with any of these outcomes: `success` or `failure`. Repeat
+   *   the parameter for several values.
    * @param options.from - Count events at or after this time (RFC 3339).
    * @param options.to - Count events before this time (RFC 3339); exclusive. At most 92 days after
    *   `from`.
@@ -129,9 +136,9 @@ export class AuditEventsResourceBase {
    * @example
    * await mgmt.auditEvents.count({ from: "2026-11-30T12:00:00Z", to: "2026-11-30T12:00:00Z" })
    */
-  async count(options: { actorId?: readonly string[]; action?: readonly string[]; resource?: string; actorType?: readonly string[]; credential?: readonly string[]; client?: readonly string[]; from: string; to: string }): Promise<AuditEventCountResponse> {
+  async count(options: { actorId?: readonly string[]; action?: readonly string[]; resource?: string; actorType?: readonly string[]; credential?: readonly string[]; client?: readonly string[]; outcome?: readonly string[]; from: string; to: string }): Promise<AuditEventCountResponse> {
     const data = await invokeWithRetry(this.config, this.http, 'AuditEventsController_count', {
-      query: { actorId: options.actorId, action: options.action, resource: options.resource, actorType: options.actorType, credential: options.credential, client: options.client, from: options.from, to: options.to },
+      query: { actorId: options.actorId, action: options.action, resource: options.resource, actorType: options.actorType, credential: options.credential, client: options.client, outcome: options.outcome, from: options.from, to: options.to },
     })
     return data as AuditEventCountResponse
   }

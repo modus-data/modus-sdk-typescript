@@ -65557,11 +65557,6 @@
             "example": "POST /v1/scopes/{id}/deploy",
             "description": "The API route the action went through."
           },
-          "resourceName": {
-            "type": "string",
-            "example": "Sales",
-            "description": "The name or title of what the action was done to, when the response carried one."
-          },
           "summary": {
             "type": "string",
             "example": "Deploy a scope",
