@@ -5427,7 +5427,7 @@ export interface paths {
         put?: never;
         /**
          * Approve a pending workflow step
-         * @description Sends the chosen option for a workflow run step that is waiting for a person. Returns 404 when the caller cannot use the workflow. A step assigned to someone else is refused unless the caller can manage that workflow.
+         * @description Sends the chosen option for a workflow run step that is waiting for a person. A step assigned to a person needs a person: a service account token gets 403. Returns 404 when the caller cannot use the workflow. A step assigned to someone else is refused unless the caller can manage that workflow.
          *
          *     **Requires:** `workflows:write`
          */

@@ -304,9 +304,10 @@ export class WorkflowsResourceBase {
   /**
    * Approve a pending workflow step.
    *
-   * Sends the chosen option for a workflow run step that is waiting for a person. Returns 404 when
-   * the caller cannot use the workflow. A step assigned to someone else is refused unless the
-   * caller can manage that workflow.
+   * Sends the chosen option for a workflow run step that is waiting for a person. A step assigned
+   * to a person needs a person: a service account token gets 403. Returns 404 when the caller
+   * cannot use the workflow. A step assigned to someone else is refused unless the caller can
+   * manage that workflow.
    *
    * **Requires:** `workflows:write`
    *
