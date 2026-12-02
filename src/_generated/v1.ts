@@ -1717,7 +1717,7 @@ export interface paths {
         };
         /**
          * List dashboard elements
-         * @description Lists every tile and filter on the dashboard draft with id, kind, title and layout. Filters also carry sqlReferences, the exact templates tile SQL must use to reference them. Returns the current draftRevision.
+         * @description Lists tabs and every tile and filter on the dashboard draft with id, kind, title and layout. Filters also carry sqlReferences, the exact templates tile SQL must use to reference them. Returns the current draftRevision.
          *
          *     **Requires:** `context:read`
          */
@@ -1879,7 +1879,7 @@ export interface paths {
         head?: never;
         /**
          * Update the dashboard layout
-         * @description Atomically sets x, y, width and height for several elements on the 12-column grid. expectedRevision must equal the current draftRevision or the call fails with 409. Returns the updated dashboard.
+         * @description Updates element positions on the 12-column grid and the ordered tab list, including names and element assignments. expectedRevision must equal the current draftRevision or the call fails with 409. Returns the updated dashboard.
          *
          *     **Requires:** `context:write`
          */
@@ -8004,6 +8004,8 @@ export interface components {
         CreateDashboardElementDto: {
             /** @description Draft revision the change is based on; a stale value is rejected with 409. */
             expectedRevision: number;
+            /** @description Destination tab id. Defaults to the first tab. */
+            tabId?: string;
             /** @description Element to create: a chart, KPI, table or markdown tile, or a filter. */
             kind: components["schemas"]["DashboardElementKind"];
             /** @description Title shown on the element. Must contain a non-whitespace character. */
@@ -8457,6 +8459,8 @@ export interface components {
             canManage: boolean;
         };
         DashboardElementDto: {
+            /** @description Plain-language explanation displayed below a tile. */
+            description?: string;
             id: string;
             kind: components["schemas"]["DashboardElementKind"];
             title?: string;
@@ -8508,6 +8512,8 @@ export interface components {
             h: number;
         };
         DashboardElementPatchDto: {
+            /** @description Plain-language explanation displayed below the tile. An empty string clears it. */
+            description?: string;
             /** @description Element title. Must contain a non-whitespace character. */
             title?: string;
             /** @description Connection the tile query runs on. */
@@ -8562,6 +8568,8 @@ export interface components {
             sqlReferences?: string[];
         };
         DashboardElementsListResponseDto: {
+            /** @description Ordered tabs with their tile and filter assignments. */
+            tabs?: components["schemas"]["DashboardTabDto"][];
             dashboardId: string;
             /** @description Current draft revision; pass it as expectedRevision on the next write. */
             draftRevision: number;
@@ -8667,6 +8675,12 @@ export interface components {
             sunburstConnectionMeta?: {
                 [key: string]: unknown;
             };
+        };
+        DashboardTabDto: {
+            id: string;
+            title: string;
+            /** @description Tile and filter ids belonging to this tab. */
+            elementIds: string[];
         };
         DashboardTileDto: {
             id: string;
@@ -12065,8 +12079,10 @@ export interface components {
         UpdateDashboardLayoutDto: {
             /** @description Draft revision the change is based on; a stale value is rejected with 409. */
             expectedRevision: number;
-            /** @description Every affected item with its final x, y, width, and height. */
+            /** @description Every affected item with its final x, y, width, and height. May be empty when updating tabs. */
             elements: components["schemas"]["DashboardLayoutElementDto"][];
+            /** @description Complete ordered tab list. Add, rename, reorder, remove tabs or move elements between them. Items from removed tabs move to the first remaining tab. */
+            tabs?: components["schemas"]["DashboardTabDto"][];
         };
         UpdateEvaluationCaseDto: {
             /** @description Replacement for what the scope should do. An empty string is allowed. */
