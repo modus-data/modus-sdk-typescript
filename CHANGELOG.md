@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Usage breakdowns group by `activity` (`llm_call`, `composition`, `tool_call`), `composition_mode` (`fast`, `deep`), `tool_family`, `tool_name` and `tool_source`, and filter by `activity`, `tool_family` and `tool_source`. `tool_source` is `mcp` for tool calls made through a Modus MCP server and `run` for tool calls inside a scope chat or workflow run. Compositions and tool calls appear only for organizations billed for them, which is enabled per organization; elsewhere all usage is `llm_call`. Usage a grouping does not apply to is `""`.
 - Manage dashboard tabs through `updateLayout({ tabs: ... })`, choose a destination with `tabId` when creating elements, and read or update tile explanations through `description`. Element listings include tab names and assignments.
 
 - Run resumes accept an optional interrupt ID to answer one approval or connection request while leaving other requests pending.
@@ -33,6 +34,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Changed
 
+- Usage credits and `call_count` include context compositions and tool calls for organizations billed for them, which is enabled per organization. Compositions and tool calls carry no tokens.
 - Usage breakdowns return `workflow` as the interface of workflow runs that no client started, `chat` for the home chat with Modus in the scope and attribution breakdowns, and `no_scope` in the attribution breakdown for a request of your own with no scope or workflow, such as a context request through the API. `workflow` and `chat` also work as `interface` and `skill_id` filters. A `skill_id` filter of `0` no longer matches the home chat; filter by `chat` instead.
 - Connection access grants `use` and `manage` separately once separate grants are enabled for your organization: `connections.updateAccess()` with `{ use: true, manage: false }` then grants Use only (until then it is stored as both), `{ use: false, manage: true }` is stored as both, and the update returns 400 unless a group with members keeps `manage` and you keep it too. `connections.listViews()` items carry `canManage`; an item with `accessDenied: false`, no `error` and `canManage: false` returns `settings: {}`; denied and `error` items carry no `settings`.
 
