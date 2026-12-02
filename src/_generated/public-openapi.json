@@ -49425,7 +49425,7 @@
     },
     "/api/v1/usage": {
       "get": {
-        "description": "Returns time-bucketed LLM call counts and input/output tokens by model over the `[since, until)` window. `rollup` selects hour or day buckets. When grouping by scope or workflow, `entities` says whether you can access each one. Scoped to your organization.\n\n**Requires:** `usage:read`",
+        "description": "Returns time-bucketed call counts, tokens and credits over the `[since, until)` window: LLM calls, plus compositions and tool calls where billed. `rollup` selects hour or day buckets. When grouping by scope or workflow, `entities` says whether you can access each one. Scoped to your organization.\n\n**Requires:** `usage:read`",
         "operationId": "UsageController_list",
         "parameters": [
           {
@@ -49680,7 +49680,7 @@
             }
           }
         },
-        "summary": "List LLM usage",
+        "summary": "List usage",
         "tags": [
           "Usage"
         ],
@@ -50051,7 +50051,7 @@
     },
     "/api/v1/usage/users": {
       "get": {
-        "description": "Returns the distinct acting-user emails that appear in your organization's LLM usage over the `[since, until)` window. Feeds the usage page's user filter (includes non-Modus Slack/Teams users). Scoped to your organization.\n\n**Requires:** `usage:read`",
+        "description": "Returns the distinct acting-user emails that appear in your organization's usage over the `[since, until)` window. Feeds the usage page's user filter (includes non-Modus Slack/Teams users). Scoped to your organization.\n\n**Requires:** `usage:read`",
         "operationId": "UsageController_listUsers",
         "parameters": [
           {
@@ -78915,7 +78915,7 @@
           },
           "call_count": {
             "type": "integer",
-            "description": "Number of LLM_CALL events in this bucket for this model."
+            "description": "Number of calls in this bucket: LLM calls, plus context compositions and tool calls when your organization is billed for them. Compositions and tool calls carry no tokens."
           },
           "input_tokens": {
             "type": "integer",

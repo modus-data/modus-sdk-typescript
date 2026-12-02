@@ -20,7 +20,7 @@ export class UsageResourceBase {
   /**
    * List usage users.
    *
-   * Returns the distinct acting-user emails that appear in your organization's LLM usage over the
+   * Returns the distinct acting-user emails that appear in your organization's usage over the
    * `[since, until)` window. Feeds the usage page's user filter (includes non-Modus Slack/Teams
    * users). Scoped to your organization.
    *

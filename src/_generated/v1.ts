@@ -4466,8 +4466,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List LLM usage
-         * @description Returns time-bucketed LLM call counts and input/output tokens by model over the `[since, until)` window. `rollup` selects hour or day buckets. When grouping by scope or workflow, `entities` says whether you can access each one. Scoped to your organization.
+         * List usage
+         * @description Returns time-bucketed call counts, tokens and credits over the `[since, until)` window: LLM calls, plus compositions and tool calls where billed. `rollup` selects hour or day buckets. When grouping by scope or workflow, `entities` says whether you can access each one. Scoped to your organization.
          *
          *     **Requires:** `usage:read`
          */
@@ -4529,7 +4529,7 @@ export interface paths {
         };
         /**
          * List usage users
-         * @description Returns the distinct acting-user emails that appear in your organization's LLM usage over the `[since, until)` window. Feeds the usage page's user filter (includes non-Modus Slack/Teams users). Scoped to your organization.
+         * @description Returns the distinct acting-user emails that appear in your organization's usage over the `[since, until)` window. Feeds the usage page's user filter (includes non-Modus Slack/Teams users). Scoped to your organization.
          *
          *     **Requires:** `usage:read`
          */
@@ -12349,7 +12349,7 @@ export interface components {
             model?: string;
             /** @description The grouped value: a scope or workflow id, an interface, a model, or a category (`modus`, `workflow`, `chat`, `scope`, `no_scope`). `workflow`: a workflow run (as an interface: one no client started). `chat`: the home chat with Modus. `no_scope`: your own request with no scope or workflow, e.g. via the API. `""`: the dimension does not apply. */
             group_value: string;
-            /** @description Number of LLM_CALL events in this bucket for this model. */
+            /** @description Number of calls in this bucket: LLM calls, plus context compositions and tool calls when your organization is billed for them. Compositions and tool calls carry no tokens. */
             call_count: number;
             /** @description Sum of input (prompt) tokens. */
             input_tokens: number;
