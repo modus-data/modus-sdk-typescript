@@ -49481,7 +49481,7 @@
             "name": "group_by",
             "required": false,
             "in": "query",
-            "description": "Dimension to group usage rows by.",
+            "description": "Dimension to group usage rows by. `activity` splits usage into `llm_call`, `composition` and `tool_call`; where compositions and tool calls are not billed, all usage is `llm_call`. `composition_mode` groups compositions by mode (`fast`, `deep`). `tool_family` and `tool_name` group tool calls. `tool_source` groups tool calls by where they were made: `mcp`, through a Modus MCP server; `run`, inside a scope chat or workflow run. Usage a dimension does not apply to is `\"\"`.",
             "schema": {
               "default": "skill",
               "example": "skill",
@@ -49492,7 +49492,12 @@
                 "agent",
                 "interface",
                 "model",
-                "attribution"
+                "attribution",
+                "activity",
+                "composition_mode",
+                "tool_family",
+                "tool_name",
+                "tool_source"
               ]
             }
           },
@@ -49569,6 +49574,60 @@
               "type": "array",
               "items": {
                 "type": "string"
+              }
+            }
+          },
+          {
+            "name": "activity",
+            "required": false,
+            "in": "query",
+            "description": "Filter by one or more kinds of usage (repeat the query param), the values of `group_by=activity`.",
+            "schema": {
+              "example": [
+                "tool_call"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "llm_call",
+                  "composition",
+                  "tool_call"
+                ]
+              }
+            }
+          },
+          {
+            "name": "tool_family",
+            "required": false,
+            "in": "query",
+            "description": "Filter tool calls by one or more families (repeat the query param), the values of `group_by=tool_family`. `\"\"` selects the usage that is not a tool call.",
+            "schema": {
+              "example": [
+                "database"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "tool_source",
+            "required": false,
+            "in": "query",
+            "description": "Filter tool calls by where they were made (repeat the query param): `mcp`, through a Modus MCP server; `run`, inside a scope chat or workflow run.",
+            "schema": {
+              "example": [
+                "mcp"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "mcp",
+                  "run"
+                ]
               }
             }
           }
@@ -73224,7 +73283,12 @@
               "agent",
               "interface",
               "model",
-              "attribution"
+              "attribution",
+              "activity",
+              "composition_mode",
+              "tool_family",
+              "tool_name",
+              "tool_source"
             ],
             "description": "Dimension that was grouped by in this response."
           },
@@ -78911,7 +78975,7 @@
           },
           "group_value": {
             "type": "string",
-            "description": "The grouped value: a scope or workflow id, an interface, a model, or a category (`modus`, `workflow`, `chat`, `scope`, `no_scope`). `workflow`: a workflow run (as an interface: one no client started). `chat`: the home chat with Modus. `no_scope`: your own request with no scope or workflow, e.g. via the API. `\"\"`: the dimension does not apply."
+            "description": "The grouped value: a scope or workflow id, an interface, a model, a kind of usage, a composition mode, a tool family or name, a tool source, or a category (`modus`, `workflow`, `chat`, `scope`, `no_scope`). `workflow`: a workflow run (as an interface: one no client started). `chat`: the home chat with Modus. `no_scope`: your own request with no scope or workflow, e.g. via the API. `\"\"`: the dimension does not apply."
           },
           "call_count": {
             "type": "integer",

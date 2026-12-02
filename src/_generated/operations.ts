@@ -3157,7 +3157,7 @@ export const OPERATIONS = {
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
-    queryParams: ["since","until","rollup","model","group_by","skill_id","agent_id","user_id","interface","user_email"],
+    queryParams: ["since","until","rollup","model","group_by","skill_id","agent_id","user_id","interface","user_email","activity","tool_family","tool_source"],
     requestSchema: null,
     responseSchema: "ListUsageResponseDto",
     idempotent: false,

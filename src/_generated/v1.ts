@@ -9909,7 +9909,7 @@ export interface components {
              * @description Dimension that was grouped by in this response.
              * @enum {string}
              */
-            group_by: "all" | "skill" | "agent" | "interface" | "model" | "attribution";
+            group_by: "all" | "skill" | "agent" | "interface" | "model" | "attribution" | "activity" | "composition_mode" | "tool_family" | "tool_name" | "tool_source";
             buckets: components["schemas"]["UsageBucketDto"][];
             totals: components["schemas"]["UsageTotalsDto"];
             /** @description Present when grouping by scope or workflow. One entry per scope or workflow id in `buckets`, saying whether you can access it. Unattributed usage (`group_value` `""`) and Modus chat (`chat`) are not scopes or workflows and have no entry. A restricted or deleted entry exposes only its id and owner. */
@@ -12347,7 +12347,7 @@ export interface components {
             bucket: string;
             /** @description Canonicalised LLM model name. Present only when grouping by model (where it equals `group_value`); omitted on scope/workflow/interface breakdowns, where the grouped value lives in `group_value`. */
             model?: string;
-            /** @description The grouped value: a scope or workflow id, an interface, a model, or a category (`modus`, `workflow`, `chat`, `scope`, `no_scope`). `workflow`: a workflow run (as an interface: one no client started). `chat`: the home chat with Modus. `no_scope`: your own request with no scope or workflow, e.g. via the API. `""`: the dimension does not apply. */
+            /** @description The grouped value: a scope or workflow id, an interface, a model, a kind of usage, a composition mode, a tool family or name, a tool source, or a category (`modus`, `workflow`, `chat`, `scope`, `no_scope`). `workflow`: a workflow run (as an interface: one no client started). `chat`: the home chat with Modus. `no_scope`: your own request with no scope or workflow, e.g. via the API. `""`: the dimension does not apply. */
             group_value: string;
             /** @description Number of calls in this bucket: LLM calls, plus context compositions and tool calls when your organization is billed for them. Compositions and tool calls carry no tokens. */
             call_count: number;
@@ -55586,8 +55586,8 @@ export interface operations {
                 rollup: "hour" | "day";
                 /** @description Filter by one or more model names (repeat the query param). */
                 model?: string[];
-                /** @description Dimension to group usage rows by. */
-                group_by?: "all" | "skill" | "agent" | "interface" | "model" | "attribution";
+                /** @description Dimension to group usage rows by. `activity` splits usage into `llm_call`, `composition` and `tool_call`; where compositions and tool calls are not billed, all usage is `llm_call`. `composition_mode` groups compositions by mode (`fast`, `deep`). `tool_family` and `tool_name` group tool calls. `tool_source` groups tool calls by where they were made: `mcp`, through a Modus MCP server; `run`, inside a scope chat or workflow run. Usage a dimension does not apply to is `""`. */
+                group_by?: "all" | "skill" | "agent" | "interface" | "model" | "attribution" | "activity" | "composition_mode" | "tool_family" | "tool_name" | "tool_source";
                 /** @description Filter by one or more scope IDs (repeat the query param). `chat` selects the home chat with Modus. */
                 skill_id?: string[];
                 /** @description Filter by one or more workflow IDs (repeat the query param). */
@@ -55598,6 +55598,12 @@ export interface operations {
                 interface?: string[];
                 /** @description Filter by one or more acting-user emails (repeat the query param). Matched together with user_id: a row matches if its user_email OR its user_id is in the given sets. */
                 user_email?: string[];
+                /** @description Filter by one or more kinds of usage (repeat the query param), the values of `group_by=activity`. */
+                activity?: ("llm_call" | "composition" | "tool_call")[];
+                /** @description Filter tool calls by one or more families (repeat the query param), the values of `group_by=tool_family`. `""` selects the usage that is not a tool call. */
+                tool_family?: string[];
+                /** @description Filter tool calls by where they were made (repeat the query param): `mcp`, through a Modus MCP server; `run`, inside a scope chat or workflow run. */
+                tool_source?: ("mcp" | "run")[];
             };
             header?: never;
             path?: never;
