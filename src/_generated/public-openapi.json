@@ -49500,7 +49500,7 @@
             "name": "skill_id",
             "required": false,
             "in": "query",
-            "description": "Filter by one or more scope IDs (repeat the query param).",
+            "description": "Filter by one or more scope IDs (repeat the query param). `chat` selects the home chat with Modus.",
             "schema": {
               "example": [
                 "skill_abc"
@@ -49545,7 +49545,7 @@
             "name": "interface",
             "required": false,
             "in": "query",
-            "description": "Filter by one or more interface names (repeat the query param).",
+            "description": "Filter by one or more interface names (repeat the query param). `workflow` selects workflow runs that no client started; `\"\"` selects the remaining usage with no interface.",
             "schema": {
               "example": [
                 "slack",
@@ -73238,7 +73238,7 @@
             "$ref": "#/components/schemas/UsageTotalsDto"
           },
           "entities": {
-            "description": "Present when grouping by scope or workflow. One entry per scope or workflow id in `buckets`, saying whether you can access it. Unattributed usage (`group_value` `\"\"`) and the Super scope (`0`) are not scopes or workflows and have no entry. A restricted or deleted entry exposes only its id and owner.",
+            "description": "Present when grouping by scope or workflow. One entry per scope or workflow id in `buckets`, saying whether you can access it. Unattributed usage (`group_value` `\"\"`) and Modus chat (`chat`) are not scopes or workflows and have no entry. A restricted or deleted entry exposes only its id and owner.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UsageEntityDto"
@@ -78911,7 +78911,7 @@
           },
           "group_value": {
             "type": "string",
-            "description": "The grouped dimension value (scope/workflow id, interface, or model)."
+            "description": "The grouped value: a scope or workflow id, an interface, a model, or a category (`modus`, `workflow`, `chat`, `scope`, `no_scope`). `workflow`: a workflow run (as an interface: one no client started). `chat`: the home chat with Modus. `no_scope`: your own request with no scope or workflow, e.g. via the API. `\"\"`: the dimension does not apply."
           },
           "call_count": {
             "type": "integer",

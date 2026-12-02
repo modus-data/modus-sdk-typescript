@@ -9912,7 +9912,7 @@ export interface components {
             group_by: "all" | "skill" | "agent" | "interface" | "model" | "attribution";
             buckets: components["schemas"]["UsageBucketDto"][];
             totals: components["schemas"]["UsageTotalsDto"];
-            /** @description Present when grouping by scope or workflow. One entry per scope or workflow id in `buckets`, saying whether you can access it. Unattributed usage (`group_value` `""`) and the Super scope (`0`) are not scopes or workflows and have no entry. A restricted or deleted entry exposes only its id and owner. */
+            /** @description Present when grouping by scope or workflow. One entry per scope or workflow id in `buckets`, saying whether you can access it. Unattributed usage (`group_value` `""`) and Modus chat (`chat`) are not scopes or workflows and have no entry. A restricted or deleted entry exposes only its id and owner. */
             entities?: components["schemas"]["UsageEntityDto"][];
         };
         ListUsageUsersResponseDto: {
@@ -12347,7 +12347,7 @@ export interface components {
             bucket: string;
             /** @description Canonicalised LLM model name. Present only when grouping by model (where it equals `group_value`); omitted on scope/workflow/interface breakdowns, where the grouped value lives in `group_value`. */
             model?: string;
-            /** @description The grouped dimension value (scope/workflow id, interface, or model). */
+            /** @description The grouped value: a scope or workflow id, an interface, a model, or a category (`modus`, `workflow`, `chat`, `scope`, `no_scope`). `workflow`: a workflow run (as an interface: one no client started). `chat`: the home chat with Modus. `no_scope`: your own request with no scope or workflow, e.g. via the API. `""`: the dimension does not apply. */
             group_value: string;
             /** @description Number of LLM_CALL events in this bucket for this model. */
             call_count: number;
@@ -55588,13 +55588,13 @@ export interface operations {
                 model?: string[];
                 /** @description Dimension to group usage rows by. */
                 group_by?: "all" | "skill" | "agent" | "interface" | "model" | "attribution";
-                /** @description Filter by one or more scope IDs (repeat the query param). */
+                /** @description Filter by one or more scope IDs (repeat the query param). `chat` selects the home chat with Modus. */
                 skill_id?: string[];
                 /** @description Filter by one or more workflow IDs (repeat the query param). */
                 agent_id?: string[];
                 /** @description Filter by one or more user IDs (repeat the query param). */
                 user_id?: string[];
-                /** @description Filter by one or more interface names (repeat the query param). */
+                /** @description Filter by one or more interface names (repeat the query param). `workflow` selects workflow runs that no client started; `""` selects the remaining usage with no interface. */
                 interface?: string[];
                 /** @description Filter by one or more acting-user emails (repeat the query param). Matched together with user_id: a row matches if its user_email OR its user_id is in the given sets. */
                 user_email?: string[];
