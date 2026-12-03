@@ -75033,12 +75033,16 @@
           },
           "context_suggestions_enabled": {
             "type": "boolean"
+          },
+          "directory_sync_map_step_dismissed": {
+            "type": "boolean"
           }
         },
         "required": [
           "internal_domains",
           "memory_enabled",
-          "context_suggestions_enabled"
+          "context_suggestions_enabled",
+          "directory_sync_map_step_dismissed"
         ]
       },
       "PatchSkillMcpConfigDto": {

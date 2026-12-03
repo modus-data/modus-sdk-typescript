@@ -10597,6 +10597,7 @@ export interface components {
             internal_domains: string[];
             memory_enabled: boolean;
             context_suggestions_enabled: boolean;
+            directory_sync_map_step_dismissed: boolean;
         };
         PatchSkillMcpConfigDto: {
             /** @description MCP interface config written to the scope draft. Takes effect on the next deploy. */

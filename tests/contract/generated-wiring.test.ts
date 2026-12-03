@@ -151,7 +151,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   MyMemberGroupIdsResponse: {"group_ids": []},
   OrganizationModelSettings: {"disabledModelIds": ["gpt-5-mini"]},
   OrganizationProfile: {"description": null},
-  OrganizationSettings: {"internal_domains": [], "memory_enabled": true, "context_suggestions_enabled": true},
+  OrganizationSettings: {"internal_domains": [], "memory_enabled": true, "context_suggestions_enabled": true, "directory_sync_map_step_dismissed": false},
   ReplaceGroupAccess: {"entries": []},
   ReplaceSensitivityOverrides: {"overrides": []},
   ReportedIssueStreaksResponse: {"agentIds": [42]},
