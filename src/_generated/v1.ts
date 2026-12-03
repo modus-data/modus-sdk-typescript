@@ -8446,6 +8446,8 @@ export interface components {
             [key: string]: unknown;
         };
         DashboardDefinitionDto: {
+            /** @description Cache duration in seconds for tiles and query dropdowns, overriding connection settings; defaults to 24 hours and 0 disables caching. Refresh fetches fresh data. */
+            cacheTtlSeconds?: number;
             tiles: components["schemas"]["DashboardTileDto"][];
             filters: components["schemas"]["DashboardFilterDto"][];
             /** @description Element positions and filter settings. */

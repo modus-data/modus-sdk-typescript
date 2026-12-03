@@ -69312,6 +69312,12 @@
       "DashboardDefinitionDto": {
         "type": "object",
         "properties": {
+          "cacheTtlSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 604800,
+            "description": "Cache duration in seconds for tiles and query dropdowns, overriding connection settings; defaults to 24 hours and 0 disables caching. Refresh fetches fresh data."
+          },
           "tiles": {
             "type": "array",
             "items": {
