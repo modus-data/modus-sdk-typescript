@@ -1,5 +1,5 @@
 import type { CHAT_MODELS } from '../_validation.js'
-import type { ApprovalRequiredEvent } from './runs.js'
+import type { ApprovalRequiredEvent, AuthorizationRequiredEvent } from './runs.js'
 
 /**
  * Canonical model id accepted by Modus chat APIs.
@@ -38,4 +38,6 @@ export interface ChatResult {
   runId: string
   /** Set when the run stopped for a decision; continue with `ChatSession.resume`. */
   approval?: ApprovalRequiredEvent
+  /** Set when a read needs a fresh caller credential; resume with `reauthorize`. */
+  authorization?: AuthorizationRequiredEvent
 }

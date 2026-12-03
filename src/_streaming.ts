@@ -79,6 +79,8 @@ function* parseData(data: Record<string, unknown>, id: string | undefined): Gene
       const event: BrowserDraftEvent = { type: 'browser_draft', targetId, expectedValue, text, ...withId }
       yield event
     }
+  } else if (eventType === 'authorization_required' && typeof data.interruptId === 'string' && data.interruptId) {
+    yield { type: 'authorization_required', interruptId: data.interruptId, ...withId }
   } else if (eventType === 'approval_required') {
     // Project to the declared fields, as the Python parser does: unknown or mistyped frame data never reaches callers.
     const event: ApprovalRequiredEvent = { type: 'approval_required' }

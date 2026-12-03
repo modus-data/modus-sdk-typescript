@@ -32,6 +32,7 @@ export type {
   ErrorEvent,
   RunEvent,
   ApprovalRequiredEvent,
+  AuthorizationRequiredEvent,
   BrowserDraftEvent,
   RunEventBase,
   StreamTimeoutEvent,

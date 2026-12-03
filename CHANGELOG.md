@@ -11,6 +11,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Resume reads that need a fresh caller credential with `reauthorize` and the interrupt ID from `authorization_required`, separately from write approvals.
+
 - Dashboard definitions accept `allowPublishedComments` (off by default). Comment thread updates accept `message` with `id`, `expectedBody`, and replacement `body` to edit your own comment without overwriting a concurrent change.
 
 - Fork your own or a shared conversation at a selected message with `modus.conversations.fork`.

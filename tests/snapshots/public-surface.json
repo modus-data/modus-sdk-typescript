@@ -8,7 +8,7 @@
   "ChatSession.eventStream": "(): AsyncGenerator<RunEvent>",
   "ChatSession.finally": "(onfinally?: (() => void) | null): Promise<ChatResult>",
   "ChatSession.result": "(): Promise<ChatResult>",
-  "ChatSession.resume": "(input: { decision: \"approve\" | \"deny\"; }): ChatSession",
+  "ChatSession.resume": "(input: { decision: \"approve\" | \"deny\" | \"reauthorize\"; }): ChatSession",
   "ChatSession.textStream": "(): AsyncGenerator<string>",
   "ChatSession.then": "<TResult1 = ChatResult, TResult2 = never>(onfulfilled?: ((value: ChatResult) => TResult1 | PromiseLike<TResult1>) | null, onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null): PromiseLike<TResult1 | TResult2>",
   "CompletionsResource.create": "(request: CompletionRequest): Promise<Completion>",

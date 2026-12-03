@@ -13195,11 +13195,11 @@ export interface components {
             /** @description Omit it. A resume carries no new message; a non-empty message is rejected. */
             message?: string;
             /**
-             * @description Decision that resumes the interrupted run.
+             * @description Decision that resumes the interrupted run. Use reauthorize with the interruptId from authorization_required and a fresh credential to continue a read. It cannot approve a write.
              * @enum {string}
              */
-            decision: "approve" | "deny" | "connected" | "cancelled";
-            /** @description Id of the pending approval or connection request to answer. Other requests remain pending. */
+            decision: "approve" | "deny" | "connected" | "cancelled" | "reauthorize";
+            /** @description Id of the pending request to answer. Required for reauthorize. Other requests remain pending. */
             interruptId?: string;
             /** @description The paused call an approval decision answers. Only that call is resolved; other requests remain pending. Without a target or interruptId, the first pending approval is resolved. */
             approvalTarget?: components["schemas"]["ApprovalTargetDto"];

@@ -39,6 +39,12 @@ export interface ApprovalRequiredEvent extends RunEventBase {
   options?: ReadonlyArray<{ id: string; label: string }>
 }
 
+/** A read needs a fresh credential from the same caller; resume with `reauthorize` and this interrupt ID. */
+export interface AuthorizationRequiredEvent extends RunEventBase {
+  readonly type: 'authorization_required'
+  interruptId: string
+}
+
 /** A complete replacement draft awaiting the caller's review and application. */
 export interface BrowserDraftEvent extends RunEventBase {
   readonly type: 'browser_draft'
@@ -91,4 +97,5 @@ export type RunEvent =
   | StreamTimeoutEvent
   | AssistantContentResetEvent
   | ApprovalRequiredEvent
+  | AuthorizationRequiredEvent
   | BrowserDraftEvent
