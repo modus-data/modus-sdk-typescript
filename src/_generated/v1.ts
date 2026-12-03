@@ -1654,7 +1654,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a dashboard alert
-         * @description **Requires:** `context:read`
+         * @description **Requires:** `context:read`, `workflows:invoke`
          */
         delete: operations["DashboardAlertsController_remove"];
         options?: never;

@@ -112,7 +112,7 @@ export class ContextDashboardAlertsResourceBase {
   /**
    * Delete a dashboard alert.
    *
-   * **Requires:** `context:read`
+   * **Requires:** `context:read`, `workflows:invoke`
    *
    * @param dashboardId - Dashboard ID.
    * @param workflowId - Workflow ID of the alert.

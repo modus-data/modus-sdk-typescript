@@ -18924,9 +18924,10 @@
           }
         ],
         "x-required-scopes": [
-          "context:read"
+          "context:read",
+          "workflows:invoke"
         ],
-        "description": "**Requires:** `context:read`",
+        "description": "**Requires:** `context:read`, `workflows:invoke`",
         "x-modus-service": "modus-api",
         "servers": [
           {
