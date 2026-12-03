@@ -17,6 +17,7 @@ export const WRITE_BODY_ALLOWED_KEYS: Partial<Record<OperationId, readonly strin
   ContextItemsController_update: ["contextType", "content", "description", "userFeedback", "topics"],
   ContextItemsQueryController_query: ["sql", "maxRows"],
   ContextSuggestionsController_approve: ["optionIndex"],
+  ConversationForkController_fork: ["messageId", "includeReply"],
   CustomContextItemsController_batchCreate: ["items"],
   CustomContextItemsController_batchDelete: ["collectionId", "externalId", "kind", "cascade", "cursor"],
   CustomContextItemsController_create: ["kind", "sourceId", "sourceName", "collectionId", "collectionName", "externalId", "fieldName", "name", "entityType", "description", "content", "url", "attributes", "dataType", "value", "samples", "raw", "topics", "idempotencyKey", "access"],

@@ -317,6 +317,7 @@
   "ModusConfig.maxRetries": "number",
   "ModusConfig.organizationId": "string | undefined",
   "ModusConfig.timeoutMs": "number",
+  "ModusConversationsResource.fork": "(threadId: string, request: ForkConversationRequest): Promise<ForkConversationResult>",
   "ModusConversationsResource.get": "(threadId: string): Promise<Conversation>",
   "ModusConversationsResource.list": "(options?: { pageSize?: number; pageToken?: string; kind?: ConversationKind; source?: string; sourceRef?: string; }): Promise<Page<ConversationListItem>>",
   "ModusConversationsResource.listRecipients": "(threadId: string, options?: { pageToken?: string; pageSize?: number; }): Promise<ConversationRecipients>",

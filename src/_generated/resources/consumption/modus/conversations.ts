@@ -7,6 +7,8 @@ import { validateId } from '../../../../_validation.js'
 import type {
   Conversation,
   ConversationRecipients,
+  ForkConversationRequest,
+  ForkConversationResult,
   ShareConversationRequest,
   SharedConversations,
 } from '../../../../types/conversations.js'
@@ -141,5 +143,34 @@ export class ModusConversationsResourceBase {
     await invokeWithRetry(this.config, this.http, 'ConversationSharingController_revoke', {
       pathParams: { threadId, userId },
     })
+  }
+
+  /**
+   * Fork a conversation.
+   *
+   * Creates a private copy of a readable conversation without changing the source. Assistant fork
+   * points include the reply. User fork points return an unsent draft unless includeReply is true,
+   * which copies the user message and following reply.
+   *
+   * **Requires:** `scopes:invoke`
+   *
+   * @param threadId - ID of a conversation the caller can read.
+   * @param request - Request body; see `ForkConversationRequest`.
+   *
+   * @example
+   * ```ts
+   * const fork = await client.modus.conversations.fork(threadId, { messageId: 'message-id' })
+   * ```
+   */
+  async fork(
+    threadId: string,
+    request: ForkConversationRequest,
+  ): Promise<ForkConversationResult> {
+    validateId(threadId, 'thread_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ConversationForkController_fork', {
+      pathParams: { threadId },
+      jsonBody: request,
+    })
+    return data as ForkConversationResult
   }
 }

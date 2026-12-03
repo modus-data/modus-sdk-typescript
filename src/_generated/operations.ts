@@ -1116,6 +1116,17 @@ export const OPERATIONS = {
     responseSchema: "UsageTopResponseDto",
     idempotent: false,
   },
+  "ConversationForkController_fork": {
+    method: "POST",
+    path: "/api/v1/modus/conversations/{threadId}/fork",
+    service: "modus-api",
+    serverUrl: "https://api.getmodus.com",
+    pathParams: ["threadId"],
+    queryParams: [],
+    requestSchema: "ForkConversationDto",
+    responseSchema: "ForkConversationResponseDto",
+    idempotent: false,
+  },
   "ConversationSharingController_received": {
     method: "GET",
     path: "/api/v1/conversation-shares",

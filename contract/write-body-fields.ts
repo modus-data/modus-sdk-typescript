@@ -5,6 +5,7 @@
  * these are JSON field names on the wire.
  */
 export const SDK_REQUEST_BODY_FIELDS: Record<string, readonly string[]> = {
+  ConversationForkController_fork: ['messageId', 'includeReply'],
   IngestedDataController_upload: ['integration_type', 'request', 'response'],
   ContextItemsController_update: [
     'contextType',

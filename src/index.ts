@@ -69,6 +69,8 @@ export type { CompletionsResource } from './resources/completions.js'
 export type { WorkflowCopilotRunCreateRequest } from './types/agent-runs.js'
 export type {
   Conversation,
+  ForkConversationRequest,
+  ForkConversationResult,
   ConversationKind,
   ConversationListItem,
   ConversationRecipients,

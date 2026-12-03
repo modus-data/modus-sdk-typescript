@@ -56,6 +56,8 @@ function querySample(operationId: string, name: string): QueryArgument {
  * with the Python wiring test's `_SAMPLES`.
  */
 const SAMPLES: Record<string, Record<string, unknown>> = {
+  ForkConversationRequest: { messageId: 'selected', includeReply: true },
+  ForkConversationResult: { threadId: 'agent_3_fork' },
   SharedConversations: { conversations: [{ threadId: 'thread', title: 'Report', sharedAt: '2026-01-01T00:00:00Z' }], nextPageToken: null },
   ConversationRecipients: { recipients: ['user_1'], nextPageToken: null },
   ShareConversationRequest: { title: 'Report' },
