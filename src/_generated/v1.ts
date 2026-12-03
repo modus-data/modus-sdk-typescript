@@ -8452,6 +8452,8 @@ export interface components {
             allowPublishedComments?: boolean;
             /** @description Cache duration in seconds for tiles and query dropdowns, overriding connection settings; defaults to 24 hours and 0 disables caching. Refresh fetches fresh data. */
             cacheTtlSeconds?: number;
+            /** @description Query timeout in seconds for tiles and query dropdowns. Defaults to 15 seconds. Publish the draft to apply to viewers. */
+            queryTimeoutSeconds?: number;
             tiles: components["schemas"]["DashboardTileDto"][];
             filters: components["schemas"]["DashboardFilterDto"][];
             /** @description Element positions and filter settings. */

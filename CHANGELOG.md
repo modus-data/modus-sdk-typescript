@@ -13,6 +13,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 - Organization settings include `directory_sync_map_step_dismissed`: whether an admin skipped the optional Directory Sync group-mapping step. It is `false` by default and while Directory Sync is not available to the organization.
 
+- Dashboard definitions accept `queryTimeoutSeconds` for tile and dropdown queries: 1–30 seconds, defaulting to 15. Publish the draft to apply the setting to viewers.
+
 - Resume reads that need a fresh caller credential with `reauthorize` and the interrupt ID from `authorization_required`, separately from write approvals.
 
 - Dashboard definitions accept `allowPublishedComments` (off by default). Comment thread updates accept `message` with `id`, `expectedBody`, and replacement `body` to edit your own comment without overwriting a concurrent change.
