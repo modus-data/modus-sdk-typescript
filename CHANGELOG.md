@@ -11,6 +11,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Dashboard definitions accept `allowPublishedComments` (off by default). Comment thread updates accept `message` with `id`, `expectedBody`, and replacement `body` to edit your own comment without overwriting a concurrent change.
+
 - Fork your own or a shared conversation at a selected message with `modus.conversations.fork`.
 
 - Usage breakdowns group by `activity` (`llm_call`, `composition`, `tool_call`), `composition_mode` (`fast`, `deep`), `tool_family`, `tool_name` and `tool_source`, and filter by `activity`, `tool_family` and `tool_source`. `tool_source` is `mcp` for tool calls made through a Modus MCP server and `run` for tool calls inside a scope chat or workflow run. Compositions and tool calls appear only for organizations billed for them, which is enabled per organization; elsewhere all usage is `llm_call`. Usage a grouping does not apply to is `""`.

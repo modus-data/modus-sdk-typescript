@@ -12711,6 +12711,7 @@
     },
     "/api/v1/context/artifacts/{kind}/{id}/comments/{threadId}": {
       "patch": {
+        "description": "Assign or resolve a thread, or edit your own message with its exact current text. Message edits preserve the location, clear mention tags, and return 409 if the text changed. Send message edits separately from assignment or resolution.\n\n**Requires:** `context:write`",
         "operationId": "ArtifactCommentsController_update",
         "parameters": [
           {
@@ -12935,7 +12936,6 @@
         "x-required-scopes": [
           "context:write"
         ],
-        "description": "**Requires:** `context:write`",
         "x-modus-service": "modus-api",
         "servers": [
           {
@@ -61472,7 +61472,7 @@
     },
     "/agent/v1/context/dashboards/{dashboardId}/assistant/runs": {
       "post": {
-        "description": "Reads the caller’s dashboard version with read-only tools. Draft runs require editor access.\n\n**Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`",
+        "description": "Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.\n\n**Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`",
         "operationId": "DashboardAssistantController_createDashboard",
         "parameters": [
           {
@@ -61764,7 +61764,7 @@
     },
     "/agent/v1/context/dashboards/{dashboardId}/elements/{elementId}/assistant/runs": {
       "post": {
-        "description": "Reads the caller’s dashboard version with read-only tools. Draft runs require editor access.\n\n**Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`",
+        "description": "Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.\n\n**Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`",
         "operationId": "DashboardAssistantController_create",
         "parameters": [
           {
@@ -69312,6 +69312,10 @@
       "DashboardDefinitionDto": {
         "type": "object",
         "properties": {
+          "allowPublishedComments": {
+            "type": "boolean",
+            "description": "Enable comments in the published dashboard web UI and Ask AI; off when omitted. Does not restrict the shared comment API. Publish the draft to apply."
+          },
           "cacheTtlSeconds": {
             "type": "integer",
             "minimum": 0,
@@ -70813,6 +70817,33 @@
         "enum": [
           "report",
           "presentation"
+        ]
+      },
+      "EditCommentMessageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of your message to edit, from the thread list."
+          },
+          "expectedBody": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "The exact current message text. A concurrent edit returns 409."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "Replacement text. Previous mention tags are cleared."
+          }
+        },
+        "required": [
+          "id",
+          "expectedBody",
+          "body"
         ]
       },
       "EditCountsResponseDto": {
@@ -79098,6 +79129,14 @@
       "UpdateThreadDto": {
         "type": "object",
         "properties": {
+          "message": {
+            "description": "Edit your own message. Send separately from assignment or resolution changes.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditCommentMessageDto"
+              }
+            ]
+          },
           "assignee": {
             "type": "string",
             "nullable": true

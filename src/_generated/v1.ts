@@ -1187,7 +1187,9 @@ export interface paths {
         head?: never;
         /**
          * Update an artifact comment thread
-         * @description **Requires:** `context:write`
+         * @description Assign or resolve a thread, or edit your own message with its exact current text. Message edits preserve the location, clear mention tags, and return 409 if the text changed. Send message edits separately from assignment or resolution.
+         *
+         *     **Requires:** `context:write`
          */
         patch: operations["ArtifactCommentsController_update"];
         trace?: never;
@@ -5571,7 +5573,7 @@ export interface paths {
         put?: never;
         /**
          * Ask the dashboard assistant
-         * @description Reads the caller’s dashboard version with read-only tools. Draft runs require editor access.
+         * @description Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.
          *
          *     **Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`
          */
@@ -5615,7 +5617,7 @@ export interface paths {
         put?: never;
         /**
          * Ask the dashboard assistant about a selected tile
-         * @description Reads the caller’s dashboard version with read-only tools. Draft runs require editor access.
+         * @description Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.
          *
          *     **Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`
          */
@@ -8446,6 +8448,8 @@ export interface components {
             [key: string]: unknown;
         };
         DashboardDefinitionDto: {
+            /** @description Enable comments in the published dashboard web UI and Ask AI; off when omitted. Does not restrict the shared comment API. Publish the draft to apply. */
+            allowPublishedComments?: boolean;
             /** @description Cache duration in seconds for tiles and query dropdowns, overriding connection settings; defaults to 24 hours and 0 disables caching. Refresh fetches fresh data. */
             cacheTtlSeconds?: number;
             tiles: components["schemas"]["DashboardTileDto"][];
@@ -8909,6 +8913,17 @@ export interface components {
         };
         /** @enum {string} */
         DocumentArtifactKind: "report" | "presentation";
+        EditCommentMessageDto: {
+            /**
+             * Format: uuid
+             * @description Id of your message to edit, from the thread list.
+             */
+            id: string;
+            /** @description The exact current message text. A concurrent edit returns 409. */
+            expectedBody: string;
+            /** @description Replacement text. Previous mention tags are cleared. */
+            body: string;
+        };
         EditCountsResponseDto: {
             /** @enum {boolean} */
             success: true;
@@ -12292,6 +12307,8 @@ export interface components {
             managerId?: number | null;
         };
         UpdateThreadDto: {
+            /** @description Edit your own message. Send separately from assignment or resolution changes. */
+            message?: components["schemas"]["EditCommentMessageDto"];
             assignee?: string | null;
             resolved?: boolean;
         };

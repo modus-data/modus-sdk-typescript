@@ -121,6 +121,10 @@ export class ContextArtifactCommentsResourceBase {
   /**
    * Update an artifact comment thread.
    *
+   * Assign or resolve a thread, or edit your own message with its exact current text. Message edits
+   * preserve the location, clear mention tags, and return 409 if the text changed. Send message
+   * edits separately from assignment or resolution.
+   *
    * **Requires:** `context:write`
    *
    * @param id - Artifact ID.
@@ -128,7 +132,7 @@ export class ContextArtifactCommentsResourceBase {
    * @param input - Request body; see `UpdateThread`.
    *
    * @example
-   * await mgmt.context.artifactComments.update("dashboard", "ID", "THREAD_ID", {})
+   * await mgmt.context.artifactComments.update("dashboard", "ID", "THREAD_ID", { message: { id: "MESSAGE_ID", expectedBody: "Original note", body: "Revised note" } })
    */
   async update(
     kind: string,
