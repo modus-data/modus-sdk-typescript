@@ -48,6 +48,7 @@
   "ContextDashboardAlertsResource.update": "(dashboardId: string, workflowId: number | string, input: UpdateDashboardAlert): Promise<DashboardAlertResponse>",
   "ContextGraphResource.get": "(options?: { platforms?: readonly string[]; objectTypes?: readonly string[]; relationshipTypes?: readonly string[]; entityTypes?: readonly string[]; includeEntities?: boolean; includeFacets?: boolean; nodeLimit?: number; }): Promise<ContextGraphViewResponse>",
   "ContextGraphResource.getNodeRelations": "(options: { uid: string; includeEntities?: boolean; }): Promise<ContextGraphNodeRelationsResponse>",
+  "ContextGraphResource.query": "(query: ContextGraphCypherRequest): Promise<ContextGraphCypherResponse>",
   "ContextItemsResource.get": "(uid: string): Promise<ContextItem>",
   "ContextItemsResource.list": "(options?: { pageSize?: number; pageToken?: string; contextType?: string; parentUids?: readonly string[]; ancestorUids?: readonly string[]; connectionIds?: readonly string[]; }): Promise<Page<ContextItem>>",
   "ContextItemsResource.listValues": "(uid: string, contextType: string, contentKeyPath: string, options?: { pageSize?: number; pageToken?: string; }): Promise<Page<ContextValueRow>>",

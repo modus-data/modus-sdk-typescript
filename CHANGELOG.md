@@ -11,6 +11,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Run read-only openCypher with `context.graph.query` to filter graph paths or return aggregate rows, with query parameters and explicit truncation metadata.
+
 - Organization settings include `directory_sync_map_step_dismissed`: whether an admin skipped the optional Directory Sync group-mapping step. It is `false` by default and while Directory Sync is not available to the organization.
 
 - Dashboard definitions accept `queryTimeoutSeconds` for tile and dropdown queries: 1–30 seconds, defaulting to 15. Publish the draft to apply the setting to viewers.

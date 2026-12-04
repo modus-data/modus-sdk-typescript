@@ -753,6 +753,17 @@ export const OPERATIONS = {
     responseSchema: "ContextGraphNodeRelationsResponseDto",
     idempotent: false,
   },
+  "ContextGraphController_queryGraph": {
+    method: "POST",
+    path: "/api/v1/context/graph/query",
+    service: "modus-api",
+    serverUrl: "https://api.getmodus.com",
+    pathParams: [],
+    queryParams: [],
+    requestSchema: "ContextGraphCypherRequestDto",
+    responseSchema: "ContextGraphCypherResponseDto",
+    idempotent: true,
+  },
   "ContextItemAccessController_updateAccess": {
     method: "PATCH",
     path: "/api/v1/context/items/{uid}/access",

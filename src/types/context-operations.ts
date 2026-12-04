@@ -20,6 +20,9 @@ export type ClearConnectionErrors = components['schemas']['ClearConnectionErrors
 export type ClearContextItemErrors = components['schemas']['ClearContextItemErrorsDto']
 export type ClearItemErrorsResponse = components['schemas']['ClearItemErrorsResponseDto']
 export type ContextGraphNodeRelationsResponse = components['schemas']['ContextGraphNodeRelationsResponseDto']
+/** Query input; omit maxRows to use the server's default of 200. */
+export type ContextGraphCypherRequest = Omit<components['schemas']['ContextGraphCypherRequestDto'], 'maxRows'> & { maxRows?: number }
+export type ContextGraphCypherResponse = components['schemas']['ContextGraphCypherResponseDto']
 export type ContextGraphViewResponse = components['schemas']['ContextGraphViewResponseDto']
 export type CoverageNodeItemsResponse = components['schemas']['CoverageNodeItemsResponseDto']
 export type CoverageRefreshResponse = components['schemas']['CoverageRefreshResponseDto']

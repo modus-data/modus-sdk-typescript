@@ -2,8 +2,10 @@
 
 import type { ModusConfig } from '../../../../_config.js'
 import type { HttpClient } from '../../../../_http.js'
-import { invokeWithRetry } from '../../../../_request.js'
+import { invokeWithRetry, omitUndefined } from '../../../../_request.js'
 import type {
+  ContextGraphCypherRequest,
+  ContextGraphCypherResponse,
   ContextGraphNodeRelationsResponse,
   ContextGraphViewResponse,
 } from '../../../../types/context-operations.js'
@@ -44,5 +46,26 @@ export class ContextGraphResourceBase {
       query: { platforms: options.platforms, objectTypes: options.objectTypes, relationshipTypes: options.relationshipTypes, entityTypes: options.entityTypes, includeEntities: options.includeEntities, includeFacets: options.includeFacets, nodeLimit: options.nodeLimit },
     })
     return data as ContextGraphViewResponse
+  }
+
+  /**
+   * Query the Context graph with openCypher.
+   *
+   * Runs a read-only query in your organization’s graph. Returns result rows and a graph
+   * visualization. Queries are limited to 20 seconds and bounded result sizes. Invalid queries and
+   * writes return 400; timeouts return 422.
+   *
+   * **Requires:** `context:read`
+   *
+   * @param query - Request body; see `ContextGraphCypherRequest`.
+   *
+   * @example
+   * await mgmt.context.graph.query({ cypher: "MATCH p=(:DataAsset)-[:READS]->(:DataAsset) RETURN p LIMIT 20" })
+   */
+  async query(query: ContextGraphCypherRequest): Promise<ContextGraphCypherResponse> {
+    const data = await invokeWithRetry(this.config, this.http, 'ContextGraphController_queryGraph', {
+      jsonBody: omitUndefined(query as Record<string, unknown>),
+    })
+    return data as ContextGraphCypherResponse
   }
 }
