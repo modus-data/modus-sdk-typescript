@@ -605,7 +605,7 @@ export const OPERATIONS = {
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
-    queryParams: ["limit","categories","operation","connectionIds","includeDisabled"],
+    queryParams: ["limit","categories","operation","connectionIds","includeDisabled","connectionType"],
     requestSchema: null,
     responseSchema: "ConnectionViewsResponseDto",
     idempotent: false,

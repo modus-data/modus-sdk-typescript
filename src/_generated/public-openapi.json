@@ -5186,6 +5186,18 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "connectionType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "workspace",
+                "personal"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {

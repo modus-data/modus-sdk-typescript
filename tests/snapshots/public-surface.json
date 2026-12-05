@@ -118,7 +118,7 @@
   "ManagementConnectionsResource.listPaused": "(): Promise<PausedConnectionsPage>",
   "ManagementConnectionsResource.listSlackChannels": "(connectionId: number | string, options?: { searchQuery?: string; offset?: number; limit?: number; }): Promise<SlackChannels>",
   "ManagementConnectionsResource.listTreeChildren": "(connectionId: number | string, options: { objectType: string; cursor?: string; pageSize?: number; parent?: string; }): Promise<WorkspaceTreePage>",
-  "ManagementConnectionsResource.listViews": "(options?: { limit?: number; categories?: readonly string[]; operation?: string; connectionIds?: readonly string[]; includeDisabled?: boolean; }): Promise<ConnectionViews>",
+  "ManagementConnectionsResource.listViews": "(options?: { limit?: number; categories?: readonly string[]; operation?: string; connectionIds?: readonly string[]; includeDisabled?: boolean; connectionType?: string; }): Promise<ConnectionViews>",
   "ManagementConnectionsResource.loadTestEnvironment": "(): Promise<TestEnvironmentLoad>",
   "ManagementConnectionsResource.prepareApprovalDelivery": "(connectionId: string, approverEmail: string): Promise<Record<string, unknown>>",
   "ManagementConnectionsResource.probe": "(connectionId: number | string): Promise<ConnectionProbe>",

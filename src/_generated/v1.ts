@@ -17855,6 +17855,7 @@ export interface operations {
                 operation?: string;
                 connectionIds?: string[];
                 includeDisabled?: boolean;
+                connectionType?: "workspace" | "personal";
             };
             header?: never;
             path?: never;

@@ -121,9 +121,9 @@ export class ConnectionsResourceBase {
    *
    * **Requires:** `context:read`
    */
-  async listViews(options: { limit?: number; categories?: readonly string[]; operation?: string; connectionIds?: readonly string[]; includeDisabled?: boolean } = {}): Promise<ConnectionViews> {
+  async listViews(options: { limit?: number; categories?: readonly string[]; operation?: string; connectionIds?: readonly string[]; includeDisabled?: boolean; connectionType?: string } = {}): Promise<ConnectionViews> {
     const data = await invokeWithRetry(this.config, this.http, 'ConnectionSettingsController_views', {
-      query: { limit: options.limit, categories: options.categories, operation: options.operation, connectionIds: options.connectionIds, includeDisabled: options.includeDisabled },
+      query: { limit: options.limit, categories: options.categories, operation: options.operation, connectionIds: options.connectionIds, includeDisabled: options.includeDisabled, connectionType: options.connectionType },
     })
     return data as ConnectionViews
   }
