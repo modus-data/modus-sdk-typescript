@@ -70,13 +70,13 @@ export async function invokeOperation(
     case 'GET':
       return http.get(path, params, requestOptions)
     case 'POST':
-      return http.post(path, options.jsonBody, { ...requestOptions, idempotent: op.idempotent })
+      return http.post(path, options.jsonBody, { ...requestOptions, params, idempotent: op.idempotent })
     case 'PUT':
       return http.put(path, options.jsonBody, requestOptions)
     case 'PATCH':
       return http.patch(path, options.jsonBody, params, requestOptions)
     case 'DELETE':
-      return http.delete(path, requestOptions)
+      return http.delete(path, { ...requestOptions, json: options.jsonBody, params })
     default:
       throw new Error(`Unsupported HTTP method ${JSON.stringify(op.method)}`)
   }

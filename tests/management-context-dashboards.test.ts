@@ -33,7 +33,7 @@ const ELEMENT = {
 describe('mgmt.context.dashboards.elements(id)', () => {
   it('list() gets the elements of the pinned dashboard, encoding the id', async () => {
     const fetch = vi.fn().mockResolvedValue(
-      jsonResponse({ dashboardId: 'dash/1', draftRevision: 2, elements: [] }),
+      jsonResponse({ dashboardId: 'dash/1', draftRevision: 2, elements: [], tabs: [{ id: 'overview', title: 'Overview', elementIds: [] }] }),
     )
     const listed = await managementWith(fetch).context.dashboards.elements('dash/1').list()
     expect(listed.draftRevision).toBe(2)
@@ -52,18 +52,21 @@ describe('mgmt.context.dashboards.elements(id)', () => {
   })
 
   it('create() posts the element body', async () => {
-    const fetch = vi.fn().mockResolvedValue(jsonResponse(ELEMENT, 201))
+    const fetch = vi.fn().mockResolvedValue(jsonResponse({ ...ELEMENT, id: ELEMENT.element.id }, 201))
     const created = await managementWith(fetch).context.dashboards.elements('dash-1').create({
+      tabId: 'costs',
       expectedRevision: 3,
       kind: 'chart',
       title: 'Sales by region',
       layout: { x: 0, y: 4, w: 6, h: 4 },
     })
     expect(created.element.id).toBe('tile-1')
+    expect(created.id).toBe('tile-1')
     const request = requestOf(fetch)
     expect(request.method).toBe('POST')
     expect(request.url).toContain('/api/v1/context/dashboards/dash-1/elements')
     expect(request.body).toEqual({
+      tabId: 'costs',
       expectedRevision: 3,
       kind: 'chart',
       title: 'Sales by region',
@@ -95,6 +98,13 @@ describe('mgmt.context.dashboards.elements(id)', () => {
 })
 
 describe('mgmt.context.dashboards.updateLayout()', () => {
+  it('sends tabs for a tab-only update', async () => {
+    const fetch = vi.fn().mockResolvedValue(jsonResponse({ id: 'dash-1', draftRevision: 4 }))
+    const tabs = [{ id: 'overview', title: 'Costs', elementIds: ['tile-1'] }]
+    await managementWith(fetch).context.dashboards.updateLayout('dash-1', { expectedRevision: 3, elements: [], tabs })
+    expect(requestOf(fetch).body).toEqual({ expectedRevision: 3, elements: [], tabs })
+  })
+
   it('patches the layout of several elements', async () => {
     const fetch = vi.fn().mockResolvedValue(jsonResponse({ id: 'dash-1', draftRevision: 3 }))
     const elements = [{ elementId: 'tile-1', layout: { x: 0, y: 0, w: 12, h: 2 } }]

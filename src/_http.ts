@@ -256,7 +256,7 @@ export class HttpClient {
   private async request(
     method: string,
     path: string,
-    options: { params?: QueryParams; json?: unknown } & RequestOptions = {},
+    options: { params?: QueryParams; json?: unknown; text?: boolean } & RequestOptions = {},
   ): Promise<unknown> {
     const baseUrl = options.baseUrl ?? this.config.baseUrl
     const url = buildUrl(baseUrl, path, options.params)
@@ -278,6 +278,7 @@ export class HttpClient {
       throw wrapNetworkError(error, baseUrl, method, idempotent, traceId)
     }
     raiseForStatus(response, body, method, idempotent, traceId)
+    if (options.text) return body
     if (response.status === 204 || !body) return null
     return parseJsonBody(response, body, traceId)
   }
@@ -286,8 +287,12 @@ export class HttpClient {
     return this.request('GET', path, { params, ...options })
   }
 
-  post(path: string, json?: unknown, options: RequestOptions = {}): Promise<unknown> {
+  post(path: string, json?: unknown, options: RequestOptions & { params?: QueryParams } = {}): Promise<unknown> {
     return this.request('POST', path, { json, ...options })
+  }
+
+  async postText(path: string, json: unknown, options: RequestOptions = {}): Promise<string> {
+    return await this.request('POST', path, { ...options, json, text: true }) as string
   }
 
   put(path: string, json?: unknown, options: RequestOptions = {}): Promise<unknown> {
@@ -303,7 +308,7 @@ export class HttpClient {
     return this.request('PATCH', path, { json, params, ...options })
   }
 
-  delete(path: string, options: RequestOptions = {}): Promise<unknown> {
+  delete(path: string, options: RequestOptions & { json?: unknown; params?: QueryParams } = {}): Promise<unknown> {
     return this.request('DELETE', path, options)
   }
 

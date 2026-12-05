@@ -9,16 +9,76 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+### Added
+
+- Usage breakdowns group by `activity` (`llm_call`, `composition`, `tool_call`), `composition_mode` (`fast`, `deep`), `tool_family`, `tool_name` and `tool_source`, and filter by `activity`, `tool_family` and `tool_source`. `tool_source` is `mcp` for tool calls made through a Modus MCP server and `run` for tool calls inside a scope chat or workflow run. Compositions and tool calls appear only for organizations billed for them, which is enabled per organization; elsewhere all usage is `llm_call`. Usage a grouping does not apply to is `""`.
+- Manage dashboard tabs through `updateLayout({ tabs: ... })`, choose a destination with `tabId` when creating elements, and read or update tile explanations through `description`. Element listings include tab names and assignments.
+
+- Run resumes accept an optional interrupt ID to answer one approval or connection request while leaving other requests pending.
+
+- `auditEvents.list` and `auditEvents.count` accept `outcome` to filter by `success` or `failure`.
+- Share conversations with organization members, list recipients and revoke access.
+
+- Conversation detail includes `canSend` so clients can disable sending in conversations shared with the caller.
+- Browse connection workspace trees, discover and invoke integration actions, and generate text completions.
+- Manage Context reporting, graphs, organization learnings, artifacts and comments, and dashboard alerts and queries through `ModusManagement.context`.
+- Discuss Context suggestions and answer pending approvals through `workflows.runs.createSuggestion` and `workflows.runs.resumeSuggestion`.
+- Read connection and Git synchronization status, manage connection access, and inspect credential-free LLM and directory synchronization metadata.
+- Get user activity and the service accounts active in a usage window.
+- Manage a workflow's inbound email address, including rotation, disabling delivery, re-enabling delivery and revoking the previous address.
+- List, approve, dismiss and undo context suggestions through `management.context.suggestions`.
+
+- `scopes.applySelectionOps` accepts `enableToolAction` with a built-in tool and action key to enable one action in a scope draft while preserving its other settings.
+
+- `management.auditEvents.list()` reads your organization's audit log, filterable by time range, actor, action and resource (owners and admins; events are kept for 92 days).
+
+### Changed
+
+- Usage credits and `call_count` include context compositions and tool calls for organizations billed for them, which is enabled per organization. Compositions and tool calls carry no tokens.
+- Usage breakdowns return `workflow` as the interface of workflow runs that no client started, `chat` for the home chat with Modus in the scope and attribution breakdowns, and `no_scope` in the attribution breakdown for a request of your own with no scope or workflow, such as a context request through the API. `workflow` and `chat` also work as `interface` and `skill_id` filters. A `skill_id` filter of `0` no longer matches the home chat; filter by `chat` instead.
+- Connection access grants `use` and `manage` separately once separate grants are enabled for your organization: `connections.updateAccess()` with `{ use: true, manage: false }` then grants Use only (until then it is stored as both), `{ use: false, manage: true }` is stored as both, and the update returns 400 unless a group with members keeps `manage` and you keep it too. `connections.listViews()` items carry `canManage`; an item with `accessDenied: false`, no `error` and `canManage: false` returns `settings: {}`; denied and `error` items carry no `settings`.
+
+- **MAJOR:** `scopes.applySelectionOps()` now calls `POST /scopes/{id}/apply-selection`. The server removed `POST /scopes/{id}/apply-selection-ops`, so every earlier SDK version gets a 404 on it until it upgrades. Release this SDK after the server.
+- **MAJOR:** `customItems.createRelations()` now calls `POST /context/custom-items/relations/batch`; the server removed `POST /context/custom-items/relations`, so an earlier SDK version cannot create relations. Release this SDK after the server.
+- **MAJOR:** `context.files.createUploadUrls()` and `uploadFromUrls()` now call `/upload-urls/batch` and `/upload-from-urls/batch`. The server removed `POST /context/files/upload-urls` and `POST /context/files/upload-from-urls`, so every earlier SDK version gets a 404 on bulk upload (including `uploadDir`) until it upgrades. Release this SDK after the server. Release this SDK after the server.
+- Scope supervision writes and `scopes.update()` manager moves now return 422 when they add a missing, deleted, or inaccessible subordinate scope. Existing subordinate entries can still be kept or removed.
+- File uploads (`context.files` upload-url, upload-urls, upload-from-url, upload-from-urls), `customItems.batchDelete` and `scopes.applySelectionOps` now call kebab-case paths (`/upload-url`, `/batch-delete`, `/apply-selection-ops`, ...). The camelCase paths are removed; no external caller used them in 30 days of production access logs.
+- **MAJOR:** Custom context relation types `mentions` and `defines` are reserved for system-managed entity links and cannot be written through `customItems.createRelations()`.
+- **MAJOR:** Custom context relation types `duplicates`, `contradicts`, and `refers_to` are reserved for system-managed learning links and cannot be written through `customItems.createRelations()`.
+- **MAJOR:** Custom context relation type `overlaps` is reserved for system-managed learning links and cannot be written through `customItems.createRelations()`.
+- **Custom context item writes work for every organization.** `customItems` writes no longer reject with `PermissionDeniedError` ("Custom context item writes are not enabled"); a token with `context:write` is all they need.
+
 ### Removed
 
+- **MAJOR, BREAKING:** the conversation file listing no longer returns `signedUrl` and `expiresAt` on each file (`ConversationFile`); download a file with its path.
+- **MAJOR, BREAKING:** `management.context.artifacts.getDownload()` and `getVersionDownload()`, `management.context.reporting.getImagePreview()` and `scopes.getUploadContentUrl()` send `POST` instead of `GET`, so the audit log records each download; the old `GET .../download`, `GET .../image-preview` and `GET .../files/{uploadId}/content` endpoints are gone. `getUploadContentUrl(threadId, uploadId, request)` takes the file name in a request body (`{ fileName }`) instead of an `options.fileName` query parameter.
+- **MAJOR, BREAKING:** `management.context.artifacts.setVersionPin()` takes the artifact's `kind` and `id` as arguments (`setVersionPin(kind, id, { versionId, name })`); the old `PUT /context/artifacts/version-pin` endpoint is gone.
+- **MAJOR, BREAKING:** `management.context.artifacts.move()` and `delete()` take the artifact's `kind` and `id` as arguments (`move(kind, id, { folderId })`, `delete(kind, id)`); the old `POST /context/artifacts/place` and `/delete` endpoints are gone.
+- **MAJOR, BREAKING:** `management.context.reporting.refreshCoverage(connectionId, { integrationType })` takes the connection as an argument; the `connectionId` query parameter and its endpoint are gone.
+- **MAJOR, BREAKING:** `management.context.reporting.clearItemError()` is removed, and `clearItemErrors()` clears a context type across the organization only (`connectionId` and `dataPath` are gone). Call `clearConnectionErrors(connectionId, { contextType, dataPath? })` to clear a connection or one row.
+- **MAJOR, BREAKING:** `management.git.connectFork(connectionId, request)` takes the connection as an argument; the old endpoint with `connectionId` in its body is gone. `management.context.customItems.batchDelete()` keeps its signature but calls `POST /context/custom-items/sources/{sourceId}/delete`, so it needs a server that has the new route.
+- **MAJOR, BREAKING:** `workflows.interfaces(id).deleteAll()` is removed; the endpoint behind it, `DELETE /workflows/{id}/interfaces`, is gone. Call `delete(interfaceId)` for each interface.
+- **MAJOR:** `selectionId` is removed from context items and from the row `context.items.lookup()` returns; the API no longer sends it. `dataPath` places the item (for custom context, `dataPath[1]` is the source id).
 - **MAJOR:** `connections.listSelections()` and `connections.iterSelections()` and the `ConnectionSelection` type are removed; the endpoint behind them is gone. A scope's `connectionSet` entry names parts through `preferences`.
-- **MAJOR:** Custom context item relations no longer accept `content`. Use `edgeProperties` (`edge_properties` in Python) for a flat map of primitives or primitive arrays; omitting it replaces the map with `{}`.
+
+### Fixed
+
+- Usage filtered on `skill_id`, `agent_id` or `interface` no longer includes Work by Modus usage, so it equals that group in the matching `group_by` breakdown. This mattered for an empty value (usage with no scope, no workflow or no interface), which used to count all Work by Modus usage.
 
 ### Added
 
 - **`gemini-4-neon` model.** Google's Gemini 4 Neon is an accepted chat model id.
 - **`qualityScore` on a context item.** Context item reads include `qualityScore`, from 0 to 1: `0` means answers do not use the item unless a user approved it (`userFeedback` is `positive`), `null` means it has no score and is used. Read-only; omitted by readers that do not return it.
 - **`entities` on a usage report.** `usage.list()` reports, which break usage down by scope, include `entities` (`UsageEntity`): one entry per scope id in `buckets`, with `status` (`accessible`, `restricted` or `deleted`) and the owner's `owner_user_id` and `owner_email` when it has one. A restricted or deleted entry exposes only its id and owner. Absent on responses from older servers.
+
+## [0.12.0] — 2026-11-21
+
+### Removed
+
+- **MAJOR:** Custom context item relations no longer accept `content`. Use `edgeProperties` (`edge_properties` in Python) for a flat map of primitives or primitive arrays; omitting it replaces the map with `{}`.
+
+### Added
+
 - **Personal tools in a toolset.** `PlatformToolsetEntry.personal` (`{ actions, rules? }`, beside `byConnection`) grants actions on the personal connection of whoever runs the skill. A runner who has not connected the platform is asked to connect it in chat, or gets a tool error elsewhere; nobody else's connection is used. Only platforms people connect personally (Gmail, Google Calendar, Google Drive and others) take it.
 - **`personal` MCP exposure family.** `McpExposureFamily` includes `personal`: the MCP exposure catalog lists a platform's personal grant as one row (`toolset_personal:<platform>`, with `toolset_action:<platform>:personal:<action>` per tool) that runs on the own personal connection of whoever calls it.
 - **`email` run source.** `RunSource` and `SupplementalContextSource` include `email`, for runs started by an email sent to a workflow's address; the conversation list's `source` filter accepts it. Only the email trigger records it: an API-token run asking for it still records its server-owned source (`api`, or `modus_api` for Modus runs), and `supplementalContext.source: 'email'` is refused with 400.
@@ -29,8 +89,6 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Changed
 
-- **MAJOR:** Custom context relation types `mentions` and `defines` are reserved for system-managed entity links and cannot be written through `customItems.createRelations()`.
-- **Custom context item writes work for every organization.** `customItems` writes no longer reject with `PermissionDeniedError` ("Custom context item writes are not enabled"); a token with `context:write` is all they need.
 - **`workflows.chat()` runs a workflow without a message or a model.** `message` defaults to `''` and `options` is optional, so `await client.workflows.chat(workflowId)` triggers a run with no input, like Run Now in the app. `workflows.runs.create()` accepts a body without `message` or `sessionId` too.
 - A scope save that adds a personal connection's UUID to `<platform>.byConnection`, or adds actions to one stored there, is refused with 422 (`UnprocessableError`, rule `toolset.personal_connection`); grant it with `personal` instead. Sending a stored entry back unchanged, or with fewer actions, still saves.
 - **Changed:** a workflow created without `accessConfig` (`workflows.create()`) is now private, with no group grants and no invitees; its creator can share it later. Pass an `accessConfig` with `visibility: 'shared'` for the previous behaviour. A service account token that omits it still creates the workflow shared with the whole organization. Existing workflows are unchanged.

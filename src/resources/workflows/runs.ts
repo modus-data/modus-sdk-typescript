@@ -19,6 +19,11 @@ import type {
   AgentRunCreateRequest,
   ApprovalScope,
   CreateAgentRunRequest,
+  WorkflowCopilotRunCreateRequest,
+  BrowserDraftRunCreateRequest,
+  DashboardAssistantRunCreateRequest,
+  DashboardCopilotRunCreateRequest,
+  ContextSuggestionRunCreateRequest,
   FollowUpRunRequest,
   ModusRunCreateRequest,
   ResumeRunRequest,
@@ -344,6 +349,159 @@ export class WorkflowRunsResource {
   }
 
   /**
+   * Ask about the authorized dashboard.
+   *
+   * @example
+   * ```ts
+   * const run = client.workflows.runs.askDashboard('DASHBOARD_ID', { message: 'Explain the results.', view: { filters: {} } })
+   * for await (const event of run) console.log(event.type)
+   * ```
+   */
+  askDashboard(
+    dashboardId: string,
+    body: DashboardAssistantRunCreateRequest,
+    options: { idempotencyKey?: string } = {},
+  ): AgentRunStream {
+    validateId(dashboardId, 'dashboard_id')
+    return this.createRun('DashboardAssistantController_createDashboard', body, { dashboardId }, options)
+  }
+
+  /**
+   * Ask about a selected tile in the authorized dashboard.
+   *
+   * @example
+   * ```ts
+   * const run = client.workflows.runs.askDashboardElement('DASHBOARD_ID', 'ELEMENT_ID', { message: 'Explain this tile.', view: { filters: {} } })
+   * for await (const event of run) console.log(event.type)
+   * ```
+   */
+  askDashboardElement(
+    dashboardId: string,
+    elementId: string,
+    body: DashboardAssistantRunCreateRequest,
+    options: { idempotencyKey?: string } = {},
+  ): AgentRunStream {
+    validateId(dashboardId, 'dashboard_id')
+    validateId(elementId, 'element_id')
+    return this.createRun('DashboardAssistantController_create', body, { dashboardId, elementId }, options)
+  }
+
+  /**
+   * Edit the authorized dashboard working copy with the copilot.
+   *
+   * @example
+   * ```ts
+   * const run = client.workflows.runs.editDashboard('DASHBOARD_ID', { message: 'Group related tiles together.' })
+   * for await (const event of run) console.log(event.type)
+   * ```
+   */
+  editDashboard(
+    dashboardId: string,
+    body: DashboardCopilotRunCreateRequest,
+    options: { idempotencyKey?: string } = {},
+  ): AgentRunStream {
+    validateId(dashboardId, 'dashboard_id')
+    return this.createRun('DashboardCopilotController_createDashboard', body, { dashboardId }, options)
+  }
+
+  /**
+   * Edit a selected element in the authorized dashboard working copy.
+   *
+   * @example
+   * ```ts
+   * const run = client.workflows.runs.editDashboardElement('DASHBOARD_ID', 'ELEMENT_ID', { message: 'Clarify this tile’s title.' })
+   * for await (const event of run) console.log(event.type)
+   * ```
+   */
+  editDashboardElement(
+    dashboardId: string,
+    elementId: string,
+    body: DashboardCopilotRunCreateRequest,
+    options: { idempotencyKey?: string } = {},
+  ): AgentRunStream {
+    validateId(dashboardId, 'dashboard_id')
+    validateId(elementId, 'element_id')
+    return this.createRun('DashboardCopilotController_create', body, { dashboardId, elementId }, options)
+  }
+
+  /**
+   * Stream a proposal for replacement text using the selected published scopes.
+   * The proposal is returned in a typed `browser_draft` event.
+   *
+   * @example
+   * ```ts
+   * const draft = client.workflows.runs.createBrowserDraft({
+   *   message: 'Rewrite this as a short reply.',
+   *   subordinateSkillIds: [42],
+   *   target: { id: 'reply', value: 'Thanks for sharing these notes.' },
+   * })
+   * for await (const event of draft) if (event.type === 'browser_draft') console.log(event.text)
+   * ```
+   */
+  createBrowserDraft(
+    body: BrowserDraftRunCreateRequest,
+    options: { idempotencyKey?: string } = {},
+  ): AgentRunStream {
+    return this.createRun('BrowserDraftController_create', body, {}, options)
+  }
+
+  /**
+   * Start or continue an assistant discussion for a Context suggestion.
+   *
+   * @param suggestionId - ID of the suggestion to discuss.
+   * @param body - Message and optional session ID to reuse on the next turn.
+   * @param options.idempotencyKey - Client key for retrying a request safely.
+   * @returns A stream of run events, including any proposed change awaiting approval.
+   *
+   * @example
+   * ```ts
+   * const stream = client.workflows.runs.createSuggestion('SUGGESTION_ID', {
+   *   message: 'Explain the pros and cons of this change.',
+   *   sessionId: 'suggestion-discussion',
+   * })
+   * for await (const event of stream) console.log(event.type)
+   * ```
+   */
+  createSuggestion(
+    suggestionId: string,
+    body: ContextSuggestionRunCreateRequest,
+    options: { idempotencyKey?: string } = {},
+  ): AgentRunStream {
+    validateId(suggestionId, 'suggestion_id')
+    return this.createRun('ContextSuggestionController_create', body, { suggestionId }, options)
+  }
+
+  /**
+   * Answer a proposed change awaiting approval in a Context suggestion discussion.
+   *
+   * @param suggestionId - The suggestion discussed on the interrupted run.
+   * @param runId - ID of the interrupted run.
+   * @param body - Approval decision and the discussion session ID. An approval requires the exact `approvalTarget` from the pending event.
+   * @param options.idempotencyKey - Client key for retrying a request safely.
+   * @returns A stream of run events for the continuation.
+   *
+   * @example
+   * ```ts
+   * const stream = client.workflows.runs.resumeSuggestion('SUGGESTION_ID', 'RUN_ID', {
+   *   decision: 'deny',
+   *   sessionId: 'suggestion-discussion',
+   * })
+   * for await (const event of stream) console.log(event.type)
+   * ```
+   */
+  resumeSuggestion(
+    suggestionId: string,
+    runId: string,
+    body: ResumeRunRequest,
+    options: { idempotencyKey?: string } = {},
+  ): AgentRunStream {
+    validateId(suggestionId, 'suggestion_id')
+    validateId(runId, 'run_id')
+    requireSessionId(body.sessionId)
+    return this.createRun('ContextSuggestionController_resume', body, { suggestionId, runId }, options)
+  }
+
+  /**
    * Resume a run paused at an approval or connect interrupt, and stream the continuation's events.
    *
    * The decision is the whole turn: send no `message` (a non-empty one is rejected).
@@ -552,9 +710,29 @@ export class WorkflowRunsResource {
     return makeAgentRunStream(runId, this.parseEvents(lines))
   }
 
+  /**
+   * Stream a workflow builder turn. The editor can inspect other accessible workflows
+   * and change the one identified by workflowId.
+   *
+   * @example
+   * ```ts
+   * for await (const event of client.workflows.runs.createCopilot(42, { message: 'Explain this draft.' })) {
+   *   console.log(event.type)
+   * }
+   * ```
+   */
+  createCopilot(
+    workflowId: number | string,
+    body: WorkflowCopilotRunCreateRequest,
+    options: { idempotencyKey?: string } = {},
+  ): AgentRunStream {
+    validateId(workflowId, 'workflow_id')
+    return this.createRun('PublicWorkflowCopilotController_create', body, { workflowId }, options)
+  }
+
   private createRun(
     operationId: OperationId,
-    body: AgentRunCreateRequest | SkillRunCreateRequest | ModusRunCreateRequest | ResumeRunRequest,
+    body: AgentRunCreateRequest | SkillRunCreateRequest | ModusRunCreateRequest | BrowserDraftRunCreateRequest | ContextSuggestionRunCreateRequest | DashboardAssistantRunCreateRequest | DashboardCopilotRunCreateRequest | ResumeRunRequest,
     pathParams: Record<string, unknown>,
     options: { idempotencyKey?: string },
   ): AgentRunStream {

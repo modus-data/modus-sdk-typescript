@@ -18,3 +18,7 @@ export function conversationScopeId(item: ConversationListItem): number | undefi
 export function conversationSkillId(item: ConversationListItem): number | undefined {
   return item.scopeId
 }
+
+export type SharedConversations = components['schemas']['SharedConversationsResponseDto']
+export type ConversationRecipients = components['schemas']['ConversationRecipientsResponseDto']
+export type ShareConversationRequest = components['schemas']['ShareConversationDto']

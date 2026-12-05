@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  "tests/contract/generated-wiring.test.ts": {
-    "modus/platform-name/slack": {
-      "count": 2
-    }
-  },
   "tests/contract/list-operations.ts": {
     "modus/platform-name/postgresql": {
       "count": 2

@@ -53,3 +53,26 @@ describe('ConnectionsResource.find', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('ConnectionsResource.read', () => {
+  it('forwards the platform operation and input and returns its response', async () => {
+    const { fetch, resource } = resourceWith({ result: { rows: [{ value: 1 }] } })
+    expect(await resource.read(WAREHOUSE.id, 'query', { sql: 'SELECT 1' })).toEqual({ rows: [{ value: 1 }] })
+    const [url, init] = fetch.mock.calls[0]!
+    expect(new URL(String(url)).pathname).toBe(`/api/v1/connections/${WAREHOUSE.id}/reads/query/invoke`)
+    expect(JSON.parse(String(init.body))).toEqual({ input: { sql: 'SELECT 1' } })
+  })
+})
+
+describe('ManagementConnectionsResource.prepareApprovalDelivery', () => {
+  it('forwards the recipient and returns provider delivery details', async () => {
+    const { ManagementConnectionsResource } = await import('../src/management/connections.js')
+    const config = createModusConfig({ apiKey: TEST_KEY, maxRetries: 0 })
+    const fetch = vi.fn().mockResolvedValue(jsonResponse({ result: { id: 'recipient' } }))
+    const resource = new ManagementConnectionsResource(new HttpClient({ ...config, fetch }), config)
+    expect(await resource.prepareApprovalDelivery(WAREHOUSE.id, 'approver@example.test')).toEqual({ id: 'recipient' })
+    const [url, init] = fetch.mock.calls[0]!
+    expect(new URL(String(url)).pathname).toBe(`/api/v1/connections/${WAREHOUSE.id}/approval-delivery/prepare`)
+    expect(JSON.parse(String(init.body))).toEqual({ approverEmail: 'approver@example.test' })
+  })
+})

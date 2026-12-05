@@ -17,7 +17,6 @@ const SAMPLE_CONTEXT_ITEM = {
   userFeedback: 'positive',
   topics: ['finance'],
   connectionId: null,
-  selectionId: null,
   dataPath: [],
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -187,10 +186,9 @@ describe('CustomContextItemsResource', () => {
     })
 
     const [url, init] = fetch.mock.calls[0] ?? []
-    expect(String(url)).toContain('/api/v1/context/custom-items/batchDelete')
+    expect(String(url)).toContain('/api/v1/context/custom-items/sources/billing-db/delete')
     expect(init?.method).toBe('POST')
     expect(JSON.parse(String(init?.body))).toEqual({
-      sourceId: 'billing-db',
       collectionId: 'contracts',
       externalId: 'c-1',
       kind: 'entity_samples',
@@ -213,7 +211,6 @@ describe('CustomContextItemsResource', () => {
 
     const [, init] = fetch.mock.calls[0] ?? []
     expect(JSON.parse(String(init?.body))).toEqual({
-      sourceId: 'billing-db',
       cascade: true,
       cursor: 'uid-42',
     })
@@ -239,7 +236,7 @@ describe('CustomContextItemsResource', () => {
 
     expect(count).toBe(1)
     const [url, init] = fetch.mock.calls[0] ?? []
-    expect(String(url)).toContain('/api/v1/context/custom-items/relations')
+    expect(String(url)).toContain('/api/v1/context/custom-items/relations/batch')
     expect(JSON.parse(String(init?.body))).toEqual({
       relations: [{
         fromUid: 'source-1',

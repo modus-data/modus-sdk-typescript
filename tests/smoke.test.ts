@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { Modus } from '../src/index.js'
 import { ModusManagement } from '../src/management/index.js'
@@ -36,10 +37,20 @@ describe('@getmodus/sdk scaffold', () => {
   })
 
   it('generates operation registry for all public ops', () => {
-    expect(Object.keys(OPERATIONS).length).toBe(128)
+    const ids: string[] = []
+    for (const service of ['modus-api', 'agent-service']) {
+      const file = new URL('../../../../../apps/services/' + service + '/openapi/v1.json', import.meta.url)
+      const spec: { paths: Record<string, Record<string, { operationId?: string }>> } = JSON.parse(readFileSync(file, 'utf8'))
+      for (const operations of Object.values(spec.paths)) {
+        for (const operation of Object.values(operations)) {
+          if (operation.operationId) ids.push(operation.operationId)
+        }
+      }
+    }
+    expect(Object.keys(OPERATIONS).sort()).toEqual(ids.sort())
     expect(OPERATIONS.ScopesController_applySelectionOps).toMatchObject({
       method: 'POST',
-      path: '/api/v1/scopes/{id}/applySelectionOps',
+      path: '/api/v1/scopes/{id}/apply-selection',
       service: 'modus-api',
     })
     expect(OPERATIONS.ScopeContextComposeController_compose).toMatchObject({

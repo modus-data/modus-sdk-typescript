@@ -26,13 +26,20 @@ function unexportedSignatureTypes(): Map<string, string> {
 
   const exported = new Set<ts.Declaration>()
   const classes: ts.Symbol[] = []
-  for (const entry of ENTRYPOINTS) {
-    const moduleSymbol = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!
+  const seenModules = new Set<ts.Symbol>()
+  const collectExports = (moduleSymbol: ts.Symbol) => {
+    if (seenModules.has(moduleSymbol)) return
+    seenModules.add(moduleSymbol)
     for (const e of checker.getExportsOfModule(moduleSymbol)) {
       const target = resolveAlias(e)
       for (const d of target.declarations ?? []) exported.add(d)
       if (target.flags & ts.SymbolFlags.Class) classes.push(target)
+      if (target.flags & ts.SymbolFlags.Module) collectExports(target)
     }
+  }
+  for (const entry of ENTRYPOINTS) {
+    const moduleSymbol = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!
+    collectExports(moduleSymbol)
   }
 
   const missing = new Map<string, string>()

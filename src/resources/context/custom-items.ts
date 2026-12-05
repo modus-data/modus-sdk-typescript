@@ -419,9 +419,11 @@ export class CustomContextItemsResource {
   async batchDelete(
     input: BatchDeleteCustomContextItemsInput,
   ): Promise<BatchDeleteCustomContextItemsResult> {
+    const { sourceId, ...selector } = input
     return asRecord(
       await invokeWithRetry(this.config, this.http, 'CustomContextItemsController_batchDelete', {
-        jsonBody: omitUndefined(input as unknown as Record<string, unknown>),
+        pathParams: { sourceId },
+        jsonBody: omitUndefined(selector as Record<string, unknown>),
       }),
     ) as unknown as BatchDeleteCustomContextItemsResult
   }

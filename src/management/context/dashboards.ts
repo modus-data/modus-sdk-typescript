@@ -8,7 +8,7 @@ import type {
   CreateDashboardElementInput,
   CreateDashboardInput,
   Dashboard,
-  DashboardElementResult,
+  CreatedDashboardElement,
   DashboardPublishResult,
   DashboardView,
   PublishDashboardInput,
@@ -45,6 +45,7 @@ export class ManagementDashboardElementsResource extends ContextDashboardsElemen
    * @param input.expectedRevision - The `draftRevision` your change is based on.
    * @param input.kind - `chart`, `kpi`, `table`, `markdown` or `filter`.
    * @param input.title - Title shown on the element.
+   * @param input.tabId - Destination tab; defaults to the first tab.
    * @param input.layout - Grid position with `x` (0-11), `y`, `w` (1-12) and `h`.
    * @returns The created element and the new `draftRevision`.
    * @throws ConflictError - The draft changed since `expectedRevision`; list the
@@ -59,7 +60,7 @@ export class ManagementDashboardElementsResource extends ContextDashboardsElemen
    * })
    * ```
    */
-  async create(input: CreateDashboardElementInput): Promise<DashboardElementResult> {
+  async create(input: CreateDashboardElementInput): Promise<CreatedDashboardElement> {
     return asRecord(
       await invokeWithRetry(this.config, this.http, 'DashboardsController_createElement', {
         pathParams: { dashboardId: this.dashboardId },
@@ -68,9 +69,10 @@ export class ManagementDashboardElementsResource extends ContextDashboardsElemen
           kind: input.kind,
           title: input.title,
           layout: input.layout,
+          ...(input.tabId !== undefined ? { tabId: input.tabId } : {}),
         },
       }),
-    ) as unknown as DashboardElementResult
+    ) as unknown as CreatedDashboardElement
   }
 
   /**
@@ -373,7 +375,9 @@ export class ManagementDashboardsResource extends ContextDashboardsResourceBase 
     return asRecord(
       await invokeWithRetry(this.config, this.http, 'DashboardsController_updateLayout', {
         pathParams: { dashboardId },
-        jsonBody: { expectedRevision: input.expectedRevision, elements: input.elements },
+        jsonBody: { expectedRevision: input.expectedRevision, elements: input.elements,
+          ...(input.tabs !== undefined ? { tabs: input.tabs } : {}),
+        },
       }),
     ) as unknown as Dashboard
   }
