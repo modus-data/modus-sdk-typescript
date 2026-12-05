@@ -46,9 +46,10 @@ export class ScopesAccessRequestsResourceBase {
   /**
    * Request scope access.
    *
-   * Requests Use or Manage access from the current owner and queues an email. Repeating a pending
-   * request is safe and retries its notification. A new request can be sent after 24 hours.
-   * Requires a person with a verified email.
+   * Request Use or Manage access and notify the owner. Repeating a pending request retries its
+   * notification. After dismissal or withdrawal, wait 24 hours from the previous request. After
+   * approval, request again immediately if the requested access is not effective. Requires a person
+   * with a verified email.
    *
    * **Requires:** `scopes:read`
    *
