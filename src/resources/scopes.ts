@@ -3,6 +3,7 @@ import { resumeScopeBuilder, startChat, type ChatOptions, type ChatSession, type
 import { invokeWithRetry, omitUndefined } from '../_request.js'
 import { validateId } from '../_validation.js'
 import type { SkillContextComposition } from '../types/context-compose.js'
+import { ScopeContextItemsResource } from './scopes/context-items.js'
 import { ScopeConversationsResource } from './scopes/conversations.js'
 
 /**
@@ -21,6 +22,17 @@ import { ScopeConversationsResource } from './scopes/conversations.js'
  * ```
  */
 export class ScopesResource extends ScopesResourceBase {
+
+  /**
+   * Context items available through this scope's enabled context actions.
+   * @param scopeId - Numeric scope id.
+   * @example
+   * const page = await client.scopes.contextItems(42).list({ pageSize: 20 })
+   * console.log(page.items)
+   */
+  contextItems(scopeId: number | string): ScopeContextItemsResource {
+    return new ScopeContextItemsResource(this.http, this.config, scopeId)
+  }
 
   /**
    * Return the conversations sub-resource scoped to `scopeId`.

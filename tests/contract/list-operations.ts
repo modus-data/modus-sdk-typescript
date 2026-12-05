@@ -75,6 +75,13 @@ export function wrongKeyBody(spec: ListOperationSpec): Record<string, unknown> {
 
 export const SDK_AIP_LIST_OPERATIONS: ListOperationSpec[] = [
   {
+    operationId: 'ScopeContextItemsController_list',
+    mockUrlSuffix: '/api/v1/scopes/42/context-items',
+    itemsKey: 'contextItems', wrongItemsKey: 'scopes', sampleItem: SAMPLE_CONTEXT_ITEM,
+    clientKind: 'modus',
+    invoke: (c) => c.scopes.contextItems(42).list({ pageSize: 25, pageToken: 'tok_abc' }),
+  },
+  {
     operationId: 'ConnectionsController_list',
     mockUrlSuffix: '/api/v1/connections',
     itemsKey: 'connections',

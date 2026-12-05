@@ -5,6 +5,9 @@
  * these are JSON field names on the wire.
  */
 export const SDK_REQUEST_BODY_FIELDS: Record<string, readonly string[]> = {
+  ScopeContextItemsController_createUserContent: ['kind', 'note', 'link', 'savedQuery', 'fileUpload'],
+  ScopeContextItemsController_createCustom: ['kind', 'sourceId', 'sourceName', 'collectionId', 'collectionName', 'externalId', 'fieldName', 'name', 'entityType', 'description', 'content', 'url', 'attributes', 'dataType', 'value', 'samples', 'raw', 'topics', 'access'],
+  ScopeContextItemsController_update: ['description', 'topics', 'userFeedback', 'content', 'custom'],
   ConversationForkController_fork: ['messageId', 'includeReply'],
   ScopeAccessRequestsController_create: ['permission', 'message'],
   ScopeAccessRequestsController_resolve: ['status', 'permission', 'message'],

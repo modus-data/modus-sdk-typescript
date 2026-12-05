@@ -56,6 +56,13 @@ function querySample(operationId: string, name: string): QueryArgument {
  * with the Python wiring test's `_SAMPLES`.
  */
 const SAMPLES: Record<string, Record<string, unknown>> = {
+  ScopeContextItem: {"uid": "item-uid", "orgId": "org_test", "contextType": "note", "content": {"title": "Title", "content": "Body"}, "description": null, "userFeedback": "neutral", "topics": [], "connectionId": null, "selectionId": null, "dataPath": [], "ancestry": [], "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z", "lastUpdateMetadata": null},
+  ScopeContextItemMutation: {"contextItemId": "item-uid", "inScope": true},
+  CreateScopeUserContent: {"kind": "note", "note": {"title": "Title", "content": "Body"}},
+  CreateScopeCustomContent: {"kind": "source", "sourceId": "crm"},
+  UpdateScopeContextItem: {"content": {"title": "Updated"}},
+  ContextItemDeletion: {"uid": "item-uid", "contextType": "note"},
+
   ForkConversationRequest: { messageId: 'selected', includeReply: true },
   ForkConversationResult: { threadId: 'agent_3_fork' },
   SharedConversations: { conversations: [{ threadId: 'thread', title: 'Report', sharedAt: '2026-01-01T00:00:00Z' }], nextPageToken: null },
