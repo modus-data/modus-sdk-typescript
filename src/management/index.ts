@@ -213,7 +213,7 @@ export type * as ContextOperations from '../types/context-operations.js'
 export type * as ConnectionOperations from '../types/managed-connections.js'
 export type * as AuditOperations from './types/audit-events.js'
 export type {
-  ContextArtifactsResource, ContextArtifactCommentsResource, ContextDashboardAlertsResource,
+  ContextItemActionsResource, ContextArtifactsResource, ContextArtifactCommentsResource, ContextDashboardAlertsResource,
   ContextGraphResource, ContextOrgLearningsResource, ContextReportingResource,
 } from './context/context.js'
 

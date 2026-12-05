@@ -1,3 +1,4 @@
+import { ContextItemActionsResourceBase } from '../../_generated/resources/management/context/itemActions.js'
 import { ContextArtifactsResourceBase } from '../../_generated/resources/management/context/artifacts.js'
 import { ContextArtifactCommentsResourceBase } from '../../_generated/resources/management/context/artifactComments.js'
 import { ContextDashboardAlertsResourceBase } from '../../_generated/resources/management/context/dashboardAlerts.js'
@@ -21,6 +22,9 @@ import {
 import { ManagementDashboardsResource } from './dashboards.js'
 import { ManagementContextFilesResource } from './files.js'
 import { ManagementContextItemsResource } from './items.js'
+
+/** Create and patch typed context content, or delete an authorized context tree. */
+export class ContextItemActionsResource extends ContextItemActionsResourceBase {}
 
 /** Review suggestions using the same visibility rules as the Context page. */
 export class ContextSuggestionsResource extends ContextSuggestionsResourceBase {}
@@ -49,6 +53,7 @@ export class ContextReportingResource extends ContextReportingResourceBase {}
  * Call path: `mgmt.context` after `new ModusManagement(...)`.
  */
 export class ManagementContextResource {
+  readonly itemActions: ContextItemActionsResource
   readonly suggestions: ContextSuggestionsResource
   readonly items: ManagementContextItemsResource
   readonly customItems: CustomContextItemsResource
@@ -66,6 +71,7 @@ export class ManagementContextResource {
     private readonly http: HttpClient,
     private readonly config: ModusConfig,
   ) {
+    this.itemActions = new ContextItemActionsResource(http, config)
     this.suggestions = new ContextSuggestionsResource(http, config)
     this.items = new ManagementContextItemsResource(http, config)
     this.customItems = new CustomContextItemsResource(http, config)

@@ -28,3 +28,5 @@ export type ScopeContextItemMutation = components['schemas']['ScopeContextItemMu
 export type CreateScopeUserContent = components['schemas']['CreateScopeUserContentDto']
 export type CreateScopeCustomContent = components['schemas']['CreateScopeCustomContentDto']
 export type UpdateScopeContextItem = components['schemas']['UpdateScopeContextItemDto']
+
+export type ContextItemMutation = components['schemas']['ContextItemMutationDto']

@@ -196,3 +196,5 @@ export type { CompletionRequest, Completion } from './types/completions.js'
 export type { ScopeContextItem, ScopeContextItemMutation, CreateScopeUserContent, CreateScopeCustomContent, UpdateScopeContextItem } from './types/context.js'
 
 export { ScopeContextItemsResource } from './resources/scopes/context-items.js'
+
+export type { ContextItemMutation } from './types/context.js'
