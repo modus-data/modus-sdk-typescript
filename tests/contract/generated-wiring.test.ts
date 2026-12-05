@@ -264,6 +264,10 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   UsageTopResponse: {"available": true, "dataThrough": null, "items": []},
   VersionPin: {"versionId": "65fe8d02-3bb0-41d4-980a-10dc9ebbc6ba", "name": null},
   // End Context public API examples
+  ScopeAccessRequest: {"id": "00000000-0000-4000-a000-000000000001", "scopeId": 42, "requesterUserId": "user_requester", "requesterEmail": "requester@example.com", "requestedPermission": "manage", "message": "Support review", "status": "pending", "grantedPermission": null, "responseMessage": "", "createdAt": "2026-01-01T00:00:00Z", "resolvedAt": null, "ownerNotified": true, "requesterNotified": false},
+  ScopeAccessRequestState: {"canUse": false, "canManage": false, "canRequest": true, "visibility": "private", "request": null},
+  CreateScopeAccessRequest: {"permission": "manage", "message": "Support review"},
+  ResolveScopeAccessRequest: {"status": "granted", "permission": "use"},
   Conversation: {
     threadId: 'thread-1', scopeId: 0, messages: [],
     createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',

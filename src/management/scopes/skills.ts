@@ -15,6 +15,7 @@ import type { ToolsetInput } from '../types/toolset.js'
 import { ScopeMemoriesResource } from './memories.js'
 import { ScopeEvaluationsResource } from './evaluations.js'
 import { ScopeInterfacesResource } from './interfaces.js'
+import { ScopeAccessRequestsResource } from './access-requests.js'
 import { ScopeSupervisionResource } from './supervision.js'
 
 /** The canonical `/api/v1/scopes` management operationIds. */
@@ -152,6 +153,19 @@ export class ManagementScopesResource extends ScopesResourceBase {
    */
   interfaces(scopeId: number | string): ScopeInterfacesResource {
     return new ScopeInterfacesResource(this.http, this.config, scopeId)
+  }
+
+  /**
+   * Request access or review requests as the scope owner.
+   * @param scopeId - The scope to request or review access to.
+   * @returns Access request operations for that scope.
+   * @example
+   * ```ts
+   * await mgmt.scopes.accessRequests(42).create({ permission: 'use' })
+   * ```
+   */
+  accessRequests(scopeId: number | string): ScopeAccessRequestsResource {
+    return new ScopeAccessRequestsResource(this.http, this.config, scopeId)
   }
 
   /**

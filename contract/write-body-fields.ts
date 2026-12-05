@@ -6,6 +6,8 @@
  */
 export const SDK_REQUEST_BODY_FIELDS: Record<string, readonly string[]> = {
   ConversationForkController_fork: ['messageId', 'includeReply'],
+  ScopeAccessRequestsController_create: ['permission', 'message'],
+  ScopeAccessRequestsController_resolve: ['status', 'permission', 'message'],
   IngestedDataController_upload: ['integration_type', 'request', 'response'],
   ContextItemsController_update: [
     'contextType',

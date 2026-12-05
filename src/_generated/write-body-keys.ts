@@ -41,6 +41,8 @@ export const WRITE_BODY_ALLOWED_KEYS: Partial<Record<OperationId, readonly strin
   RunLifecycleController_cancel: [],
   RunLifecycleController_editQueued: ["nextRun"],
   RunLifecycleController_interrupt: ["nextRun", "lastSeenEventId"],
+  ScopeAccessRequestsController_create: ["permission", "message"],
+  ScopeAccessRequestsController_resolve: ["status", "permission", "message"],
   ScopeContextComposeController_compose: ["message", "limit"],
   ScopeContextController_compose: ["message", "limit"],
   ScopeInterfacesController_add: ["type", "name", "config"],
