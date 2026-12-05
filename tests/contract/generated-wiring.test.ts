@@ -65,6 +65,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   PersonalAssistant: {"id": "00000000-0000-4000-a000-000000000001", "name": "Research", "personal": true, "owned": true, "canManage": true, "privateOnly": true, "memberIds": [], "access": null, "scope": null, "threadId": null},
   CreatePersonalAssistant: {"id": "00000000-0000-4000-a000-000000000001", "name": "Research", "access": {"visibility": "private", "groupPermissions": {}, "sharedWith": []}},
   UpdatePersonalAssistant: {"name": "Research"},
+  TransferAssistantOwnership: { newOwnerUserId: 'user_recipient' },
   PersonalAssistantId: {"id": "00000000-0000-4000-a000-000000000001"},
   ModelRouting: { mappings: [] },
   ReplaceModelRouting: { mappings: [] },

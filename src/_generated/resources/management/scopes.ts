@@ -9,6 +9,7 @@ import type {
   CreatePersonalAssistant,
   PersonalAssistant,
   PersonalAssistantId,
+  TransferAssistantOwnership,
   UpdatePersonalAssistant,
 } from '../../../types/assistants.js'
 import type {
@@ -495,5 +496,90 @@ export class ScopesResourceBase {
     await invokeWithRetry(this.config, this.http, 'AssistantsController_remove', {
       pathParams: { id: assistantId },
     })
+  }
+
+  /**
+   * Request assistant ownership transfer.
+   *
+   * Requests transfer of this assistant and its connected scope to another organization member. The
+   * caller must own both. Ownership changes together when the recipient accepts. Personal
+   * assistants cannot be transferred.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param assistantId - Assistant UUID.
+   * @param request - Request body; see `TransferAssistantOwnership`.
+   *
+   * @example
+   * ```ts
+   * const mgmt = new ModusManagement();
+   * // Authenticate as the current owner.
+   * const result = await mgmt.scopes.requestAssistantOwnershipTransfer("6af0d61e-6e80-46e3-9a2a-5a4378ce5a86", { newOwnerUserId: "user_recipient" });
+   * console.log(result.id);
+   * ```
+   */
+  async requestAssistantOwnershipTransfer(
+    assistantId: number | string,
+    request: TransferAssistantOwnership,
+  ): Promise<PersonalAssistantId> {
+    validateId(assistantId, 'assistant_id')
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_requestOwnershipTransfer', {
+      pathParams: { id: assistantId },
+      jsonBody: request,
+    })
+    return data as PersonalAssistantId
+  }
+
+  /**
+   * Accept assistant ownership transfer.
+   *
+   * Accepts a pending transfer as its recipient, becoming owner of the assistant and its connected
+   * scope together.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param assistantId - Assistant UUID.
+   *
+   * @example
+   * ```ts
+   * const mgmt = new ModusManagement();
+   * // Authenticate as the recipient.
+   * const result = await mgmt.scopes.acceptAssistantOwnershipTransfer("6af0d61e-6e80-46e3-9a2a-5a4378ce5a86");
+   * console.log(result.id);
+   * ```
+   */
+  async acceptAssistantOwnershipTransfer(assistantId: number | string): Promise<PersonalAssistantId> {
+    validateId(assistantId, 'assistant_id')
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_acceptOwnershipTransfer', {
+      pathParams: { id: assistantId },
+      jsonBody: {},
+    })
+    return data as PersonalAssistantId
+  }
+
+  /**
+   * Cancel assistant ownership transfer.
+   *
+   * Cancels the pending assistant and scope transfer. The owner can cancel and the recipient can
+   * decline. Neither owner changes.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param assistantId - Assistant UUID.
+   *
+   * @example
+   * ```ts
+   * const mgmt = new ModusManagement();
+   * // Authenticate as the owner or recipient.
+   * const result = await mgmt.scopes.cancelAssistantOwnershipTransfer("6af0d61e-6e80-46e3-9a2a-5a4378ce5a86");
+   * console.log(result.id);
+   * ```
+   */
+  async cancelAssistantOwnershipTransfer(assistantId: number | string): Promise<PersonalAssistantId> {
+    validateId(assistantId, 'assistant_id')
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_cancelOwnershipTransfer', {
+      pathParams: { id: assistantId },
+    })
+    return data as PersonalAssistantId
   }
 }

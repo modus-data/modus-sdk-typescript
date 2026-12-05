@@ -231,4 +231,4 @@ export type { ConnectionProbe, StartConnectionDiscovery, ConnectionDiscovery } f
 
 export type { ResolveWorkspaceTreeDisplays, WorkspaceTreeDisplayLabels } from '../types/managed-connections.js'
 export type { ModelRouting, ReplaceModelRouting } from '../types/provider-catalog.js'
-export type { PersonalAssistant, CreatePersonalAssistant, UpdatePersonalAssistant, PersonalAssistantId } from '../types/assistants.js'
+export type { PersonalAssistant, CreatePersonalAssistant, UpdatePersonalAssistant, PersonalAssistantId, TransferAssistantOwnership } from '../types/assistants.js'

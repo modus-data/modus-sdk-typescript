@@ -9,6 +9,9 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+- Request, accept, cancel or decline ownership transfers for custom assistants and their connected scopes together. Personal assistants remain non-transferable.
+
+
 ### Added
 
 - Run read-only openCypher with `context.graph.query` to filter graph paths or return aggregate rows, with query parameters and explicit truncation metadata.
