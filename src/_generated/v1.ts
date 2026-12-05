@@ -8549,6 +8549,10 @@ export interface components {
             weekdays?: string[];
         };
         DashboardChartConfigDto: {
+            /** @description Bar labels: values and totals booleans, format (number/currency/percent), decimalPlaces (0–20), currency (three-letter code), notation (standard/compact), color (hex). Totals include visible series in each signed stack. */
+            barLabels?: {
+                [key: string]: unknown;
+            };
             /** @description Any Chart.js chart type registered by the renderer. */
             type: string;
             labelColumn: string;
@@ -8609,6 +8613,10 @@ export interface components {
             canManage: boolean;
         };
         DashboardElementDto: {
+            /** @description KPI number formatting and secondary value, or markdown banner colors and alignment. */
+            display?: {
+                [key: string]: unknown;
+            } | null;
             /** @description Plain-language explanation displayed below a tile. */
             description?: string;
             id: string;
@@ -8662,6 +8670,10 @@ export interface components {
             h: number;
         };
         DashboardElementPatchDto: {
+            /** @description KPI display: decimalPlaces (0–20), currency (three-letter code), notation (standard/compact), color (hex), secondaryValue (column, label, format and number settings). Markdown display: backgroundColor, textColor (hex), align (left/center/right). Replaces all display settings; null clears them. */
+            display?: {
+                [key: string]: unknown;
+            } | null;
             /** @description Plain-language explanation displayed below the tile. An empty string clears it. */
             description?: string;
             /** @description Element title. Must contain a non-whitespace character. */

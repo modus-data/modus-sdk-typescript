@@ -70142,6 +70142,11 @@
       "DashboardChartConfigDto": {
         "type": "object",
         "properties": {
+          "barLabels": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Bar labels: values and totals booleans, format (number/currency/percent), decimalPlaces (0–20), currency (three-letter code), notation (standard/compact), color (hex). Totals include visible series in each signed stack."
+          },
           "type": {
             "type": "string",
             "minLength": 1,
@@ -70343,6 +70348,12 @@
       "DashboardElementDto": {
         "type": "object",
         "properties": {
+          "display": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "KPI number formatting and secondary value, or markdown banner colors and alignment."
+          },
           "description": {
             "type": "string",
             "description": "Plain-language explanation displayed below a tile."
@@ -70509,6 +70520,12 @@
       "DashboardElementPatchDto": {
         "type": "object",
         "properties": {
+          "display": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "KPI display: decimalPlaces (0–20), currency (three-letter code), notation (standard/compact), color (hex), secondaryValue (column, label, format and number settings). Markdown display: backgroundColor, textColor (hex), align (left/center/right). Replaces all display settings; null clears them."
+          },
           "description": {
             "type": "string",
             "maxLength": 10000,
