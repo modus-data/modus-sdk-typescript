@@ -11208,7 +11208,7 @@ export interface components {
         };
         QueryContextItemsRequestDto: {
             /**
-             * @description One read-only SQL statement (SELECT, WITH, UNION or VALUES) over the `context_items` table, whose columns are `uid`, `context_type`, `content`, `description`, `user_feedback`, `topics`, `connection_id`, `selection_id`, `data_path`, `created_at` and `updated_at`. Only the items you can read are visible to it.
+             * @description One read-only SQL statement (SELECT, WITH, UNION or VALUES) over the `context_items` table, whose columns are `uid`, `context_type`, `content`, `description`, `user_feedback`, `topics`, `connection_id`, `data_path`, `created_at` and `updated_at`. Only the items you can read are visible to it.
              * @example SELECT context_type, count(*) AS items FROM context_items GROUP BY context_type ORDER BY items DESC
              */
             sql: string;
@@ -12551,9 +12551,6 @@ export interface components {
             runId: string;
             /** @description Workflow identifier for the run */
             workflowId?: string;
-        };
-        TriggerOrchestratorDto: {
-            integrationType?: string;
         };
         TriggerOrchestratorResponseDto: {
             workflowId: string;
@@ -19604,11 +19601,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TriggerOrchestratorDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -19711,25 +19704,6 @@ export interface operations {
                      *         "code": "CONFLICT",
                      *         "status": "ALREADY_EXISTS",
                      *         "message": "A resource with that identifier already exists.",
-                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "PAYLOAD_TOO_LARGE",
-                     *         "status": "INVALID_ARGUMENT",
-                     *         "message": "Request body exceeds the 1 MiB limit.",
                      *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                      *       }
                      *     }

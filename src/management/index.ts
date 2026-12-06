@@ -227,7 +227,7 @@ export type { UpdateConnectionSettings, UpdatedConnectionSettings } from '../typ
 
 export type { McpServers, McpServerProbeRequest, McpServerProbe, McpServerUnsavedTest, McpServerToolCount, McpServerTools } from '../types/mcp-servers.js'
 
-export type { ConnectionProbe, StartConnectionDiscovery, ConnectionDiscovery } from '../types/managed-connections.js'
+export type { ConnectionProbe, ConnectionDiscovery } from '../types/managed-connections.js'
 
 export type { ResolveWorkspaceTreeDisplays, WorkspaceTreeDisplayLabels } from '../types/managed-connections.js'
 export type { ModelRouting, ReplaceModelRouting } from '../types/provider-catalog.js'

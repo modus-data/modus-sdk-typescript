@@ -24,7 +24,6 @@ import type {
   SlackChannelRefresh,
   SlackChannels,
   SlackConnectionRules,
-  StartConnectionDiscovery,
   TestEnvironmentLoad,
   UpdateConnectionCachePolicy,
   UpdateConnectionGroupAccess,
@@ -445,17 +444,12 @@ export class ConnectionsResourceBase {
    * Start connection discovery.
    *
    * **Requires:** one of `connections:manage`, `context:write`
-   *
-   * @param request - Request body; see `StartConnectionDiscovery`.
    */
-  async startDiscovery(
-    connectionId: number | string,
-    request: StartConnectionDiscovery,
-  ): Promise<ConnectionDiscovery> {
+  async startDiscovery(connectionId: number | string): Promise<ConnectionDiscovery> {
     validateId(connectionId, 'connection_id')
     const data = await invokeWithRetry(this.config, this.http, 'ConnectionSettingsController_startDiscovery', {
       pathParams: { connectionId },
-      jsonBody: omitUndefined(request as Record<string, unknown>),
+      jsonBody: {},
     })
     return data as ConnectionDiscovery
   }

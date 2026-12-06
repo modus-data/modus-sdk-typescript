@@ -24,7 +24,6 @@ export type PlatformActions = components['schemas']['PlatformToolActionsResponse
 export type UpdateConnectionSettings = components['schemas']['SaveConnectionSettingsDto']
 export type UpdatedConnectionSettings = components['schemas']['SaveConnectionSettingsResponseDto']
 export type ConnectionProbe = components['schemas']['ProbeConnectionResponseDto']
-export type StartConnectionDiscovery = components['schemas']['TriggerOrchestratorDto']
 export type ConnectionDiscovery = components['schemas']['TriggerOrchestratorResponseDto']
 export type DisconnectedIntegrationAccount = components['schemas']['DisconnectPipedreamAccountResponse']
 export type ResolveWorkspaceTreeDisplays = components['schemas']['ResolveWorkspaceTreeDisplaysDto']

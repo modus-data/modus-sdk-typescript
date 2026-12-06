@@ -540,7 +540,7 @@ export const OPERATIONS = {
     serverUrl: "https://api.getmodus.com",
     pathParams: ["connectionId"],
     queryParams: [],
-    requestSchema: "TriggerOrchestratorDto",
+    requestSchema: null,
     responseSchema: "TriggerOrchestratorResponseDto",
     idempotent: false,
   },

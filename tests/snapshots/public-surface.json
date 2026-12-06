@@ -131,7 +131,7 @@
   "ManagementConnectionsResource.refreshSlackChannels": "(connectionId: number | string): Promise<SlackChannelRefresh>",
   "ManagementConnectionsResource.resolveTreeDisplays": "(connectionId: number | string, request: ResolveWorkspaceTreeDisplays): Promise<WorkspaceTreeDisplayLabels>",
   "ManagementConnectionsResource.searchTree": "(connectionId: number | string, options: { objectType: string; cursor?: string; pageSize?: number; query: string; }): Promise<WorkspaceTreePage>",
-  "ManagementConnectionsResource.startDiscovery": "(connectionId: number | string, request: StartConnectionDiscovery): Promise<ConnectionDiscovery>",
+  "ManagementConnectionsResource.startDiscovery": "(connectionId: number | string): Promise<ConnectionDiscovery>",
   "ManagementConnectionsResource.suggestSetup": "(platform: number | string, request: ConnectionSuggestionRequest): Promise<ConnectionSuggestionResponse>",
   "ManagementConnectionsResource.testMcpServer": "(connectionId: number | string): Promise<McpServerToolCount>",
   "ManagementConnectionsResource.testUnsavedMcpServer": "(request: McpServerUnsavedTest): Promise<McpServerToolCount>",

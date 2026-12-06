@@ -56,7 +56,7 @@ function querySample(operationId: string, name: string): QueryArgument {
  * with the Python wiring test's `_SAMPLES`.
  */
 const SAMPLES: Record<string, Record<string, unknown>> = {
-  ScopeContextItem: {"uid": "item-uid", "orgId": "org_test", "contextType": "note", "content": {"title": "Title", "content": "Body"}, "description": null, "userFeedback": "neutral", "topics": [], "connectionId": null, "selectionId": null, "dataPath": [], "ancestry": [], "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z", "lastUpdateMetadata": null},
+  ScopeContextItem: {"uid": "item-uid", "orgId": "org_test", "contextType": "note", "content": {"title": "Title", "content": "Body"}, "description": null, "userFeedback": "neutral", "topics": [], "connectionId": null, "dataPath": [], "ancestry": [], "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z", "lastUpdateMetadata": null},
   ContextItemMutation: { uid: 'item-uid' },
   ScopeContextItemMutation: {"contextItemId": "item-uid", "inScope": true},
   CreateScopeUserContent: {"kind": "note", "note": {"title": "Title", "content": "Body"}},
@@ -83,7 +83,6 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   WorkspaceTreeDisplayLabels: { labels: {} },
   DisconnectedIntegrationAccount: { success: true, accountId: "account" },
   ConnectionProbe: { outcome: "success" },
-  StartConnectionDiscovery: {},
   ConnectionDiscovery: { workflowId: "workflow", runId: "run" },
   McpServers: {"servers": []},
   McpServerProbeRequest: {"mcp_url": "https://example.com/mcp"},
