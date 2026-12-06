@@ -18283,7 +18283,7 @@
     },
     "/api/v1/context/dashboards/{dashboardId}/access": {
       "patch": {
-        "description": "Replaces the access configuration. With visibility shared, sharedWith is ignored; with private, groupPermissions is ignored. You cannot remove your own manage access.\n\n**Requires:** `context:write`",
+        "description": "Replaces the access configuration. Use visibility custom to combine groups and individuals. Legacy shared uses groups only; private uses individuals only. You cannot remove your own manage access.\n\n**Requires:** `context:write`",
         "operationId": "DashboardsController_updateAccess",
         "parameters": [
           {
@@ -29876,7 +29876,7 @@
     },
     "/api/v1/context/items/{uid}/access": {
       "patch": {
-        "description": "Replaces who can view and manage a note, saved query, link, uploaded file or organization learning. With visibility shared, sharedWith is ignored; with private, groupPermissions is ignored. You cannot remove your own manage access. An item with no owner becomes yours. Other item types return 422.\n\n**Requires:** `context:write`",
+        "description": "Replaces who can view and manage a note, saved query, link, uploaded file or organization learning. Use visibility custom to combine group and individual grants. Legacy shared uses groups; private uses individuals. You cannot remove your own manage access. Ownerless items become yours. Other item types return 422.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemAccessController_updateAccess",
         "parameters": [
           {
@@ -68423,16 +68423,17 @@
         "properties": {
           "visibility": {
             "type": "string",
-            "description": "Visibility tier. `shared` applies the group-permission map; `private` ignores groups and uses owner + sharedWith for access.",
+            "description": "custom combines group and individual grants. Legacy shared uses groups only; private uses individuals only.",
             "enum": [
               "shared",
-              "private"
+              "private",
+              "custom"
             ],
             "example": "shared"
           },
           "groupPermissions": {
             "type": "object",
-            "description": "Map of group UUID -> { use, manage } booleans. Empty object when visibility is `private`.",
+            "description": "Map of group UUID to use and manage permissions. Applies in custom and shared modes.",
             "example": {
               "group_eng_uuid": {
                 "use": true,
@@ -68452,7 +68453,7 @@
             }
           },
           "sharedWith": {
-            "description": "Per-user share entries used for private-visibility scopes.",
+            "description": "Individual grants. Applies in custom and private modes.",
             "example": [],
             "type": "array",
             "items": {
@@ -68701,16 +68702,17 @@
         "properties": {
           "visibility": {
             "type": "string",
-            "description": "Visibility tier. `shared` applies the group-permission map; `private` ignores groups and uses owner + sharedWith for access.",
+            "description": "custom combines group and individual grants. Legacy shared uses groups only; private uses individuals only.",
             "enum": [
               "shared",
-              "private"
+              "private",
+              "custom"
             ],
             "example": "shared"
           },
           "groupPermissions": {
             "type": "object",
-            "description": "Map of group UUID -> { use, manage } booleans. Empty object when visibility is `private`.",
+            "description": "Map of group UUID to use and manage permissions. Applies in custom and shared modes.",
             "example": {
               "group_eng_uuid": {
                 "use": true,
@@ -68722,7 +68724,7 @@
             }
           },
           "sharedWith": {
-            "description": "Per-user share entries used for private-visibility workflows.",
+            "description": "Individual grants. Applies in custom and private modes.",
             "example": [],
             "type": "array",
             "items": {
@@ -68974,7 +68976,7 @@
         "properties": {
           "email": {
             "type": "string",
-            "description": "Lowercased email of a user explicitly granted access to a private workflow.",
+            "description": "Lowercased email of a user explicitly granted access to a workflow.",
             "example": "alice@example.com"
           },
           "addedAt": {
@@ -68991,6 +68993,14 @@
             "type": "string",
             "description": "Clerk user id of the invited principal (optional — email is the primary key).",
             "example": "user_2xyz"
+          },
+          "permission": {
+            "description": "Individual access level. Manage includes use; omitted means use.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SharedUserPermission"
+              }
+            ]
           }
         },
         "required": [
@@ -69590,16 +69600,17 @@
         "properties": {
           "visibility": {
             "type": "string",
-            "description": "Visibility tier. `shared` applies the group-permission map; `private` ignores groups and uses owner + sharedWith for access.",
+            "description": "custom combines group and individual grants. Legacy shared uses groups only; private uses individuals only.",
             "enum": [
               "shared",
-              "private"
+              "private",
+              "custom"
             ],
             "example": "shared"
           },
           "groupPermissions": {
             "type": "object",
-            "description": "Map of group UUID -> { use, manage } booleans. Empty object when visibility is `private`.",
+            "description": "Map of group UUID to use and manage permissions. Applies in custom and shared modes.",
             "example": {
               "group_eng_uuid": {
                 "use": true,
@@ -69611,7 +69622,7 @@
             }
           },
           "sharedWith": {
-            "description": "Per-user share entries used for private-visibility scopes.",
+            "description": "Individual grants. Applies in custom and private modes.",
             "example": [],
             "type": "array",
             "items": {
@@ -71521,9 +71532,10 @@
         "type": "string",
         "enum": [
           "shared",
-          "private"
+          "private",
+          "custom"
         ],
-        "description": "shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith."
+        "description": "custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals."
       },
       "ContextSuggestionDto": {
         "type": "object",
@@ -73316,7 +73328,7 @@
         "type": "object",
         "properties": {
           "visibility": {
-            "description": "shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith.",
+            "description": "custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardVisibility"
@@ -73328,10 +73340,10 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/DashboardGroupPermissionDto"
             },
-            "description": "Group id to permissions. Used only when visibility is shared; ignored when private."
+            "description": "Group id to permissions. Applies in custom and shared modes."
           },
           "sharedWith": {
-            "description": "Users granted access. Used only when visibility is private; ignored when shared.",
+            "description": "Individual grants. Applies in custom and private modes.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DashboardSharedUserDto"
@@ -74706,9 +74718,10 @@
         "type": "string",
         "enum": [
           "shared",
-          "private"
+          "private",
+          "custom"
         ],
-        "description": "shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith."
+        "description": "custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals."
       },
       "DataAssetFilterDto": {
         "type": "object",
@@ -80602,7 +80615,8 @@
         "type": "string",
         "enum": [
           "private",
-          "shared"
+          "shared",
+          "custom"
         ]
       },
       "ScopeContextItemDto": {
@@ -81761,11 +81775,11 @@
           },
           "userId": {
             "type": "string",
-            "description": "Clerk user id of the invited user. Stored for display; access checks use email.",
+            "description": "Clerk user id of the invited user. Access checks match the user id or verified email.",
             "example": "user_2xyz"
           },
           "permission": {
-            "description": "Per-invitee access level for private scopes. `manage` grants edit / deploy / delete (implies use); `use` (default) grants run-only.",
+            "description": "Per-invitee access level. `manage` grants edit / deploy / delete (implies use); `use` (default) grants run-only.",
             "example": "use",
             "allOf": [
               {
@@ -81784,7 +81798,7 @@
           "use",
           "manage"
         ],
-        "description": "Per-invitee access level for private scopes. `manage` grants edit / deploy / delete (implies use); `use` (default) grants run-only."
+        "description": "Per-invitee access level. `manage` grants edit / deploy / delete (implies use); `use` (default) grants run-only."
       },
       "SkillMcpInterfaceConfigDto": {
         "type": "object",
@@ -83239,7 +83253,7 @@
         "type": "object",
         "properties": {
           "visibility": {
-            "description": "shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith.",
+            "description": "custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ContextItemVisibility"
@@ -83251,10 +83265,10 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/ContextItemGroupPermissionDto"
             },
-            "description": "Group id to permissions. Used only when visibility is shared; ignored when private."
+            "description": "Group id to permissions. Applies in custom and shared modes."
           },
           "sharedWith": {
-            "description": "Users granted access. Used only when visibility is private; ignored when shared.",
+            "description": "Individual grants. Applies in custom and private modes.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContextItemSharedUserDto"
@@ -83386,7 +83400,7 @@
         "type": "object",
         "properties": {
           "visibility": {
-            "description": "shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith.",
+            "description": "custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardVisibility"
@@ -83398,10 +83412,10 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/DashboardGroupPermissionDto"
             },
-            "description": "Group id to permissions. Used only when visibility is shared; ignored when private."
+            "description": "Group id to permissions. Applies in custom and shared modes."
           },
           "sharedWith": {
-            "description": "Users granted access. Used only when visibility is private; ignored when shared.",
+            "description": "Individual grants. Applies in custom and private modes.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DashboardSharedUserDto"
@@ -84267,7 +84281,8 @@
                 "type": "string",
                 "enum": [
                   "shared",
-                  "private"
+                  "private",
+                  "custom"
                 ]
               },
               "groupPermissions": {
@@ -84349,7 +84364,8 @@
                 "type": "string",
                 "enum": [
                   "shared",
-                  "private"
+                  "private",
+                  "custom"
                 ]
               },
               "groupPermissions": {

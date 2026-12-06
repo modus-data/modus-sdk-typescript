@@ -1641,7 +1641,7 @@ export interface paths {
         head?: never;
         /**
          * Update dashboard access
-         * @description Replaces the access configuration. With visibility shared, sharedWith is ignored; with private, groupPermissions is ignored. You cannot remove your own manage access.
+         * @description Replaces the access configuration. Use visibility custom to combine groups and individuals. Legacy shared uses groups only; private uses individuals only. You cannot remove your own manage access.
          *
          *     **Requires:** `context:write`
          */
@@ -2677,7 +2677,7 @@ export interface paths {
         head?: never;
         /**
          * Update context item access
-         * @description Replaces who can view and manage a note, saved query, link, uploaded file or organization learning. With visibility shared, sharedWith is ignored; with private, groupPermissions is ignored. You cannot remove your own manage access. An item with no owner becomes yours. Other item types return 422.
+         * @description Replaces who can view and manage a note, saved query, link, uploaded file or organization learning. Use visibility custom to combine group and individual grants. Legacy shared uses groups; private uses individuals. You cannot remove your own manage access. Ownerless items become yours. Other item types return 422.
          *
          *     **Requires:** `context:write`
          */
@@ -6414,13 +6414,13 @@ export interface components {
     schemas: {
         AccessConfigDto: {
             /**
-             * @description Visibility tier. `shared` applies the group-permission map; `private` ignores groups and uses owner + sharedWith for access.
+             * @description custom combines group and individual grants. Legacy shared uses groups only; private uses individuals only.
              * @example shared
              * @enum {string}
              */
-            visibility: "shared" | "private";
+            visibility: "shared" | "private" | "custom";
             /**
-             * @description Map of group UUID -> { use, manage } booleans. Empty object when visibility is `private`.
+             * @description Map of group UUID to use and manage permissions. Applies in custom and shared modes.
              * @example {
              *       "group_eng_uuid": {
              *         "use": true,
@@ -6437,7 +6437,7 @@ export interface components {
              */
             guardrails: string[];
             /**
-             * @description Per-user share entries used for private-visibility scopes.
+             * @description Individual grants. Applies in custom and private modes.
              * @example []
              */
             sharedWith: components["schemas"]["SharedUserDto"][];
@@ -6547,13 +6547,13 @@ export interface components {
         };
         AgentAccessConfigDto: {
             /**
-             * @description Visibility tier. `shared` applies the group-permission map; `private` ignores groups and uses owner + sharedWith for access.
+             * @description custom combines group and individual grants. Legacy shared uses groups only; private uses individuals only.
              * @example shared
              * @enum {string}
              */
-            visibility: "shared" | "private";
+            visibility: "shared" | "private" | "custom";
             /**
-             * @description Map of group UUID -> { use, manage } booleans. Empty object when visibility is `private`.
+             * @description Map of group UUID to use and manage permissions. Applies in custom and shared modes.
              * @example {
              *       "group_eng_uuid": {
              *         "use": true,
@@ -6565,7 +6565,7 @@ export interface components {
                 [key: string]: components["schemas"]["AgentGroupPermissionDto"];
             };
             /**
-             * @description Per-user share entries used for private-visibility workflows.
+             * @description Individual grants. Applies in custom and private modes.
              * @example []
              */
             sharedWith: components["schemas"]["AgentSharedUserDto"][];
@@ -6703,7 +6703,7 @@ export interface components {
         } | null;
         AgentSharedUserDto: {
             /**
-             * @description Lowercased email of a user explicitly granted access to a private workflow.
+             * @description Lowercased email of a user explicitly granted access to a workflow.
              * @example alice@example.com
              */
             email: string;
@@ -6722,6 +6722,8 @@ export interface components {
              * @example user_2xyz
              */
             userId?: string;
+            /** @description Individual access level. Manage includes use; omitted means use. */
+            permission?: components["schemas"]["SharedUserPermission"];
         };
         /**
          * @description Type of workflow. `task` = single-step scope orchestration; `workflow` = multi-step graph.
@@ -6913,13 +6915,13 @@ export interface components {
         };
         AssistantAccessDto: {
             /**
-             * @description Visibility tier. `shared` applies the group-permission map; `private` ignores groups and uses owner + sharedWith for access.
+             * @description custom combines group and individual grants. Legacy shared uses groups only; private uses individuals only.
              * @example shared
              * @enum {string}
              */
-            visibility: "shared" | "private";
+            visibility: "shared" | "private" | "custom";
             /**
-             * @description Map of group UUID -> { use, manage } booleans. Empty object when visibility is `private`.
+             * @description Map of group UUID to use and manage permissions. Applies in custom and shared modes.
              * @example {
              *       "group_eng_uuid": {
              *         "use": true,
@@ -6931,7 +6933,7 @@ export interface components {
                 [key: string]: components["schemas"]["GroupPermissionDto"];
             };
             /**
-             * @description Per-user share entries used for private-visibility scopes.
+             * @description Individual grants. Applies in custom and private modes.
              * @example []
              */
             sharedWith: components["schemas"]["SharedUserDto"][];
@@ -7905,10 +7907,10 @@ export interface components {
             permission?: components["schemas"]["ContextItemSharePermission"];
         };
         /**
-         * @description shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith.
+         * @description custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals.
          * @enum {string}
          */
-        ContextItemVisibility: "shared" | "private";
+        ContextItemVisibility: "shared" | "private" | "custom";
         ContextSuggestionDto: {
             id: string;
             fingerprint: string;
@@ -8835,13 +8837,13 @@ export interface components {
             relationType: string;
         };
         DashboardAccessDto: {
-            /** @description shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith. */
+            /** @description custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals. */
             visibility: components["schemas"]["DashboardVisibility"];
-            /** @description Group id to permissions. Used only when visibility is shared; ignored when private. */
+            /** @description Group id to permissions. Applies in custom and shared modes. */
             groupPermissions: {
                 [key: string]: components["schemas"]["DashboardGroupPermissionDto"];
             };
-            /** @description Users granted access. Used only when visibility is private; ignored when shared. */
+            /** @description Individual grants. Applies in custom and private modes. */
             sharedWith: components["schemas"]["DashboardSharedUserDto"][];
         };
         DashboardAccessResponseDto: {
@@ -9250,10 +9252,10 @@ export interface components {
         /** @enum {string} */
         DashboardView: "active" | "draft";
         /**
-         * @description shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith.
+         * @description custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals.
          * @enum {string}
          */
-        DashboardVisibility: "shared" | "private";
+        DashboardVisibility: "shared" | "private" | "custom";
         DataAssetFilterDto: Record<string, never>;
         DataAssetsResponseDto: {
             /** @enum {boolean} */
@@ -11513,7 +11515,7 @@ export interface components {
         /** @enum {string} */
         ScopeAccessRequestStatus: "pending" | "granted" | "dismissed" | "withdrawn";
         /** @enum {string} */
-        ScopeAccessRequestVisibility: "private" | "shared";
+        ScopeAccessRequestVisibility: "private" | "shared" | "custom";
         ScopeContextItemDto: {
             /**
              * @description Stable UUID for the context item. Use this on PATCH / DELETE / values endpoints.
@@ -12047,18 +12049,18 @@ export interface components {
              */
             addedBy?: string;
             /**
-             * @description Clerk user id of the invited user. Stored for display; access checks use email.
+             * @description Clerk user id of the invited user. Access checks match the user id or verified email.
              * @example user_2xyz
              */
             userId?: string;
             /**
-             * @description Per-invitee access level for private scopes. `manage` grants edit / deploy / delete (implies use); `use` (default) grants run-only.
+             * @description Per-invitee access level. `manage` grants edit / deploy / delete (implies use); `use` (default) grants run-only.
              * @example use
              */
             permission?: components["schemas"]["SharedUserPermission"];
         };
         /**
-         * @description Per-invitee access level for private scopes. `manage` grants edit / deploy / delete (implies use); `use` (default) grants run-only.
+         * @description Per-invitee access level. `manage` grants edit / deploy / delete (implies use); `use` (default) grants run-only.
          * @enum {string}
          */
         SharedUserPermission: "use" | "manage";
@@ -12647,13 +12649,13 @@ export interface components {
             };
         };
         UpdateContextItemAccessDto: {
-            /** @description shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith. */
+            /** @description custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals. */
             visibility: components["schemas"]["ContextItemVisibility"];
-            /** @description Group id to permissions. Used only when visibility is shared; ignored when private. */
+            /** @description Group id to permissions. Applies in custom and shared modes. */
             groupPermissions: {
                 [key: string]: components["schemas"]["ContextItemGroupPermissionDto"];
             };
-            /** @description Users granted access. Used only when visibility is private; ignored when shared. */
+            /** @description Individual grants. Applies in custom and private modes. */
             sharedWith: components["schemas"]["ContextItemSharedUserDto"][];
         };
         UpdateContextItemDto: {
@@ -12740,13 +12742,13 @@ export interface components {
             topics?: string[];
         };
         UpdateDashboardAccessDto: {
-            /** @description shared: the owner and the groups granted in groupPermissions; private: the owner and the users in sharedWith. */
+            /** @description custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals. */
             visibility: components["schemas"]["DashboardVisibility"];
-            /** @description Group id to permissions. Used only when visibility is shared; ignored when private. */
+            /** @description Group id to permissions. Applies in custom and shared modes. */
             groupPermissions: {
                 [key: string]: components["schemas"]["DashboardGroupPermissionDto"];
             };
-            /** @description Users granted access. Used only when visibility is private; ignored when shared. */
+            /** @description Individual grants. Applies in custom and private modes. */
             sharedWith: components["schemas"]["DashboardSharedUserDto"][];
         };
         UpdateDashboardAlertDto: {
@@ -13149,7 +13151,7 @@ export interface components {
         };
         UserPreferenceInputDto: {
             /** @enum {string} */
-            visibility: "shared" | "private";
+            visibility: "shared" | "private" | "custom";
             groupPermissions: {
                 [key: string]: {
                     use: boolean;
@@ -13169,7 +13171,7 @@ export interface components {
         UserPreferencesDto: {
             default_access?: {
                 /** @enum {string} */
-                visibility: "shared" | "private";
+                visibility: "shared" | "private" | "custom";
                 groupPermissions: {
                     [key: string]: {
                         use: boolean;
