@@ -43,6 +43,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Removed
 
+- **MAJOR:** the connection setup response renames `supportsDataSelection` to `supportsScopedAccess` and `selectionRequired` to `preferencesRequired`; connection lists return `rootModel` (type `RootModelDto`, roots `RootObjectTypeDto`) instead of `selectionModel` (`SelectionModelDto`).
 - **MAJOR:** `selection_id` is no longer a column of the `context_items` table that `context.items.query()` runs SQL over; a statement naming it returns 400. `connection_id` and `data_path` place an item.
 
 ### Added

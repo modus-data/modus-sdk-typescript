@@ -361,7 +361,7 @@ export interface paths {
         put?: never;
         /**
          * Create or reconnect an integration connection
-         * @description Validates and saves supplied credentials or a completed authorization session. Omit connectionId to create; supply it to update. Use workspace access and discovery operations to finish data selection.
+         * @description Validates and saves supplied credentials or a completed authorization session. Omit connectionId to create; supply it to update. Then save its workspace access preferences and start its discovery.
          *
          *     **Requires:** one of `connections:manage`, `context:write`, `connections:own`
          */
@@ -7971,7 +7971,7 @@ export interface components {
              */
             type: string | null;
             /** @description How a scope selects units on this connection. Omitted when the connection has none. */
-            selectionModel?: components["schemas"]["SelectionModelDto"];
+            rootModel?: components["schemas"]["RootModelDto"];
         };
         ConnectionGroupAccessResponseDto: {
             groupAccess: {
@@ -8137,9 +8137,10 @@ export interface components {
             platform: string;
             name: string;
             description: string;
-            supportsDataSelection: boolean;
+            /** @description Whether the organization chooses what a connection of this platform mines, as workspace access preferences. */
+            supportsScopedAccess: boolean;
             /** @description Save workspace access preferences before starting data discovery. */
-            selectionRequired: boolean;
+            preferencesRequired: boolean;
             methods: components["schemas"]["ConnectionSetupMethodDto"][];
         };
         ConnectionSuggestionRequestDto: {
@@ -11926,6 +11927,33 @@ export interface components {
         RetryDirectorySyncResponseDto: {
             started: boolean;
         };
+        RootModelDto: {
+            /**
+             * @description What one selectable unit is called.
+             * @example Repository
+             */
+            unitTerm: string;
+            /** @description The kinds of unit a scope may select on this connection. */
+            roots: components["schemas"]["RootObjectTypeDto"][];
+            /**
+             * @description How many levels below a unit a scope may still name. 0 means the unit itself only.
+             * @example 0
+             * @enum {integer}
+             */
+            depthBelowRoot: 0 | 1;
+        };
+        RootObjectTypeDto: {
+            /**
+             * @description Kind of unit, such as repository or schema.
+             * @example repository
+             */
+            objectType: string;
+            /**
+             * @description Number of path segments in a unit of this kind.
+             * @example 1
+             */
+            arity: number;
+        };
         RouteScopeRequestDto: {
             /** @description The chat message to find a scope for. */
             message: string;
@@ -12506,33 +12534,6 @@ export interface components {
             contextType: "files" | "links" | "notes" | "saved_queries" | "dashboards";
             /** @description Connection the item belongs to, when it has one. */
             connectionId?: string;
-        };
-        SelectionModelDto: {
-            /**
-             * @description What one selectable unit is called.
-             * @example Repository
-             */
-            unitTerm: string;
-            /** @description The kinds of unit a scope may select on this connection. */
-            roots: components["schemas"]["SelectionModelRootDto"][];
-            /**
-             * @description How many levels below a unit a scope may still name. 0 means the unit itself only.
-             * @example 0
-             * @enum {integer}
-             */
-            depthBelowRoot: 0 | 1;
-        };
-        SelectionModelRootDto: {
-            /**
-             * @description Kind of unit, such as repository or schema.
-             * @example repository
-             */
-            objectType: string;
-            /**
-             * @description Number of path segments in a unit of this kind.
-             * @example 1
-             */
-            arity: number;
         };
         SelectionOpDto: {
             /**

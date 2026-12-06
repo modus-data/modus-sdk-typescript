@@ -645,8 +645,8 @@ export class ConnectionsResourceBase {
    * Create or reconnect an integration connection.
    *
    * Validates and saves supplied credentials or a completed authorization session. Omit
-   * connectionId to create; supply it to update. Use workspace access and discovery operations to
-   * finish data selection.
+   * connectionId to create; supply it to update. Then save its workspace access preferences and
+   * start its discovery.
    *
    * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
    *

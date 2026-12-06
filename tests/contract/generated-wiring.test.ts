@@ -56,7 +56,7 @@ function querySample(operationId: string, name: string): QueryArgument {
  * with the Python wiring test's `_SAMPLES`.
  */
 const SAMPLES: Record<string, Record<string, unknown>> = {
-  ConnectionSetup: {"platform": "snowflake", "name": "Snowflake", "description": "Warehouse", "supportsDataSelection": true, "selectionRequired": true, "methods": []},
+  ConnectionSetup: {"platform": "snowflake", "name": "Snowflake", "description": "Warehouse", "supportsScopedAccess": true, "preferencesRequired": true, "methods": []},
   ConnectionAuthorizationRequest: {"method": "app", "mode": "workspace"},
   ConnectionAuthorization: {"url": "https://connect.example.com/session", "sessionId": "session", "expiresAt": "2030-01-01T00:00:00Z"},
   ConnectionCredentialTest: {"method": "key_pair", "mode": "workspace", "inputs": {"privateKey": "-----BEGIN PRIVATE KEY-----\nexample\n-----END PRIVATE KEY-----"}},
