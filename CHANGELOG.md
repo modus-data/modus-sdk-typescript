@@ -17,6 +17,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Save per-tool approvals for the authenticated user and scope with `scopes.setWriteApproval`; workflows use their owner’s saved approvals. Chats without a named scope can send a conversation-only tool allowlist in `config.writeApproval`. Other tools still ask.
+
 - Filter connection views by workspace or personal connection type.
 - Dashboard element updates accept `display` for colored markdown banners and KPI precision, currency, compact notation, colors and secondary values. Bar chart settings accept `barLabels` for values and stack totals.
 - Run read-only openCypher with `context.graph.query` to filter graph paths or return aggregate rows, with query parameters and explicit truncation metadata.

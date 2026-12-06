@@ -233,3 +233,5 @@ export type { ResolveWorkspaceTreeDisplays, WorkspaceTreeDisplayLabels } from '.
 export type { ModelRouting, ReplaceModelRouting } from '../types/provider-catalog.js'
 export type { PersonalAssistant, CreatePersonalAssistant, UpdatePersonalAssistant, PersonalAssistantId, TransferAssistantOwnership } from '../types/assistants.js'
 export type { ScopeAccessRequestsResource, ScopeAccessRequest, ScopeAccessRequestState, CreateScopeAccessRequest, ResolveScopeAccessRequest } from './scopes/access-requests.js'
+
+export type { ScopeWriteApprovals, SetScopeWriteApproval } from '../types/scopes.js'

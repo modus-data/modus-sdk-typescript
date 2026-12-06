@@ -29,7 +29,9 @@ import type {
   ScopeMcpDiscoverRequest,
   ScopeMcpDiscoverResponse,
   ScopeVariationList,
+  ScopeWriteApprovals,
   SelectableCallTarget,
+  SetScopeWriteApproval,
 } from '../../../types/scopes.js'
 import type { VariationView } from '../../../types/views.js'
 
@@ -581,5 +583,64 @@ export class ScopesResourceBase {
       pathParams: { id: assistantId },
     })
     return data as PersonalAssistantId
+  }
+
+  /**
+   * Get saved tool approvals.
+   *
+   * Lists the individual tools allowed without confirmation for you and workflows you own that use
+   * this scope. Requires use access to the scope.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param scopeId - Numeric scope id.
+   *
+   * @example
+   * ```ts
+   * const approvals = await mgmt.scopes.writeApprovals(42)
+   * console.log(approvals.actions)
+   * ```
+   */
+  async writeApprovals(scopeId: number | string): Promise<ScopeWriteApprovals> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopesController_writeApprovals', {
+      pathParams: { id: scopeId },
+    })
+    return data as ScopeWriteApprovals
+  }
+
+  /**
+   * Set a saved tool approval.
+   *
+   * Allows or revokes one tool for you and workflows you own that use this scope, including with
+   * different inputs. Requires use access. Other users keep their own approvals. Takes effect on
+   * subsequent runs without publishing. Other tools and explicit publish or workflow approval steps
+   * still require a decision.
+   *
+   * **Requires:** `scopes:invoke`
+   *
+   * @param scopeId - Numeric scope id.
+   * @param request - Request body; see `SetScopeWriteApproval`.
+   *
+   * @example
+   * ```ts
+   * // Remember one tool for you and workflows you own in this scope.
+   * const approvals = await mgmt.scopes.setWriteApproval(42, {
+   *   tool: { toolName: "PLACEHOLDER_TOOL_NAME" }, allowed: true,
+   * })
+   * console.log(approvals.actions)
+   * // Set allowed to false to ask again.
+   * ```
+   */
+  async setWriteApproval(
+    scopeId: number | string,
+    request: SetScopeWriteApproval,
+  ): Promise<ScopeWriteApprovals> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopesController_setWriteApproval', {
+      pathParams: { id: scopeId },
+      jsonBody: omitUndefined(request as Record<string, unknown>),
+    })
+    return data as ScopeWriteApprovals
   }
 }

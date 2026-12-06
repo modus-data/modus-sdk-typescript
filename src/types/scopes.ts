@@ -37,3 +37,8 @@ export type ThreadUploadFileName = components['schemas']['ThreadUploadFileNameDt
 export type ThreadUploadResult = components['schemas']['ThreadUploadResultDto']
 export type ThreadUploadContentUrl = components['schemas']['ThreadUploadContentUrlDto']
 export type ScopeGoalOptions = components['schemas']['ScopeGoalOptionsDto']
+
+/** Individual tools the caller has allowed within this scope. */
+export type ScopeWriteApprovals = components['schemas']['ScopeWriteApprovalsDto']
+/** Save or revoke one tool for the caller and workflows they own. */
+export type SetScopeWriteApproval = components['schemas']['SetScopeWriteApprovalDto']
