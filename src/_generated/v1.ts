@@ -10377,6 +10377,8 @@ export interface components {
             };
             totalUniqueSensitiveInfoTypes?: number;
             sensitiveInfoTypeTotalCount?: number;
+            /** @description Item count per source kind, counted under every filter but dataAssets and sourceKinds. */
+            sourceKindCounts?: components["schemas"]["SourceKindCountsDto"];
         };
         FinalizeUploadDto: {
             /**
@@ -12438,6 +12440,10 @@ export interface components {
             /** @description Fetch the last page (DESC at the tail). */
             fromEnd?: boolean;
             contextTypes?: string[];
+            /** @description Leave out items of these context types. */
+            excludeContextTypes?: string[];
+            /** @description Also match items people added (uploads) or Modus learned (learnings), in addition to the selected dataAssets. */
+            sourceKinds?: ("uploads" | "learnings")[];
             verificationStatuses?: string[];
             topics?: string[];
             /** @description Word search: returns rows that contain every word of the query, case-insensitive. */
@@ -12780,6 +12786,12 @@ export interface components {
         SlackConnectionRulesResponseDto: {
             workspaceId?: string;
             workspaceName?: string;
+        };
+        SourceKindCountsDto: {
+            /** @description Items people added. */
+            uploads: number;
+            /** @description Items Modus learned. */
+            learnings: number;
         };
         SqlIngestedDataRequestDto: {
             /**
@@ -36761,6 +36773,8 @@ export interface operations {
                 /** @description Case-insensitive substring search over display_name or path. */
                 search?: string;
                 contextTypes?: string[];
+                /** @description Leave out items of these context types. Repeat the parameter or separate values with commas. */
+                excludeContextTypes?: string[];
                 verificationStatuses?: string[];
                 updateSources?: string[];
                 userId?: string;
@@ -38746,8 +38760,12 @@ export interface operations {
     ContextReportingController_filterCounts: {
         parameters: {
             query?: {
-                facets?: ("contextTypes" | "genericEntityTypes" | "verification" | "updateSources" | "topics" | "sensitiveInfoTypes")[];
+                facets?: ("contextTypes" | "genericEntityTypes" | "verification" | "updateSources" | "topics" | "sensitiveInfoTypes" | "sourceKinds")[];
                 contextTypes?: string[];
+                /** @description Leave out items of these context types. Repeat the parameter or separate values with commas. */
+                excludeContextTypes?: string[];
+                /** @description Also match items people added (uploads) or Modus learned (learnings), in addition to the selected dataAssets. Repeat the parameter or separate values with commas. */
+                sourceKinds?: ("uploads" | "learnings")[];
                 verificationStatuses?: string[];
                 updateSources?: string[];
                 userId?: string;

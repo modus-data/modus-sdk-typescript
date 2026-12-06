@@ -25538,6 +25538,18 @@
             }
           },
           {
+            "name": "excludeContextTypes",
+            "required": false,
+            "in": "query",
+            "description": "Leave out items of these context types. Repeat the parameter or separate values with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "name": "verificationStatuses",
             "required": false,
             "in": "query",
@@ -27847,7 +27859,8 @@
                   "verification",
                   "updateSources",
                   "topics",
-                  "sensitiveInfoTypes"
+                  "sensitiveInfoTypes",
+                  "sourceKinds"
                 ]
               }
             }
@@ -27860,6 +27873,34 @@
               "type": "array",
               "items": {
                 "type": "string"
+              }
+            }
+          },
+          {
+            "name": "excludeContextTypes",
+            "required": false,
+            "in": "query",
+            "description": "Leave out items of these context types. Repeat the parameter or separate values with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "sourceKinds",
+            "required": false,
+            "in": "query",
+            "description": "Also match items people added (uploads) or Modus learned (learnings), in addition to the selected dataAssets. Repeat the parameter or separate values with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "uploads",
+                  "learnings"
+                ]
               }
             }
           },
@@ -80465,6 +80506,14 @@
           },
           "sensitiveInfoTypeTotalCount": {
             "type": "integer"
+          },
+          "sourceKindCounts": {
+            "description": "Item count per source kind, counted under every filter but dataAssets and sourceKinds.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceKindCountsDto"
+              }
+            ]
           }
         },
         "required": [
@@ -85669,6 +85718,25 @@
               "type": "string"
             }
           },
+          "excludeContextTypes": {
+            "description": "Leave out items of these context types.",
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceKinds": {
+            "type": "array",
+            "description": "Also match items people added (uploads) or Modus learned (learnings), in addition to the selected dataAssets.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "uploads",
+                "learnings"
+              ]
+            }
+          },
           "verificationStatuses": {
             "type": "array",
             "items": {
@@ -86531,6 +86599,23 @@
             "type": "string"
           }
         }
+      },
+      "SourceKindCountsDto": {
+        "type": "object",
+        "properties": {
+          "uploads": {
+            "type": "integer",
+            "description": "Items people added."
+          },
+          "learnings": {
+            "type": "integer",
+            "description": "Items Modus learned."
+          }
+        },
+        "required": [
+          "uploads",
+          "learnings"
+        ]
       },
       "SqlIngestedDataRequestDto": {
         "type": "object",
