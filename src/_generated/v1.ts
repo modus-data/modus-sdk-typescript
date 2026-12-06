@@ -907,7 +907,9 @@ export interface paths {
         put?: never;
         /**
          * Read from a connection
-         * @description **Requires:** `context:read`
+         * @description Runs a read the connection's platform declares, such as SQL on a warehouse. With an API token it runs only on a connection you can use: your own personal connection, or one shared with your groups.
+         *
+         *     **Requires:** `context:read`
          */
         post: operations["ConnectionCapabilitiesController_readConnection"];
         delete?: never;
