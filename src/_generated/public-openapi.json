@@ -53281,7 +53281,7 @@
     },
     "/api/v1/suggestions/questions/{id}/events": {
       "post": {
-        "description": "Records Home suggestion interactions without relying on external analytics. Unknown suggestion ids return not found.\n\n**Requires:** `scopes:read`",
+        "description": "Records Home suggestion interactions without relying on external analytics. Unknown suggestion ids return not found.\n\n**Requires:** `scopes:invoke`",
         "operationId": "SuggestionsController_recordEvent",
         "parameters": [
           {
@@ -53496,7 +53496,7 @@
           }
         ],
         "x-required-scopes": [
-          "scopes:read"
+          "scopes:invoke"
         ],
         "x-modus-service": "modus-api",
         "servers": [

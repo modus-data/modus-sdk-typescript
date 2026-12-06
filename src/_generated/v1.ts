@@ -4767,7 +4767,7 @@ export interface paths {
          * Record a first-party suggested-question usage event
          * @description Records Home suggestion interactions without relying on external analytics. Unknown suggestion ids return not found.
          *
-         *     **Requires:** `scopes:read`
+         *     **Requires:** `scopes:invoke`
          */
         post: operations["SuggestionsController_recordEvent"];
         delete?: never;
