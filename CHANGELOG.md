@@ -11,6 +11,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 - Resource access accepts `visibility: "custom"` to combine group and individual grants. Legacy `shared` and `private` policies retain their existing behavior; workflow individuals can receive Use or Manage.
 - Scope access requests let members request Use or Manage, and owners immediately grant individual access on any scope while preserving access for other people and groups.
+- Integration setup requirements, credential testing and connection creation, hosted authorization and additional authentication, including Pipedream apps and MCP servers.
+
 - Context item actions for typed creation, partial editing and authorized subtree deletion without a scope.
 - Scope context item tools: list, fetch, create user or custom content, edit and delete with caller permissions, including immediate access to newly created items.
 - Request, accept, cancel or decline ownership transfers for custom assistants and their connected scopes together. Personal assistants remain non-transferable.

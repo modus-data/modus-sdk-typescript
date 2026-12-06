@@ -5,6 +5,14 @@
  * these are JSON field names on the wire.
  */
 export const SDK_REQUEST_BODY_FIELDS: Record<string, readonly string[]> = {
+  ConnectionLifecycleController_session: ['method', 'mode', 'connectionId'],
+  ConnectionLifecycleController_probe: ['method', 'mode', 'connectionId', 'inputs'],
+  ConnectionLifecycleController_complete: ['method', 'mode', 'connectionId', 'submission', 'name', 'deferEnablement', 'allowFailedValidation'],
+  ConnectionLifecycleController_recordConsent: ['state', 'tenant'],
+  McpServersController_create: ['token', 'headers', 'name', 'mcp_url', 'auth_method', 'identity', 'client_id', 'client_secret'],
+  McpServersController_update: ['token', 'headers', 'name', 'mcp_url', 'auth_method', 'identity', 'client_id', 'client_secret'],
+  McpServersController_saveUserCredential: ['token', 'headers'],
+  McpServersController_completeOAuth: ['state', 'code', 'error'],
   ContextItemActionsController_createUserContent: ['kind', 'note', 'link', 'savedQuery', 'fileUpload'],
   ContextItemActionsController_createCustom: ['kind', 'sourceId', 'sourceName', 'collectionId', 'collectionName', 'externalId', 'fieldName', 'name', 'entityType', 'description', 'content', 'url', 'attributes', 'dataType', 'value', 'samples', 'raw', 'topics', 'access'],
   ContextItemActionsController_update: ['description', 'topics', 'userFeedback', 'content', 'custom'],

@@ -16,6 +16,7 @@
     "docs/typedoc/Management.scopes.ts",
     "docs/typedoc/Management.context.ts",
     "docs/typedoc/Management.workflows.ts",
+    "docs/typedoc/Management.connections.ts",
     "docs/typedoc/Management.tools.ts",
     "docs/typedoc/Management.usage.ts",
     "docs/typedoc/Management.users.ts",

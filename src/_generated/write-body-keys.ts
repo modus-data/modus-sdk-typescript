@@ -2,6 +2,10 @@
 import type { OperationId } from './operations.js'
 
 export const WRITE_BODY_ALLOWED_KEYS: Partial<Record<OperationId, readonly string[]>> = {
+  ConnectionLifecycleController_complete: ["method", "mode", "connectionId", "submission", "name", "deferEnablement", "allowFailedValidation"],
+  ConnectionLifecycleController_probe: ["method", "mode", "connectionId", "inputs"],
+  ConnectionLifecycleController_recordConsent: ["state", "tenant"],
+  ConnectionLifecycleController_session: ["method", "mode", "connectionId"],
   ContextCreatorsController_createLink: ["url", "title", "isCrawl", "pageLimit"],
   ContextCreatorsController_createNote: ["title", "content"],
   ContextCreatorsController_createSavedQuery: ["name", "connectionId", "query", "description", "path"],
@@ -36,6 +40,10 @@ export const WRITE_BODY_ALLOWED_KEYS: Partial<Record<OperationId, readonly strin
   DashboardsController_updateLayout: ["expectedRevision", "elements", "tabs"],
   EvaluationsController_updateConfig: ["enabled", "cadence", "judgeModel", "judgeGuidance", "notifications"],
   IngestedDataController_upload: ["integration_type", "request", "response"],
+  McpServersController_completeOAuth: ["state", "code", "error"],
+  McpServersController_create: ["token", "headers", "name", "mcp_url", "auth_method", "identity", "client_id", "client_secret"],
+  McpServersController_saveUserCredential: ["token", "headers"],
+  McpServersController_update: ["token", "headers", "name", "mcp_url", "auth_method", "identity", "client_id", "client_secret"],
   ModusContextComposeController_compose: ["message", "limit"],
   ModusContextController_compose: ["message", "limit"],
   ModusRunsController_create: ["message", "sessionId", "organizationId", "version", "fileThreadId", "config", "attachments", "userContext", "source", "runId", "subordinateSkillIds"],
