@@ -12706,6 +12706,11 @@ export interface components {
              */
             instructions: string[];
             /**
+             * @description Whether the scope cites its sources inline: each statement that relies on retrieved context is followed by a link to the item it came from, or by the item's name where the item has no URL. It has no effect while citations are not available to the organization, or in a workflow step that runs unattended. Off unless set.
+             * @example false
+             */
+            citeSources?: boolean;
+            /**
              * @description Provider-prefixed model id. The orchestrator routes by prefix.
              * @example anthropic/claude-sonnet-4.6
              */
@@ -13511,6 +13516,11 @@ export interface components {
              *     ]
              */
             instructions?: string[] | null;
+            /**
+             * @description Whether the scope cites its sources inline: each statement that relies on retrieved context is followed by a link to the item it came from, or by the item's name where the item has no URL. It has no effect while citations are not available to the organization, or in a workflow step that runs unattended. Off unless set; `null` turns it off.
+             * @example true
+             */
+            citeSources?: boolean | null;
             /**
              * @description Map of tool key to configuration; unknown keys are rejected. Integrations require `<platform>.byConnection[connectionUuid] = { actions, rules? }`; actions are catalog action names and SQL platforms grant `query`. A platform people connect personally also takes `<platform>.personal = { actions, rules? }`, which runs on each runner’s own personal connection; a save that newly adds a personal connection's UUID to `byConnection` (or grants it new actions there) is rejected with HTTP 422. Flat entries, action-string arrays and retired keys are rejected with HTTP 422.
              * @example {
