@@ -3710,7 +3710,7 @@ export interface paths {
         head?: never;
         /**
          * Resolve a scope access request
-         * @description Owners with scopes:write can grant personal access on private scopes, revalidate group access, or dismiss a request. Requesters can withdraw their own request. The chosen access may differ from that requested. Repeating the same resolution retries its email safely.
+         * @description Owners with scopes:write can immediately grant individual Use or Manage access on any scope, or dismiss a request; requesters can withdraw their own request. The owner chooses the access level; existing group access and higher individual access are preserved. Repeat the same resolution to retry its email safely.
          *
          *     **Requires:** `scopes:read`
          */
@@ -11353,7 +11353,7 @@ export interface components {
             finished: components["schemas"]["RescanFinishedDto"] | null;
         };
         ResolveScopeAccessRequestDto: {
-            /** @description Set the request outcome. Granting adds private access or verifies existing shared access; requesters may withdraw their own request. */
+            /** @description Set the request outcome. Granting immediately adds individual access on any scope; requesters may withdraw their own request. */
             status: components["schemas"]["ScopeAccessRequestResolution"];
             /** @description Required when granting. The owner may choose a different level from the request. */
             permission?: components["schemas"]["ScopeAccessPermission"];
@@ -11500,7 +11500,7 @@ export interface components {
             requesterNotified: boolean;
         };
         /**
-         * @description Set the request outcome. Granting adds private access or verifies existing shared access; requesters may withdraw their own request.
+         * @description Set the request outcome. Granting immediately adds individual access on any scope; requesters may withdraw their own request.
          * @enum {string}
          */
         ScopeAccessRequestResolution: "granted" | "dismissed" | "withdrawn";

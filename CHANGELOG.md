@@ -11,7 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 - Resource access accepts `visibility: "custom"` to combine group and individual grants. Legacy `shared` and `private` policies retain their existing behavior; workflow individuals can receive Use or Manage.
 
-- Scope access requests let members request Use or Manage, and owners grant individual access alongside groups or revalidate existing access.
+- Scope access requests let members request Use or Manage, and owners immediately grant individual access on any scope while preserving access for other people and groups.
 
 
 - Context item actions for typed creation, partial editing and authorized subtree deletion without a scope.

@@ -127,9 +127,10 @@ export class ScopesAccessRequestsResourceBase {
   /**
    * Resolve a scope access request.
    *
-   * Owners with scopes:write can grant personal access on private scopes, revalidate group access,
-   * or dismiss a request. Requesters can withdraw their own request. The chosen access may differ
-   * from that requested. Repeating the same resolution retries its email safely.
+   * Owners with scopes:write can immediately grant individual Use or Manage access on any scope, or
+   * dismiss a request; requesters can withdraw their own request. The owner chooses the access
+   * level; existing group access and higher individual access are preserved. Repeat the same
+   * resolution to retry its email safely.
    *
    * **Requires:** `scopes:read`
    *

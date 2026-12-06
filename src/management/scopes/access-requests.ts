@@ -1,7 +1,7 @@
 import type { components } from '../../_generated/v1.js'
 import { ScopesAccessRequestsResourceBase } from '../../_generated/resources/management/scopes/accessRequests.js'
 
-/** Request access from a scope owner and review requests for scopes you own. */
+/** Request access from a scope owner. Owners can immediately grant individual access on any scope. */
 export class ScopeAccessRequestsResource extends ScopesAccessRequestsResourceBase {}
 
 /** A person's request to the current scope owner. */
