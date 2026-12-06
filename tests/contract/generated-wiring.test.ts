@@ -238,6 +238,8 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   ClearItemErrorsResponse: {"clearedCount": 3},
   ContextGraphNodeRelationsResponse: {"node": {}, "subgraph": {}, "meta": {}},
   ContextGraphViewResponse: {"subgraph": {}, "meta": {}},
+  ContextGraphScopeRequest: { scopeId: 7, anchors: [{ uid: "table", dataPath: ["connection", "table"] }] },
+  ContextGraphScopeResponse: { id: 7, nodeIds: ["table"] },
   ContextGraphCypherRequest: { cypher: 'MATCH (n:DataAsset) WHERE n.name = $name RETURN n', parameters: { name: 'orders' }, maxRows: 20 },
   ContextGraphCypherResponse: { rows: [{ count: 2 }], rowCount: 1, subgraph: { nodes: [], edges: [] }, meta: { truncated: false, rowsTruncated: false, graphTruncated: false, totalNodes: 0, nodeLimit: 1000, rowLimit: 20 } },
   CoverageNodeItemsResponse: {"success": true, "items": [], "totalCount": 1, "hasMore": true, "cursor": null},

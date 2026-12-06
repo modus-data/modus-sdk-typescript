@@ -9,6 +9,9 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+### Added
+
+- Resolve published scope membership for nodes already loaded in a graph, without fetching the graph again.
 - Resource access accepts `visibility: "custom"` to combine group and individual grants. Legacy `shared` and `private` policies retain their existing behavior; workflow individuals can receive Use or Manage.
 - Scope access requests let members request Use or Manage, and owners immediately grant individual access on any scope while preserving access for other people and groups.
 - Integration setup requirements, credential testing and connection creation, hosted authorization and additional authentication, including Pipedream apps and MCP servers.
@@ -19,6 +22,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Mark nodes in a published scope on graph reads with `scopeId` (`scope_id` in Python); `meta.scope.nodeIds` identifies members without removing surrounding nodes.
 - Save per-tool approvals for the authenticated user and scope with `scopes.setWriteApproval`; workflows use their owner’s saved approvals. Chats without a named scope can send a conversation-only tool allowlist in `config.writeApproval`. Other tools still ask.
 
 - Filter connection views by workspace or personal connection type.

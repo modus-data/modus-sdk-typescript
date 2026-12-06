@@ -74,3 +74,7 @@ export type UpdateOrgLearning = components['schemas']['UpdateOrgLearningDto']
 export type UpdateThread = components['schemas']['UpdateThreadDto']
 export type UsageTopResponse = components['schemas']['UsageTopResponseDto']
 export type VersionPin = components['schemas']['VersionPinDto']
+
+export type ContextGraphScopeAnchor = components['schemas']['ContextGraphScopeAnchorDto']
+export type ContextGraphScopeRequest = components['schemas']['ContextGraphScopeRequestDto']
+export type ContextGraphScopeResponse = components['schemas']['ContextGraphScopeResponseDto']

@@ -28133,6 +28133,16 @@
         "operationId": "ContextGraphController_getGraph",
         "parameters": [
           {
+            "name": "scopeId",
+            "required": false,
+            "in": "query",
+            "description": "Mark nodes belonging to this published scope. Keeps the surrounding graph; meta.scope returns the scope ID and member node IDs in this slice.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
             "name": "platforms",
             "required": false,
             "in": "query",
@@ -28266,6 +28276,24 @@
                         "<required-scope>"
                       ]
                     }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested scope does not exist or is not accessible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Scope not found",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                   }
                 }
               }
@@ -28414,6 +28442,24 @@
               }
             }
           },
+          "404": {
+            "description": "The requested scope does not exist or is not accessible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Scope not found",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
           "413": {
             "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
             "content": {
@@ -28511,6 +28557,16 @@
       "get": {
         "operationId": "ContextGraphController_getNodeRelations",
         "parameters": [
+          {
+            "name": "scopeId",
+            "required": false,
+            "in": "query",
+            "description": "Mark nodes belonging to this published scope. Keeps the surrounding graph; meta.scope returns the scope ID and member node IDs in this slice.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
           {
             "name": "uid",
             "required": true,
@@ -28666,6 +28722,202 @@
           "context:read"
         ],
         "description": "**Requires:** `context:read`",
+        "x-modus-service": "modus-api",
+        "servers": [
+          {
+            "url": "https://api.getmodus.com"
+          }
+        ]
+      }
+    },
+    "/api/v1/context/graph/scope": {
+      "post": {
+        "description": "Matches nodes already on the canvas against a published scope and the caller’s context access. Returns member IDs without fetching the graph again. Does not change the scope or any stored data.\n\n**Requires:** `context:read`",
+        "operationId": "ContextGraphController_getGraphScope",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContextGraphScopeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextGraphScopeResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).\n\nThe scope ID or anchors are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "scopeId must be a positive integer.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "status": "UNAUTHENTICATED",
+                    "message": "Missing or invalid access token.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "status": "PERMISSION_DENIED",
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The scope does not exist or is not accessible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Scope not found",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds 4 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Request body exceeds the 4 MiB limit.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).\n\nThe scope could not be resolved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "The scope could not be resolved.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "message": "Too many requests. Please retry after a short delay.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "status": "INTERNAL",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolve scope membership for graph nodes",
+        "tags": [
+          "Context"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "context:read"
+        ],
         "x-modus-service": "modus-api",
         "servers": [
           {
@@ -75032,6 +75284,11 @@
       "ContextGraphCypherRequestDto": {
         "type": "object",
         "properties": {
+          "scopeId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Mark nodes belonging to this published scope. Keeps the surrounding graph; meta.scope returns the scope ID and member node IDs in this slice."
+          },
           "cypher": {
             "type": "string",
             "description": "One read-only openCypher statement over your organization’s graph. Return nodes, relationships, or paths to visualize them; scalar and aggregation results are returned as rows. Use parameters separately. Writes are rejected.",
@@ -75115,6 +75372,71 @@
           "node",
           "subgraph",
           "meta"
+        ]
+      },
+      "ContextGraphScopeAnchorDto": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string",
+            "description": "The node ID in the current graph view.",
+            "maxLength": 2048
+          },
+          "dataPath": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "maxItems": 100,
+            "description": "The node’s exact data path, or an empty array when absent."
+          }
+        },
+        "required": [
+          "uid",
+          "dataPath"
+        ]
+      },
+      "ContextGraphScopeRequestDto": {
+        "type": "object",
+        "properties": {
+          "scopeId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "A published scope the caller can use."
+          },
+          "anchors": {
+            "maxItems": 10000,
+            "description": "Context nodes already loaded in the graph. Entity nodes are not scope anchors.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContextGraphScopeAnchorDto"
+            }
+          }
+        },
+        "required": [
+          "scopeId",
+          "anchors"
+        ]
+      },
+      "ContextGraphScopeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The selected published scope ID."
+          },
+          "nodeIds": {
+            "description": "Submitted node IDs matching authorized context in the published scope.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nodeIds"
         ]
       },
       "ContextGraphViewResponseDto": {
