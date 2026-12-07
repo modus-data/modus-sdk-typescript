@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Model identifiers for the complete GPT-6 family and newly priced Anthropic, Google, Qwen, MiniMax, Moonshot, Meta, and Thinking Machines models.
 - Context item search and filter counts can narrow one selected connection to some context types (`dataAssets[].contextTypes`) and a source kind to some context types (`sourceKindContextTypes`); data assets can return each connection's count per context type (`include=contextTypeCounts`).
 - Resolve published scope membership for nodes already loaded in a graph, without fetching the graph again.
 - Context item search and filter counts can also match items people added or Modus learned next to selected data assets (`sourceKinds`) and leave out context types (`excludeContextTypes`); filter counts can return `sourceKindCounts`, and data assets take `excludeContextTypes`.
