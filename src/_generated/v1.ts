@@ -2749,7 +2749,7 @@ export interface paths {
         put?: never;
         /**
          * Approve a context suggestion
-         * @description Applies the selected resolution option to the context items the caller can manage.
+         * @description Applies the selected resolution option to the context items the caller can manage. A source-fix option only recommends a change: the user applies it in the source system, so it cannot be approved.
          *
          *     **Requires:** `context:write`
          */
@@ -11547,7 +11547,7 @@ export interface components {
         };
         SuggestionExtendedResolutionOptionDto: {
             title: string;
-            edits: (components["schemas"]["SuggestionUpdateEditDto"] | components["schemas"]["SuggestionLearningEditDto"] | components["schemas"]["SuggestionAmendLearningEditDto"] | components["schemas"]["SuggestionPromoteLearningEditDto"])[];
+            edits: (components["schemas"]["SuggestionUpdateEditDto"] | components["schemas"]["SuggestionLearningEditDto"] | components["schemas"]["SuggestionAmendLearningEditDto"] | components["schemas"]["SuggestionPromoteLearningEditDto"] | components["schemas"]["SuggestionSourceFixEditDto"])[];
         };
         SuggestionLearningAmendmentDto: {
             uid: string;
@@ -11607,6 +11607,16 @@ export interface components {
             /** @enum {boolean} */
             success: true;
         };
+        SuggestionSourceFixEditDto: {
+            kind: components["schemas"]["SuggestionSourceFixKind"];
+            uid: string;
+            correctSourceUid: string;
+            proposedChange: string;
+            /** @description Link to the object in the source system, when the item content gives one. */
+            sourceUrl?: string;
+        };
+        /** @enum {string} */
+        SuggestionSourceFixKind: "fix_in_source";
         SuggestionUndoResponseDto: {
             /** @description The id of the suggestion the undo reopened. */
             reopenedId: string;
