@@ -7529,6 +7529,8 @@ export interface components {
             evidence?: components["schemas"]["SuggestionEvidenceDto"][];
             proposedChange?: components["schemas"]["SuggestionProposedChangeDto"] | null;
             resolutionOptions?: components["schemas"]["SuggestionResolutionOptionDto"][];
+            /** @description Ordered resolution options for suggestions with extended edits. Returned in place of resolutionOptions when requested. */
+            extendedResolutionOptions?: components["schemas"]["SuggestionExtendedResolutionOptionDto"][];
             appliedEdits?: (components["schemas"]["SuggestionAppliedUpdateDto"] | components["schemas"]["SuggestionAppliedLearningDto"])[];
             resolvedOptionIndex?: number;
             resolvedAt?: string;
@@ -11498,6 +11500,14 @@ export interface components {
             contextType: string;
             description: string;
         };
+        SuggestionAmendLearningEditDto: {
+            uid: string;
+            before: string;
+            after: string | null;
+            kind: components["schemas"]["SuggestionAmendLearningKind"];
+        };
+        /** @enum {string} */
+        SuggestionAmendLearningKind: "amend_learning";
         SuggestionAppliedChangesDto: {
             description?: string;
             topics?: string[];
@@ -11535,6 +11545,15 @@ export interface components {
             uid: string;
             excerpt: string;
         };
+        SuggestionExtendedResolutionOptionDto: {
+            title: string;
+            edits: (components["schemas"]["SuggestionUpdateEditDto"] | components["schemas"]["SuggestionLearningEditDto"] | components["schemas"]["SuggestionAmendLearningEditDto"] | components["schemas"]["SuggestionPromoteLearningEditDto"])[];
+        };
+        SuggestionLearningAmendmentDto: {
+            uid: string;
+            before: string;
+            after: string | null;
+        };
         SuggestionLearningEditDto: {
             kind: components["schemas"]["SuggestionLearningKind"];
             scopeId?: number;
@@ -11546,6 +11565,15 @@ export interface components {
         SuggestionLearningKind: "learning";
         /** @enum {string} */
         SuggestionLearningType: "glossary" | "fact" | "preference" | "learning";
+        SuggestionPromoteLearningEditDto: {
+            kind: components["schemas"]["SuggestionPromoteLearningKind"];
+            learningType: components["schemas"]["SuggestionLearningType"];
+            text: string;
+            relatedItemUids: string[];
+            amendments: components["schemas"]["SuggestionLearningAmendmentDto"][];
+        };
+        /** @enum {string} */
+        SuggestionPromoteLearningKind: "promote_learning";
         SuggestionProposedChangeDto: {
             uid: string;
             field: components["schemas"]["SuggestionEditableField"];
@@ -39428,6 +39456,8 @@ export interface operations {
                 pageToken?: string;
                 /** @description Maximum suggestions to return. Omit to read the full review queue. */
                 pageSize?: number;
+                /** @description Include suggestions that require extended resolution options. When omitted, a suggestion with any extended option is left out entirely, including its ordinary options. */
+                includeExtendedOptions?: boolean;
             };
             header?: never;
             path?: never;

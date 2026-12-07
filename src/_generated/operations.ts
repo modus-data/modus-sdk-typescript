@@ -1089,7 +1089,7 @@ export const OPERATIONS = {
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
-    queryParams: ["pageToken","pageSize"],
+    queryParams: ["pageToken","pageSize","includeExtendedOptions"],
     requestSchema: null,
     responseSchema: "ListSuggestionsResponseDto",
     idempotent: false,

@@ -81,7 +81,7 @@
   "ContextResource.items": "ContextItemsResource",
   "ContextSuggestionsResource.approve": "(id: string, request: ApproveSuggestion): Promise<ContextSuggestionResolution>",
   "ContextSuggestionsResource.dismiss": "(id: string): Promise<ContextSuggestionResolution>",
-  "ContextSuggestionsResource.list": "(options?: { pageSize?: number; pageToken?: string; }): Promise<Page<ContextSuggestion>>",
+  "ContextSuggestionsResource.list": "(options?: { pageSize?: number; pageToken?: string; includeExtendedOptions?: boolean; }): Promise<Page<ContextSuggestion>>",
   "ContextSuggestionsResource.undo": "(id: string): Promise<ContextSuggestionUndo>",
   "CustomContextItemsResource.batchCreate": "(inputs: CreateCustomContextItemInput[]): Promise<CreatedCustomContextItem[]>",
   "CustomContextItemsResource.batchDelete": "(input: BatchDeleteCustomContextItemsInput): Promise<BatchDeleteCustomContextItemsResult>",
