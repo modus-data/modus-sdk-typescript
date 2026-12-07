@@ -30,24 +30,31 @@ export class ContextSuggestionsResourceBase {
    * @param options.pageSize - Items per page. Defaults to 25.
    * @param options.pageToken - Opaque token from the previous suggestion page's nextPageToken. Omit
    *   for the first page.
+   * @param options.includeExtendedOptions - Include suggestions that require extended resolution
+   *   options. When omitted, a suggestion with any extended option is left out entirely, including
+   *   its ordinary options.
    * @returns A page of suggestions.
    */
   list(options: {
     pageSize?: number
     pageToken?: string
+    includeExtendedOptions?: boolean
   } = {}): Promise<Page<ContextSuggestion>> {
     const pageSize = options.pageSize ?? 25
     validatePageSize(pageSize, 200)
-    return this.listPage(pageSize, options.pageToken)
+    return this.listPage(pageSize, options.pageToken, options.includeExtendedOptions)
   }
 
   protected async listPage(
     pageSize: number,
     pageToken: string | undefined,
+    includeExtendedOptions?: boolean,
   ): Promise<Page<ContextSuggestion>> {
+    const extra: Record<string, boolean> = {}
+    if (includeExtendedOptions !== undefined) extra.includeExtendedOptions = includeExtendedOptions
     const data = asRecord(
       await invokeWithRetry(this.config, this.http, 'ContextSuggestionsController_list', {
-        query: aipListParams(pageSize, pageToken) as Record<
+        query: aipListParams(pageSize, pageToken, extra) as Record<
           string,
           string | number | boolean | undefined | null
         >,
@@ -57,7 +64,7 @@ export class ContextSuggestionsResourceBase {
       data,
       'suggestions',
       (raw) => raw as ContextSuggestion,
-      (token) => this.listPage(pageSize, token),
+      (token) => this.listPage(pageSize, token, includeExtendedOptions),
     )
   }
 

@@ -34398,6 +34398,15 @@
               "maximum": 200,
               "type": "integer"
             }
+          },
+          {
+            "name": "includeExtendedOptions",
+            "required": false,
+            "in": "query",
+            "description": "Include suggestions that require extended resolution options. When omitted, a suggestion with any extended option is left out entirely, including its ordinary options.",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -75880,6 +75889,13 @@
               "$ref": "#/components/schemas/SuggestionResolutionOptionDto"
             }
           },
+          "extendedResolutionOptions": {
+            "description": "Ordered resolution options for suggestions with extended edits. Returned in place of resolutionOptions when requested.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionExtendedResolutionOptionDto"
+            }
+          },
           "appliedEdits": {
             "type": "array",
             "items": {
@@ -86762,6 +86778,40 @@
           "description"
         ]
       },
+      "SuggestionAmendLearningEditDto": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuggestionAmendLearningKind"
+              }
+            ]
+          }
+        },
+        "required": [
+          "uid",
+          "before",
+          "after",
+          "kind"
+        ]
+      },
+      "SuggestionAmendLearningKind": {
+        "type": "string",
+        "enum": [
+          "amend_learning"
+        ]
+      },
       "SuggestionAppliedChangesDto": {
         "type": "object",
         "properties": {
@@ -86896,6 +86946,57 @@
           "excerpt"
         ]
       },
+      "SuggestionExtendedResolutionOptionDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SuggestionUpdateEditDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestionLearningEditDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestionAmendLearningEditDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestionPromoteLearningEditDto"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "edits"
+        ]
+      },
+      "SuggestionLearningAmendmentDto": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "uid",
+          "before",
+          "after"
+        ]
+      },
       "SuggestionLearningEditDto": {
         "type": "object",
         "properties": {
@@ -86945,6 +87046,53 @@
           "fact",
           "preference",
           "learning"
+        ]
+      },
+      "SuggestionPromoteLearningEditDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuggestionPromoteLearningKind"
+              }
+            ]
+          },
+          "learningType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuggestionLearningType"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "relatedItemUids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "amendments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionLearningAmendmentDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "learningType",
+          "text",
+          "relatedItemUids",
+          "amendments"
+        ]
+      },
+      "SuggestionPromoteLearningKind": {
+        "type": "string",
+        "enum": [
+          "promote_learning"
         ]
       },
       "SuggestionProposedChangeDto": {
