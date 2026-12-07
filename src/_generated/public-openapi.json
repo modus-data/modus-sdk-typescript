@@ -25481,6 +25481,21 @@
         "operationId": "ContextReportingController_dataAssets",
         "parameters": [
           {
+            "name": "include",
+            "required": false,
+            "in": "query",
+            "description": "`contextTypeCounts` adds `context_type_counts` to each connection: its item count per context type, under the same filters as its `filtered_count`. Like that count, it ignores the data-asset selection, including any context types picked for a connection, so picking one type never zeroes the others; `contextTypes` and the other filters still apply. Repeat the parameter or separate values with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "contextTypeCounts"
+                ]
+              }
+            }
+          },
+          {
             "name": "category",
             "required": false,
             "in": "query",
@@ -27976,9 +27991,19 @@
             "name": "dataAssets",
             "required": false,
             "in": "query",
-            "description": "URL-encoded JSON array of `{ connection_id, path?, database?, schema? }`. Used to cross-filter facet counts by selected data assets.",
+            "description": "URL-encoded JSON array of `{ connection_id, path?, database?, schema?, contextTypes? }`. Used to cross-filter facet counts by selected data assets. `contextTypes`: Only this connection's items of these context types (1-200). Allowed on a whole-connection entry (no path) when no entry in the same list has a path.",
             "schema": {
               "example": "[{\"connection_id\":\"conn_abc\",\"path\":[\"db\",\"public\"]}]",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceKindContextTypes",
+            "required": false,
+            "in": "query",
+            "description": "URL-encoded JSON `{ uploads?: string[]; learnings?: string[] }`. Narrows a source kind named in sourceKinds to these context types (1-200 per kind), without narrowing the selected dataAssets.",
+            "schema": {
+              "example": "{\"uploads\":[\"note\"]}",
               "type": "string"
             }
           },
@@ -78988,7 +79013,40 @@
       },
       "DataAssetFilterDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "connection_id": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The connection. Required on every entry."
+          },
+          "path": {
+            "maxItems": 20,
+            "description": "Path below the connection; empty or absent for the whole connection.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "database": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Legacy form of the first path segment."
+          },
+          "schema": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Legacy form of the second path segment."
+          },
+          "contextTypes": {
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Only this connection's items of these context types (1-200). Allowed on a whole-connection entry (no path) when no entry in the same list has a path.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "DataAssetsResponseDto": {
         "type": "object",
@@ -79004,7 +79062,8 @@
             "items": {
               "type": "object",
               "additionalProperties": true
-            }
+            },
+            "description": "One entry per connection. With `include=contextTypeCounts`, each entry also has `context_type_counts`: its item count per context type, under the same filters as its `filtered_count`: every filter except the data-asset selection (including context types picked for a connection)."
           },
           "dataAssets": {
             "type": "array",
@@ -85788,6 +85847,14 @@
               ]
             }
           },
+          "sourceKindContextTypes": {
+            "description": "Narrows a source kind named in sourceKinds to these context types (1-200 per kind), without narrowing the selected dataAssets.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceKindContextTypesDto"
+              }
+            ]
+          },
           "verificationStatuses": {
             "type": "array",
             "items": {
@@ -86603,6 +86670,27 @@
           },
           "workspaceName": {
             "type": "string"
+          }
+        }
+      },
+      "SourceKindContextTypesDto": {
+        "type": "object",
+        "properties": {
+          "uploads": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "learnings": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

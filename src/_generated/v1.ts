@@ -9775,10 +9775,22 @@ export interface components {
          * @enum {string}
          */
         DashboardVisibility: "shared" | "private" | "custom";
-        DataAssetFilterDto: Record<string, never>;
+        DataAssetFilterDto: {
+            /** @description The connection. Required on every entry. */
+            connection_id?: string;
+            /** @description Path below the connection; empty or absent for the whole connection. */
+            path?: string[];
+            /** @description Legacy form of the first path segment. */
+            database?: string;
+            /** @description Legacy form of the second path segment. */
+            schema?: string;
+            /** @description Only this connection's items of these context types (1-200). Allowed on a whole-connection entry (no path) when no entry in the same list has a path. */
+            contextTypes?: string[];
+        };
         DataAssetsResponseDto: {
             /** @enum {boolean} */
             success: true;
+            /** @description One entry per connection. With `include=contextTypeCounts`, each entry also has `context_type_counts`: its item count per context type, under the same filters as its `filtered_count`: every filter except the data-asset selection (including context types picked for a connection). */
             connections: {
                 [key: string]: unknown;
             }[];
@@ -12472,6 +12484,8 @@ export interface components {
             excludeContextTypes?: string[];
             /** @description Also match items people added (uploads) or Modus learned (learnings), in addition to the selected dataAssets. */
             sourceKinds?: ("uploads" | "learnings")[];
+            /** @description Narrows a source kind named in sourceKinds to these context types (1-200 per kind), without narrowing the selected dataAssets. */
+            sourceKindContextTypes?: components["schemas"]["SourceKindContextTypesDto"];
             verificationStatuses?: string[];
             topics?: string[];
             /** @description Word search: returns rows that contain every word of the query, case-insensitive. */
@@ -12792,6 +12806,10 @@ export interface components {
         SlackConnectionRulesResponseDto: {
             workspaceId?: string;
             workspaceName?: string;
+        };
+        SourceKindContextTypesDto: {
+            uploads?: string[];
+            learnings?: string[];
         };
         SourceKindCountsDto: {
             /** @description Items people added. */
@@ -36775,6 +36793,8 @@ export interface operations {
     ContextReportingController_dataAssets: {
         parameters: {
             query?: {
+                /** @description `contextTypeCounts` adds `context_type_counts` to each connection: its item count per context type, under the same filters as its `filtered_count`. Like that count, it ignores the data-asset selection, including any context types picked for a connection, so picking one type never zeroes the others; `contextTypes` and the other filters still apply. Repeat the parameter or separate values with commas. */
+                include?: "contextTypeCounts"[];
                 /** @description Limit results to one platform category (e.g. `salesforce`). */
                 category?: string;
                 /** @description Limit results to one specific connection (UUID). */
@@ -38784,8 +38804,10 @@ export interface operations {
                 topicLimit?: number;
                 topicOffset?: number;
                 topicSearch?: string;
-                /** @description URL-encoded JSON array of `{ connection_id, path?, database?, schema? }`. Used to cross-filter facet counts by selected data assets. */
+                /** @description URL-encoded JSON array of `{ connection_id, path?, database?, schema?, contextTypes? }`. Used to cross-filter facet counts by selected data assets. `contextTypes`: Only this connection's items of these context types (1-200). Allowed on a whole-connection entry (no path) when no entry in the same list has a path. */
                 dataAssets?: string;
+                /** @description URL-encoded JSON `{ uploads?: string[]; learnings?: string[] }`. Narrows a source kind named in sourceKinds to these context types (1-200 per kind), without narrowing the selected dataAssets. */
+                sourceKindContextTypes?: string;
                 /** @description URL-encoded JSON `{ lowerHours, upperHours }`. `upperHours: null` for open-ended. */
                 timeBucket?: string;
                 /** @description Count only items created in the last N hours. */

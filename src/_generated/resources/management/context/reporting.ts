@@ -227,7 +227,9 @@ export class ContextReportingResourceBase {
    * **Requires:** `context:read`
    *
    * @param options.dataAssets - URL-encoded JSON array of `{ connection_id, path?, database?,
-   *   schema? }`. Used to cross-filter facet counts by selected data assets.
+   *   schema?, contextTypes? }`. Used to cross-filter facet counts by selected data assets.
+   *   `contextTypes`: Only this connection's items of these context types (1-200). Allowed on a
+   *   whole-connection entry (no path) when no entry in the same list has a path.
    * @param options.timeBucket - URL-encoded JSON `{ lowerHours, upperHours }`. `upperHours: null`
    *   for open-ended.
    * @param options.createdWithinHours - Count only items created in the last N hours.
@@ -236,14 +238,17 @@ export class ContextReportingResourceBase {
    * @param options.sourceKinds - Also match items people added (uploads) or Modus learned
    *   (learnings), in addition to the selected dataAssets. Repeat the parameter or separate values
    *   with commas.
+   * @param options.sourceKindContextTypes - URL-encoded JSON `{ uploads?: string[]; learnings?:
+   *   string[] }`. Narrows a source kind named in sourceKinds to these context types (1-200 per
+   *   kind), without narrowing the selected dataAssets.
    * @returns Facet counts for the dashboard sidebar.
    *
    * @example
    * await mgmt.context.reporting.getFilterCounts()
    */
-  async getFilterCounts(options: { facets?: readonly string[]; contextTypes?: readonly string[]; verificationStatuses?: readonly string[]; updateSources?: readonly string[]; userId?: string; topics?: readonly string[]; topicLimit?: number; topicOffset?: number; topicSearch?: string; dataAssets?: string; timeBucket?: string; createdWithinHours?: number; sensitiveInfoTypes?: readonly string[]; sensitiveInfoTypeLimit?: number; sensitiveInfoTypeOffset?: number; sensitiveInfoTypeSearch?: string; excludeContextTypes?: readonly string[]; sourceKinds?: readonly string[] } = {}): Promise<FilterCountsResponse> {
+  async getFilterCounts(options: { facets?: readonly string[]; contextTypes?: readonly string[]; verificationStatuses?: readonly string[]; updateSources?: readonly string[]; userId?: string; topics?: readonly string[]; topicLimit?: number; topicOffset?: number; topicSearch?: string; dataAssets?: string; timeBucket?: string; createdWithinHours?: number; sensitiveInfoTypes?: readonly string[]; sensitiveInfoTypeLimit?: number; sensitiveInfoTypeOffset?: number; sensitiveInfoTypeSearch?: string; excludeContextTypes?: readonly string[]; sourceKinds?: readonly string[]; sourceKindContextTypes?: string } = {}): Promise<FilterCountsResponse> {
     const data = await invokeWithRetry(this.config, this.http, 'ContextReportingController_filterCounts', {
-      query: { facets: options.facets, contextTypes: options.contextTypes, verificationStatuses: options.verificationStatuses, updateSources: options.updateSources, userId: options.userId, topics: options.topics, topicLimit: options.topicLimit, topicOffset: options.topicOffset, topicSearch: options.topicSearch, dataAssets: options.dataAssets, timeBucket: options.timeBucket, createdWithinHours: options.createdWithinHours, sensitiveInfoTypes: options.sensitiveInfoTypes, sensitiveInfoTypeLimit: options.sensitiveInfoTypeLimit, sensitiveInfoTypeOffset: options.sensitiveInfoTypeOffset, sensitiveInfoTypeSearch: options.sensitiveInfoTypeSearch, excludeContextTypes: options.excludeContextTypes, sourceKinds: options.sourceKinds },
+      query: { facets: options.facets, contextTypes: options.contextTypes, verificationStatuses: options.verificationStatuses, updateSources: options.updateSources, userId: options.userId, topics: options.topics, topicLimit: options.topicLimit, topicOffset: options.topicOffset, topicSearch: options.topicSearch, dataAssets: options.dataAssets, timeBucket: options.timeBucket, createdWithinHours: options.createdWithinHours, sensitiveInfoTypes: options.sensitiveInfoTypes, sensitiveInfoTypeLimit: options.sensitiveInfoTypeLimit, sensitiveInfoTypeOffset: options.sensitiveInfoTypeOffset, sensitiveInfoTypeSearch: options.sensitiveInfoTypeSearch, excludeContextTypes: options.excludeContextTypes, sourceKinds: options.sourceKinds, sourceKindContextTypes: options.sourceKindContextTypes },
     })
     return data as FilterCountsResponse
   }
@@ -256,6 +261,11 @@ export class ContextReportingResourceBase {
    *
    * **Requires:** `context:read`
    *
+   * @param options.include - `contextTypeCounts` adds `context_type_counts` to each connection: its
+   *   item count per context type, under the same filters as its `filtered_count`. Like that count,
+   *   it ignores the data-asset selection, including any context types picked for a connection, so
+   *   picking one type never zeroes the others; `contextTypes` and the other filters still apply.
+   *   Repeat the parameter or separate values with commas.
    * @param options.category - Limit results to one platform category (e.g. `salesforce`).
    * @param options.connectionId - Limit results to one specific connection (UUID).
    * @param options.search - Case-insensitive substring search over display_name or path.
@@ -268,9 +278,9 @@ export class ContextReportingResourceBase {
    * @example
    * await mgmt.context.reporting.listDataAssets()
    */
-  async listDataAssets(options: { category?: string; connectionId?: string; limit?: number; offset?: number; search?: string; contextTypes?: readonly string[]; verificationStatuses?: readonly string[]; updateSources?: readonly string[]; userId?: string; topics?: readonly string[]; timeBucket?: string; sensitiveInfoTypes?: readonly string[]; excludeContextTypes?: readonly string[] } = {}): Promise<DataAssetsResponse> {
+  async listDataAssets(options: { include?: readonly string[]; category?: string; connectionId?: string; limit?: number; offset?: number; search?: string; contextTypes?: readonly string[]; verificationStatuses?: readonly string[]; updateSources?: readonly string[]; userId?: string; topics?: readonly string[]; timeBucket?: string; sensitiveInfoTypes?: readonly string[]; excludeContextTypes?: readonly string[] } = {}): Promise<DataAssetsResponse> {
     const data = await invokeWithRetry(this.config, this.http, 'ContextReportingController_dataAssets', {
-      query: { category: options.category, connectionId: options.connectionId, limit: options.limit, offset: options.offset, search: options.search, contextTypes: options.contextTypes, verificationStatuses: options.verificationStatuses, updateSources: options.updateSources, userId: options.userId, topics: options.topics, timeBucket: options.timeBucket, sensitiveInfoTypes: options.sensitiveInfoTypes, excludeContextTypes: options.excludeContextTypes },
+      query: { include: options.include, category: options.category, connectionId: options.connectionId, limit: options.limit, offset: options.offset, search: options.search, contextTypes: options.contextTypes, verificationStatuses: options.verificationStatuses, updateSources: options.updateSources, userId: options.userId, topics: options.topics, timeBucket: options.timeBucket, sensitiveInfoTypes: options.sensitiveInfoTypes, excludeContextTypes: options.excludeContextTypes },
     })
     return data as DataAssetsResponse
   }
