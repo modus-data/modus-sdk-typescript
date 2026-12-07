@@ -7,7 +7,6 @@ import { ManagementAuditEventsResource } from './audit-events.js'
 import { ManagementUsageResource } from './usage.js'
 import { ManagementToolsResource } from './tools.js'
 import { ManagementUsersResource } from './users.js'
-import { ManagementGitResource } from './git.js'
 import { ManagementLlmResource } from './llm.js'
 import { ManagementSecurityResource } from './security.js'
 import { ManagementDirectorySyncResource } from './directory-sync.js'
@@ -28,7 +27,6 @@ export class ModusManagement extends ModusClientBase {
   readonly auditEvents: ManagementAuditEventsResource
   readonly tools: ManagementToolsResource
   readonly users: ManagementUsersResource
-  readonly git: ManagementGitResource
   readonly llm: ManagementLlmResource
   readonly security: ManagementSecurityResource
   readonly directorySync: ManagementDirectorySyncResource
@@ -43,7 +41,6 @@ export class ModusManagement extends ModusClientBase {
     this.auditEvents = new ManagementAuditEventsResource(this.http, this.config)
     this.tools = new ManagementToolsResource(this.http, this.config)
     this.users = new ManagementUsersResource(this.http, this.config)
-    this.git = new ManagementGitResource(this.http, this.config)
     this.llm = new ManagementLlmResource(this.http, this.config)
     this.security = new ManagementSecurityResource(this.http, this.config)
     this.directorySync = new ManagementDirectorySyncResource(this.http, this.config)
@@ -80,7 +77,6 @@ export type { AuditExportRequest, ManagementAuditEventsResource } from './audit-
 export type { AuditEvent, AuditEventOrder } from './types/audit-events.js'
 export type { ManagementToolsResource } from './tools.js'
 export type { ManagementUsersResource, MemberGroup, OrgMember } from './users.js'
-export type { ManagementGitResource } from './git.js'
 export type { ManagementLlmResource } from './llm.js'
 export type { ManagementSecurityResource } from './security.js'
 export type { ManagementDirectorySyncResource } from './directory-sync.js'
@@ -101,7 +97,6 @@ export type {
 } from '../types/provider-catalog.js'
 export type { ManagementConnectionsResource } from './connections.js'
 export type { ConnectionDeletion, UpdateConnectionGroupAccess, UpdatedConnectionGroupAccess } from '../types/managed-connections.js'
-export type { GitStatus, GitSyncState, GitForkState, GitConnectFork, GitDisconnect, ConnectGitFork } from '../types/git.js'
 export type {
   AddEvaluationCase,
   EvaluationCase,

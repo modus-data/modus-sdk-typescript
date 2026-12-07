@@ -43,7 +43,7 @@ release, including pre-1.0 (`0.x`) releases.
 - Resume reads that need a fresh caller credential with `reauthorize` and the interrupt ID from `authorization_required`, separately from write approvals.
 - Dashboard definitions accept `allowPublishedComments` (off by default). Comment thread updates accept `message` with `id`, `expectedBody`, and replacement `body` to edit your own comment without overwriting a concurrent change.
 - Fork your own or a shared conversation at a selected message with `modus.conversations.fork`.
-- Read connection and Git synchronization status, manage connection access, start connection discovery with `connections.startDiscovery(connectionId)` (the server picks the connection's platform; no request body), and inspect credential-free LLM and directory synchronization metadata.
+- Read connection status, manage connection access, start connection discovery with `connections.startDiscovery(connectionId)` (the server picks the connection's platform; no request body), and inspect credential-free LLM and directory synchronization metadata.
 
 ### Changed
 
@@ -51,6 +51,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Removed
 
+- **MAJOR:** Git sync is removed: `ModusManagement.git` (`getStatus`, `listSyncState`, `getForkState`, `connectFork`, `disconnect`) and the `GitStatus`, `GitSyncState`, `GitForkState`, `GitConnectFork`, `GitDisconnect` and `ConnectGitFork` types are gone, and the API's `/git` endpoints return 404. Deploying a scope or workflow (`POST /scopes/{id}/deploy`, `POST /workflows/{id}/deploy`) no longer takes a request body: its only field, `expectedMainShaOverride`, is gone, and a body that is still sent is ignored.
 - **MAJOR:** the connection setup response renames `supportsDataSelection` to `supportsScopedAccess` and `selectionRequired` to `preferencesRequired`; connection lists return `rootModel` (type `RootModelDto`, roots `RootObjectTypeDto`) instead of `selectionModel` (`SelectionModelDto`).
 - **MAJOR:** `selection_id` is no longer a column of the `context_items` table that `context.items.query()` runs SQL over; a statement naming it returns 400. `connection_id` and `data_path` place an item.
 
