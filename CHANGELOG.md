@@ -9,6 +9,10 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+### Changed
+
+- Run requests made with an API token follow the same rules as the web app: the 32,000-character message limit, the model allow-list and the scope-draft refusal no longer apply, and a `source` you send is kept. A request with no `source` still records `modus_api` (Modus) or `api` (scope, Workflow). (CU-z93r0bdceq)
+
 ### Removed
 
 - **Breaking:** Pipedream app discovery, account listing, authorization, action categorization and disconnection methods. Use native connections or external MCP servers. Saved Pipedream tool selections are retired. (CU-z93r0bdtf5)

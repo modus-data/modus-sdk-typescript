@@ -6409,7 +6409,7 @@ export interface paths {
         put?: never;
         /**
          * Chat with a scope
-         * @description Sends a message to a published scope and streams the reply as Server-Sent Events. Reuse `sessionId` to continue the conversation. The final `done` event carries the answer in `content`. Send Accept: application/json to poll instead of streaming. API tokens cannot run a draft (`version: draft`).
+         * @description Sends a message to a published scope and streams the reply as Server-Sent Events. Reuse `sessionId` to continue the conversation. The final `done` event carries the answer in `content`. Send Accept: application/json to poll instead of streaming.
          *
          *     **Requires:** `scopes:invoke`
          */
@@ -13819,18 +13819,18 @@ export interface components {
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;
-            /** @description The run's input, which the workflow's first step receives. Omit it, or send an empty string, to trigger a run with no input. API tokens are held to the 32,000-character limit. */
+            /** @description The run's input, which the workflow's first step receives. Omit it, or send an empty string, to trigger a run with no input. */
             message?: string;
             /** @description A token you choose that threads runs into one conversation: send the same value on each run. Omit it for a one-off run; the server then assigns an id it does not return, so that run cannot be continued. */
             sessionId?: string;
@@ -13905,14 +13905,14 @@ export interface components {
             lastSeenEventId?: string;
         };
         CopilotRunDto: {
-            /** @description The user message to send. API tokens are held to the 32,000-character limit; a longer message is refused before the run starts. */
+            /** @description The user message to send. */
             message: string;
             /** @description Opaque client-generated conversation token for continuity. The server NEVER derives the run target identity (scope/workflow/modus) from this string — target identity comes only from the request path and DTO (see RunTarget). It is used solely to thread successive turns of the same conversation together. */
             sessionId: string;
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
@@ -13922,7 +13922,7 @@ export interface components {
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;
@@ -13937,14 +13937,14 @@ export interface components {
             selectedNodeId?: string;
         };
         DashboardAssistantRunDto: {
-            /** @description The user message to send. API tokens are held to the 32,000-character limit; a longer message is refused before the run starts. */
+            /** @description The user message to send. */
             message: string;
             /** @description Opaque client-generated conversation token for continuity. The server NEVER derives the run target identity (scope/workflow/modus) from this string — target identity comes only from the request path and DTO (see RunTarget). It is used solely to thread successive turns of the same conversation together. */
             sessionId: string;
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
@@ -13954,7 +13954,7 @@ export interface components {
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;
@@ -13980,14 +13980,14 @@ export interface components {
             };
         };
         DashboardCopilotRunDto: {
-            /** @description The user message to send. API tokens are held to the 32,000-character limit; a longer message is refused before the run starts. */
+            /** @description The user message to send. */
             message: string;
             /** @description Opaque client-generated conversation token for continuity. The server NEVER derives the run target identity (scope/workflow/modus) from this string — target identity comes only from the request path and DTO (see RunTarget). It is used solely to thread successive turns of the same conversation together. */
             sessionId: string;
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
@@ -13997,7 +13997,7 @@ export interface components {
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;
@@ -14054,14 +14054,14 @@ export interface components {
             error: components["schemas"]["ErrorEnvelopeDto1"];
         };
         FollowUpRunDto: {
-            /** @description The user message to send. API tokens are held to the 32,000-character limit; a longer message is refused before the run starts. */
+            /** @description The user message to send. */
             message: string;
             /** @description Opaque client-generated conversation token for continuity. The server NEVER derives the run target identity (scope/workflow/modus) from this string — target identity comes only from the request path and DTO (see RunTarget). It is used solely to thread successive turns of the same conversation together. */
             sessionId: string;
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
@@ -14071,7 +14071,7 @@ export interface components {
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;
@@ -14101,14 +14101,14 @@ export interface components {
             nextRun: components["schemas"]["FollowUpRunDto"];
         };
         ModusRunDto: {
-            /** @description The user message to send. API tokens are held to the 32,000-character limit; a longer message is refused before the run starts. */
+            /** @description The user message to send. */
             message: string;
             /** @description Opaque client-generated conversation token for continuity. The server NEVER derives the run target identity (scope/workflow/modus) from this string — target identity comes only from the request path and DTO (see RunTarget). It is used solely to thread successive turns of the same conversation together. */
             sessionId: string;
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
@@ -14118,7 +14118,7 @@ export interface components {
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;
@@ -14138,7 +14138,7 @@ export interface components {
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
@@ -14148,7 +14148,7 @@ export interface components {
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;
@@ -14180,7 +14180,7 @@ export interface components {
         RunConfigDto: {
             /** @description Auto-approve only the listed tools in this conversation, including with different inputs; omit to ask each time. Named scopes always use their persistent tool approvals, for the acting user or workflow owner. Explicit publish or workflow approval steps still require a decision. */
             writeApproval?: components["schemas"]["WriteApprovalScopeDto"];
-            /** @description Model id, e.g. claude-sonnet-4.6. API tokens must send one of: default, claude-sonnet-5, claude-sonnet-5.5, claude-sonnet-4.6, claude-opus-4.8, claude-opus-5.5, claude-haiku-5.5, claude-fable-5.2, gpt-5.2, gpt-5.5, gpt-5-mini, gpt-5.6-luna, gpt-6-luna, gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-terra, gpt-oss-120b, gpt-oss-20b, qwen3-235b-a22b-2507, qwen3-coder, qwen3-32b, qwen4-max, deepseek-chat-v3.1, deepseek-v4-pro, deepseek-v4-flash-latest, deepseek-v4.1-flash-1017, minimax-m2.7, minimax-m3, minimax-m3.1-flash, minimax-m4, llama-4-maverick, llama-4-scout, llama-3.3-70b-instruct, gemini-3.1-pro-preview, gemini-3-flash-preview, gemini-3.8-flash, gemini-4-neon, gemini-4-carbon, gemini-4-argon, gemini-4-hydrogen, grok-4.3-fast, grok-4.3, grok-4.7, kimi-k3, kimi-k3.1-pro, inkling-2-mini, gemini-3.5-flash-lite, qwen4-35b-a3b, qwen3.8-flash, qwen3.7-plus, muse-spark-1.3, muse-ember-1.0, gpt-6-astra, gpt-6-sol, gpt-6.1-sol, inkling-2-small, muse-spark-open. */
+            /** @description Model id, e.g. claude-sonnet-4.6. */
             model?: string;
             /** @description Model-specific runtime controls. */
             modelSettings?: components["schemas"]["RunModelSettingsDto"];
@@ -14209,14 +14209,14 @@ export interface components {
             composerFileOffload?: boolean;
         };
         RunEnvelopeDto: {
-            /** @description The user message to send. API tokens are held to the 32,000-character limit; a longer message is refused before the run starts. */
+            /** @description The user message to send. */
             message: string;
             /** @description Opaque client-generated conversation token for continuity. The server NEVER derives the run target identity (scope/workflow/modus) from this string — target identity comes only from the request path and DTO (see RunTarget). It is used solely to thread successive turns of the same conversation together. */
             sessionId: string;
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
@@ -14226,7 +14226,7 @@ export interface components {
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;
@@ -14269,19 +14269,19 @@ export interface components {
         /** @enum {string} */
         RunReasoningEffort: "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
         /**
-         * @description Origin of the run. Set by the server for API tokens.
+         * @description Origin of the run.
          * @enum {string}
          */
         RunSource: "home" | "agent_settings" | "agent" | "api" | "modus_api" | "mcp" | "slack" | "slack_dm" | "teams" | "context_chat" | "context_suggestions" | "dashboard_copilot" | "dashboard_assistant" | "email" | "other";
         SkillRunDto: {
-            /** @description The user message to send. API tokens are held to the 32,000-character limit; a longer message is refused before the run starts. */
+            /** @description The user message to send. */
             message: string;
             /** @description Opaque client-generated conversation token for continuity. The server NEVER derives the run target identity (scope/workflow/modus) from this string — target identity comes only from the request path and DTO (see RunTarget). It is used solely to thread successive turns of the same conversation together. */
             sessionId: string;
             /** @description Organization id. Ignored for authenticated callers — the server uses the principal's org. */
             organizationId?: string;
             /**
-             * @description Saved version to run (scope/workflow; ignored for Modus). API tokens may not run a scope draft.
+             * @description Saved version to run (scope/workflow; ignored for Modus).
              * @enum {string}
              */
             version?: "published" | "draft";
@@ -14291,7 +14291,7 @@ export interface components {
             attachments?: components["schemas"]["AttachmentsDto"];
             userContext?: components["schemas"]["UserContextDto"];
             supplementalContext?: components["schemas"]["SupplementalContextDto"];
-            /** @description Origin of the run. Set by the server for API tokens. */
+            /** @description Origin of the run. */
             source?: components["schemas"]["RunSource"];
             /** @description Client-supplied run id (Idempotency-Key header wins). */
             runId?: string;

@@ -444,14 +444,6 @@ describe.skipIf(!hasLive)('J1 chat on the agent host', () => {
     expect(replay.types.at(-1)).toBe('done')
   })
 
-  it.each([
-    ['an unknown model', { message: 'hi', config: { model: 'not-a-model' } }, /Unknown model/],
-    ['a 32,001-character message', { message: 'x'.repeat(32_001), config: { model: MODEL } }, /32000/],
-  ])('raw run POST: %s is a 400 before any event, after 1 request', async (_label, body, message) => {
-    const e = await expectApiError(() => drain(c.workflows.runs.createModus(body as never)), { ...BAD_REQUEST, info: 'absent' })
-    expect(e.message).toMatch(message)
-  })
-
   // #9704 removed the buffered routes: API Gateway → Nest must answer 404, not a validation 400.
   it.each([
     '/api/v1/modus/chat',
