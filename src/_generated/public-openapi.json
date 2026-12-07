@@ -34538,7 +34538,7 @@
     },
     "/api/v1/context/suggestions/{id}/approve": {
       "post": {
-        "description": "Applies the selected resolution option to the context items the caller can manage.\n\n**Requires:** `context:write`",
+        "description": "Applies the selected resolution option to the context items the caller can manage. A source-fix option only recommends a change: the user applies it in the source system, so it cannot be approved.\n\n**Requires:** `context:write`",
         "operationId": "ContextSuggestionsController_approve",
         "parameters": [
           {
@@ -86967,6 +86967,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/SuggestionPromoteLearningEditDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SuggestionSourceFixEditDto"
                 }
               ]
             }
@@ -87216,6 +87219,43 @@
         },
         "required": [
           "success"
+        ]
+      },
+      "SuggestionSourceFixEditDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuggestionSourceFixKind"
+              }
+            ]
+          },
+          "uid": {
+            "type": "string"
+          },
+          "correctSourceUid": {
+            "type": "string"
+          },
+          "proposedChange": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "Link to the object in the source system, when the item content gives one."
+          }
+        },
+        "required": [
+          "kind",
+          "uid",
+          "correctSourceUid",
+          "proposedChange"
+        ]
+      },
+      "SuggestionSourceFixKind": {
+        "type": "string",
+        "enum": [
+          "fix_in_source"
         ]
       },
       "SuggestionUndoResponseDto": {

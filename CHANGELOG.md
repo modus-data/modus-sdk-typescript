@@ -28,6 +28,7 @@ release, including pre-1.0 (`0.x`) releases.
 - `context.suggestions.list({ includeExtendedOptions: true })` returns `extendedResolutionOptions`: options that amend scoped or personal learnings or promote a shared fact to an organization learning. Without it, a suggestion with any such option is omitted, ordinary options included.
 - Mark nodes in a published scope on graph reads with `scopeId` (`scope_id` in Python); `meta.scope.nodeIds` identifies members without removing surrounding nodes.
 - Save per-tool approvals for the authenticated user and scope with `scopes.setWriteApproval`; workflows use their owner’s saved approvals. Chats without a named scope can send a conversation-only tool allowlist in `config.writeApproval`. Other tools still ask.
+- `extendedResolutionOptions` can include a `fix_in_source` option: a fix to apply in the source system, with a link to the source when one is known. It cannot be approved.
 
 - Filter connection views by workspace or personal connection type.
 - Dashboard element updates accept `display` for colored markdown banners and KPI precision, currency, compact notation, colors and secondary values. Bar chart settings accept `barLabels` for values and stack totals.
