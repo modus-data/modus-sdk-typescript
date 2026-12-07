@@ -9,6 +9,10 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** Pipedream app discovery, account listing, authorization, action categorization and disconnection methods. Use native connections or external MCP servers. Saved Pipedream tool selections are retired. (CU-z93r0bdtf5)
+
 ### Added
 
 - Model identifiers for the complete GPT-6 family and newly priced Anthropic, Google, Qwen, MiniMax, Moonshot, Meta, and Thinking Machines models.

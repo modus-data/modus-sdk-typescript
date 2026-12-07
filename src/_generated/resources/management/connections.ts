@@ -22,11 +22,6 @@ import type {
   ConnectionSuggestionRequest,
   ConnectionSuggestionResponse,
   ConnectionViews,
-  DisconnectedIntegrationAccount,
-  IntegrationAccounts,
-  IntegrationAppActions,
-  IntegrationAppAuthorization,
-  IntegrationApps,
   McpServerAuthorization,
   McpServerAuthorizationResult,
   McpServerConnected,
@@ -183,35 +178,6 @@ export class ConnectionsResourceBase {
       jsonBody: omitUndefined(request as Record<string, unknown>),
     })
     return data as UpdatedConnectionGroupAccess
-  }
-
-  /**
-   * List integration apps.
-   *
-   * **Requires:** `context:read`
-   */
-  async listApps(options: { search?: string; after?: string; before?: string; limit?: number } = {}): Promise<IntegrationApps> {
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_listApps', {
-      query: { search: options.search, after: options.after, before: options.before, limit: options.limit },
-    })
-    return data as IntegrationApps
-  }
-
-  /**
-   * List integration app actions.
-   *
-   * **Requires:** `context:read`
-   */
-  async listAppActions(
-    slug: number | string,
-    options: { q?: string; after?: string; before?: string; limit?: number } = {},
-  ): Promise<IntegrationAppActions> {
-    validateId(slug, 'slug')
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_listActions', {
-      pathParams: { slug },
-      query: { q: options.q, after: options.after, before: options.before, limit: options.limit },
-    })
-    return data as IntegrationAppActions
   }
 
   /**
@@ -473,19 +439,6 @@ export class ConnectionsResourceBase {
   }
 
   /**
-   * Disconnect an integration account.
-   *
-   * **Requires:** one of `connections:manage`, `context:write`
-   */
-  async disconnectAccount(accountId: number | string): Promise<DisconnectedIntegrationAccount> {
-    validateId(accountId, 'account_id')
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_disconnectAccount', {
-      pathParams: { accountId },
-    })
-    return data as DisconnectedIntegrationAccount
-  }
-
-  /**
    * Resolve workspace tree display labels.
    *
    * **Requires:** `context:read` and one of `connections:manage`, `context:write`
@@ -550,18 +503,6 @@ export class ConnectionsResourceBase {
       jsonBody: omitUndefined(request as Record<string, unknown>),
     })
     return data as ConnectionSuggestionResponse
-  }
-
-  /**
-   * List connected integration accounts.
-   *
-   * **Requires:** `context:read`
-   */
-  async listAccountSummaries(options: { app?: string; oauthAppId?: string; after?: string; before?: string; limit?: number } = {}): Promise<IntegrationAccounts> {
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_listAccountSummaries', {
-      query: { app: options.app, oauthAppId: options.oauthAppId, after: options.after, before: options.before, limit: options.limit },
-    })
-    return data as IntegrationAccounts
   }
 
   /**
@@ -765,24 +706,6 @@ export class ConnectionsResourceBase {
       pathParams: { connectionId, authId },
     })
     return data as RemovedConnectionAuthentication
-  }
-
-  /**
-   * Start integration app authorization.
-   *
-   * Returns a short-lived connect link and token for the organization. Open the link to authorize
-   * an app, then list connected accounts to retrieve the new account.
-   *
-   * **Requires:** one of `connections:manage`, `context:write`
-   *
-   * @example
-   * ```ts
-   * const result = await mgmt.connections.startAppAuthorization()
-   * ```
-   */
-  async startAppAuthorization(): Promise<IntegrationAppAuthorization> {
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_createConnectToken')
-    return data as IntegrationAppAuthorization
   }
 
   /**

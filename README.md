@@ -322,7 +322,7 @@ or substituted. Empty slots/maps are valid. Actions are trimmed operation names 
 `:` suffixes. The API rejects flat `{ actions }` entries, integration action arrays,
 `scope`/personal encodings and unknown keys (including the retired `sql_runner`, `looker_bi`,
 `langfuse_observability` and `*_analytics`) with a typed `UnprocessableError` (422), even when
-resending a stored value. General tools, MCP, Pipedream and Coding formats are unchanged.
+resending a stored value. General tools, MCP and Coding formats are unchanged.
 
 ## Pagination
 

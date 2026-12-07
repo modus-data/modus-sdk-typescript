@@ -80,7 +80,7 @@ export type {
   SharedConversations,
 } from './types/conversations.js'
 export { conversationScopeId, conversationSkillId } from './types/conversations.js'
-export type { Connection, InvokeConnectionAction, ConnectionActionResult, CategorizeIntegrationActions, IntegrationActionCategories } from './types/connections.js'
+export type { Connection, InvokeConnectionAction, ConnectionActionResult } from './types/connections.js'
 export type { SupervisionView, VariationView } from './types/views.js'
 export type {
   ContextItem,
