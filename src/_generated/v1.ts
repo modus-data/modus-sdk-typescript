@@ -2209,7 +2209,7 @@ export interface paths {
         put?: never;
         /**
          * Search Context entities
-         * @description Returns matching integration entities such as tables and channels, plus standalone items such as notes and files. `mode: 'picker'` drives a lazy asset tree instead, with `childCount` and keyset/offset `nextPageToken` paging.
+         * @description Returns matching integration entities such as tables and channels, plus standalone items such as notes and files. `mode: 'picker'` drives a lazy asset tree instead, with `childCount` and keyset/offset `nextPageToken` paging, or looks up exact `dataPaths`.
          *
          *     **Requires:** `context:read`
          */
@@ -12124,6 +12124,18 @@ export interface components {
             maxDepth?: number;
             /** @description Picker mode only: the `nextPageToken` from the previous page. Opaque. */
             pageToken?: string;
+            /**
+             * @description Picker mode only: look up these canonical data paths (the first segment of each is the connection id). Returns one entity per path that exists and is visible to the caller, in no particular order; unknown paths are omitted. Duplicates collapse and there is no paging. Cannot be combined with `search`, `parentDataPath` or `pageToken`.
+             * @example [
+             *       [
+             *         "connection-id",
+             *         "ANALYTICS",
+             *         "PUBLIC",
+             *         "ORDERS"
+             *       ]
+             *     ]
+             */
+            dataPaths?: string[][];
         };
         SearchContextEntitiesResponseDto: {
             entities: components["schemas"]["ContextEntityResultDto"][];
