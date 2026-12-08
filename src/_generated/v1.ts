@@ -1657,7 +1657,7 @@ export interface paths {
         };
         /**
          * List dashboards
-         * @description Returns every dashboard you can open (active view) or edit (draft view), each with its full definition. The response is not paginated and can be large.
+         * @description Returns every dashboard built in Modus (not a connected BI tool's) that you can open (active view) or edit (draft view), each with its full definition. The response is not paginated and can be large.
          *
          *     **Requires:** `context:read`
          */
@@ -1685,7 +1685,7 @@ export interface paths {
         };
         /**
          * Get a dashboard
-         * @description Returns the published version (active) or the working copy (draft, editors only) with its full definition.
+         * @description Returns a dashboard built in Modus, not one in a connected BI tool: the published version (active) or the working copy (draft, editors only) with its full definition.
          *
          *     **Requires:** `context:read`
          */

@@ -18274,7 +18274,7 @@
         ]
       },
       "get": {
-        "description": "Returns every dashboard you can open (active view) or edit (draft view), each with its full definition. The response is not paginated and can be large.\n\n**Requires:** `context:read`",
+        "description": "Returns every dashboard built in Modus (not a connected BI tool's) that you can open (active view) or edit (draft view), each with its full definition. The response is not paginated and can be large.\n\n**Requires:** `context:read`",
         "operationId": "DashboardsController_list",
         "parameters": [
           {
@@ -18470,7 +18470,7 @@
     },
     "/api/v1/context/dashboards/{dashboardId}": {
       "get": {
-        "description": "Returns the published version (active) or the working copy (draft, editors only) with its full definition.\n\n**Requires:** `context:read`",
+        "description": "Returns a dashboard built in Modus, not one in a connected BI tool: the published version (active) or the working copy (draft, editors only) with its full definition.\n\n**Requires:** `context:read`",
         "operationId": "DashboardsController_get",
         "parameters": [
           {
