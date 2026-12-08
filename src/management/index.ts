@@ -198,6 +198,7 @@ export type {
 } from './types/memories.js'
 
 export type { WorkflowEmailAddress } from '../types/workflows.js'
+export type { WorkflowWebhook, WorkflowWebhookSecret } from '../types/workflows.js'
 export type {
   ScopeVariationList, SelectableCallTarget, ScopeMcpDiscoverRequest, ScopeMcpDiscoverResponse,
   ScopeMcpCreateRequest, ScopeMcpConnection, ScopeMcpConnectionDetail, ScopeMcpConnectionList,

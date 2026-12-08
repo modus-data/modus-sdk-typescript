@@ -56,6 +56,8 @@ function querySample(operationId: string, name: string): QueryArgument {
  * with the Python wiring test's `_SAMPLES`.
  */
 const SAMPLES: Record<string, Record<string, unknown>> = {
+  WorkflowWebhook: { endpointPath: '/api/v1/workflows/42/webhook/receive?orgId=org_example', configured: true, active: true },
+  WorkflowWebhookSecret: { endpointPath: '/api/v1/workflows/42/webhook/receive?orgId=org_example', configured: true, active: true, secret: 'modus_wh_example' },
   ConnectionSetup: {"platform": "snowflake", "name": "Snowflake", "description": "Warehouse", "supportsScopedAccess": true, "preferencesRequired": true, "methods": []},
   ConnectionAuthorizationRequest: {"method": "app", "mode": "workspace"},
   ConnectionAuthorization: {"url": "https://connect.example.com/session", "sessionId": "session", "expiresAt": "2030-01-01T00:00:00Z"},

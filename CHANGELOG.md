@@ -20,6 +20,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Workflow webhook configuration, one-time secret generation and rotation, revocation, and the `webhook` run source.
 - Model identifiers for the complete GPT-6 family and newly priced Anthropic, Google, Qwen, MiniMax, Moonshot, Meta, and Thinking Machines models.
 - Context item search and filter counts can narrow one selected connection to some context types (`dataAssets[].contextTypes`) and a source kind to some context types (`sourceKindContextTypes`); data assets can return each connection's count per context type (`include=contextTypeCounts`).
 - Resolve published scope membership for nodes already loaded in a graph, without fetching the graph again.
