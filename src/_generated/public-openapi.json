@@ -40377,7 +40377,8 @@
                 "draft",
                 "published"
               ],
-              "type": "string"
+              "type": "string",
+              "example": "active"
             }
           },
           {
@@ -61944,7 +61945,8 @@
                 "draft",
                 "published"
               ],
-              "type": "string"
+              "type": "string",
+              "example": "draft"
             }
           },
           {
@@ -61957,7 +61959,8 @@
                 "task",
                 "workflow"
               ],
-              "type": "string"
+              "type": "string",
+              "example": "task"
             }
           },
           {
@@ -69435,7 +69438,8 @@
             "in": "path",
             "description": "Numeric scope id.",
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "example": 42
             }
           }
         ],
@@ -74049,7 +74053,6 @@
             }
           },
           "proposedChange": {
-            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/SuggestionProposedChangeDto"
@@ -75705,6 +75708,7 @@
             "description": "Current draft revision; pass it as expectedRevision on the next write."
           },
           "element": {
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardElementDto"
@@ -76576,6 +76580,7 @@
             "description": "Current draft revision; pass it as expectedRevision on the next write."
           },
           "element": {
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/DashboardElementDto"
