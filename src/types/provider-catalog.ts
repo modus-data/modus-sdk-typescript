@@ -11,6 +11,7 @@ export type DirectorySyncMappedGroups = components['schemas']['DirectoryMappings
 export type ActivateDirectorySync = components['schemas']['ActivateDirectorySyncDto']
 export type MapDirectorySyncGroups = components['schemas']['DirectoryMappingsDto']
 export type ModelRouting = components['schemas']['MappingsResponseDto']
+export type ModelAvailability = components['schemas']['ModelAvailabilityDto']
 export type ReplaceModelRouting = components['schemas']['ReplaceMappingsDto']
 export type MapDirectorySyncGroup = components['schemas']['DirectoryMappingTargetDto']
 export type DirectorySyncMappedGroup = components['schemas']['DirectoryMappingConvertedItemDto']

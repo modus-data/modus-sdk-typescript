@@ -36523,6 +36523,350 @@
         ]
       }
     },
+    "/api/v1/llm/models": {
+      "get": {
+        "description": "Returns the models hidden from new selections in the active organization.\n\n**Requires:** `users:read`",
+        "operationId": "ModelAvailabilityController_getModelAvailability",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelAvailabilityDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Invalid value for query parameter `pageSize`.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "status": "UNAUTHENTICATED",
+                    "message": "Missing or invalid access token.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "status": "PERMISSION_DENIED",
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "message": "Too many requests. Please retry after a short delay.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "status": "INTERNAL",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get organization model availability",
+        "tags": [
+          "LLM Providers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "users:read"
+        ],
+        "x-modus-service": "modus-api",
+        "servers": [
+          {
+            "url": "https://api.getmodus.com"
+          }
+        ]
+      },
+      "put": {
+        "description": "Sets the models hidden from new selections in the active organization. Restricted to organization owners and admins.\n\n**Requires:** `users:write`",
+        "operationId": "ModelAvailabilityController_updateModelAvailability",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelAvailabilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelAvailabilityDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Invalid value for query parameter `pageSize`.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "status": "UNAUTHENTICATED",
+                    "message": "Missing or invalid access token.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "status": "PERMISSION_DENIED",
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Resource not found.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "CONFLICT",
+                    "status": "ALREADY_EXISTS",
+                    "message": "A resource with that identifier already exists.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Request body exceeds the 1 MiB limit.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Updates that would revoke your own access are not allowed.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "message": "Too many requests. Please retry after a short delay.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "status": "INTERNAL",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update organization model availability",
+        "tags": [
+          "LLM Providers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "users:write"
+        ],
+        "x-modus-service": "modus-api",
+        "servers": [
+          {
+            "url": "https://api.getmodus.com"
+          }
+        ]
+      }
+    },
     "/api/v1/llm/provider-catalog": {
       "get": {
         "description": "Lists provider identifiers, aliases, types, and health without credential or configuration details.\n\n**Requires:** `users:write`",
@@ -60333,350 +60677,6 @@
         ]
       }
     },
-    "/api/v1/users/organization/models": {
-      "get": {
-        "description": "Returns the models hidden from new selections in the active organization.\n\n**Requires:** `users:read`",
-        "operationId": "OrganizationController_getModelSettings",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrganizationModelSettingsDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "BAD_REQUEST",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Invalid value for query parameter `pageSize`.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "status": "UNAUTHENTICATED",
-                    "message": "Missing or invalid access token.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "FORBIDDEN",
-                    "status": "PERMISSION_DENIED",
-                    "message": "Missing required scope(s) for this operation.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
-                    "info": {
-                      "missing": [
-                        "<required-scope>"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "status": "RESOURCE_EXHAUSTED",
-                    "message": "Too many requests. Please retry after a short delay.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "status": "INTERNAL",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get organization model availability",
-        "tags": [
-          "Users"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-scopes": [
-          "users:read"
-        ],
-        "x-modus-service": "modus-api",
-        "servers": [
-          {
-            "url": "https://api.getmodus.com"
-          }
-        ]
-      },
-      "put": {
-        "description": "Sets the models hidden from new selections in the active organization. Restricted to organization owners and admins.\n\n**Requires:** `users:write`",
-        "operationId": "OrganizationController_updateModelSettings",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OrganizationModelSettingsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrganizationModelSettingsDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "BAD_REQUEST",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Invalid value for query parameter `pageSize`.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "status": "UNAUTHENTICATED",
-                    "message": "Missing or invalid access token.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "FORBIDDEN",
-                    "status": "PERMISSION_DENIED",
-                    "message": "Missing required scope(s) for this operation.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
-                    "info": {
-                      "missing": [
-                        "<required-scope>"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "NOT_FOUND",
-                    "status": "NOT_FOUND",
-                    "message": "Resource not found.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "CONFLICT",
-                    "status": "ALREADY_EXISTS",
-                    "message": "A resource with that identifier already exists.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "PAYLOAD_TOO_LARGE",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Request body exceeds the 1 MiB limit.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION",
-                    "status": "INVALID_ARGUMENT",
-                    "message": "Updates that would revoke your own access are not allowed.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "status": "RESOURCE_EXHAUSTED",
-                    "message": "Too many requests. Please retry after a short delay.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "status": "INTERNAL",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Update organization model availability",
-        "tags": [
-          "Users"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-scopes": [
-          "users:write"
-        ],
-        "x-modus-service": "modus-api",
-        "servers": [
-          {
-            "url": "https://api.getmodus.com"
-          }
-        ]
-      }
-    },
     "/api/v1/users/organization/profile": {
       "get": {
         "description": "Returns the description of the active organization.\n\n**Requires:** `users:read`",
@@ -81102,6 +81102,24 @@
           "mentions"
         ]
       },
+      "ModelAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "disabledModelIds": {
+            "description": "Canonical model IDs hidden from new model selections in this organization.",
+            "example": [
+              "gpt-5-mini"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "disabledModelIds"
+        ]
+      },
       "ModelSettingsDto": {
         "type": "object",
         "properties": {
@@ -81478,24 +81496,6 @@
           "email",
           "image_url",
           "role"
-        ]
-      },
-      "OrganizationModelSettingsDto": {
-        "type": "object",
-        "properties": {
-          "disabledModelIds": {
-            "description": "Canonical model IDs hidden from new model selections in this organization.",
-            "example": [
-              "gpt-5-mini"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "disabledModelIds"
         ]
       },
       "OrganizationProfileDto": {

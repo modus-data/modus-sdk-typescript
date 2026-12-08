@@ -5,6 +5,7 @@ import type { HttpClient } from '../../../_http.js'
 import { invokeWithRetry, omitUndefined } from '../../../_request.js'
 import type {
   LlmProviderCatalog,
+  ModelAvailability,
   ModelRouting,
   ReplaceModelRouting,
 } from '../../../types/provider-catalog.js'
@@ -52,5 +53,40 @@ export class LlmResourceBase {
       jsonBody: omitUndefined(request as Record<string, unknown>),
     })
     return data as ModelRouting
+  }
+
+  /**
+   * Get organization model availability.
+   *
+   * Returns the models hidden from new selections in the active organization.
+   *
+   * **Requires:** `users:read`
+   *
+   * @example
+   * await mgmt.llm.getModelAvailability()
+   */
+  async getModelAvailability(): Promise<ModelAvailability> {
+    const data = await invokeWithRetry(this.config, this.http, 'ModelAvailabilityController_getModelAvailability')
+    return data as ModelAvailability
+  }
+
+  /**
+   * Update organization model availability.
+   *
+   * Sets the models hidden from new selections in the active organization. Restricted to
+   * organization owners and admins.
+   *
+   * **Requires:** `users:write`
+   *
+   * @param input - Request body; see `ModelAvailability`.
+   *
+   * @example
+   * await mgmt.llm.updateModelAvailability({"disabledModelIds": ["gpt-5-mini"]})
+   */
+  async updateModelAvailability(input: ModelAvailability): Promise<ModelAvailability> {
+    const data = await invokeWithRetry(this.config, this.http, 'ModelAvailabilityController_updateModelAvailability', {
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as ModelAvailability
   }
 }

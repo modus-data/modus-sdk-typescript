@@ -12,7 +12,6 @@ import type {
   MutateMemberGroupResponse,
   MutateMembers,
   MyMemberGroupIdsResponse,
-  OrganizationModelSettings,
   OrganizationProfile,
   OrganizationSettings,
   SetOrgSetting,
@@ -129,41 +128,6 @@ export class UsersResourceBase {
       jsonBody: omitUndefined(input as Record<string, unknown>),
     })
     return data as OrganizationProfile
-  }
-
-  /**
-   * Get organization model availability.
-   *
-   * Returns the models hidden from new selections in the active organization.
-   *
-   * **Requires:** `users:read`
-   *
-   * @example
-   * await mgmt.users.getModelSettings()
-   */
-  async getModelSettings(): Promise<OrganizationModelSettings> {
-    const data = await invokeWithRetry(this.config, this.http, 'OrganizationController_getModelSettings')
-    return data as OrganizationModelSettings
-  }
-
-  /**
-   * Update organization model availability.
-   *
-   * Sets the models hidden from new selections in the active organization. Restricted to
-   * organization owners and admins.
-   *
-   * **Requires:** `users:write`
-   *
-   * @param input - Request body; see `OrganizationModelSettings`.
-   *
-   * @example
-   * await mgmt.users.updateModelSettings({"disabledModelIds": ["gpt-5-mini"]})
-   */
-  async updateModelSettings(input: OrganizationModelSettings): Promise<OrganizationModelSettings> {
-    const data = await invokeWithRetry(this.config, this.http, 'OrganizationController_updateModelSettings', {
-      jsonBody: omitUndefined(input as Record<string, unknown>),
-    })
-    return data as OrganizationModelSettings
   }
 
   /**

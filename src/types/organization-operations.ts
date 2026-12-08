@@ -15,7 +15,6 @@ export type ListSupportTicketsResponse = components['schemas']['ListSupportTicke
 export type MutateMemberGroupResponse = components['schemas']['MutateMemberGroupResponseDto']
 export type MutateMembers = components['schemas']['MutateMembersDto']
 export type MyMemberGroupIdsResponse = components['schemas']['MyMemberGroupIdsResponseDto']
-export type OrganizationModelSettings = components['schemas']['OrganizationModelSettingsDto']
 export type OrganizationProfile = components['schemas']['OrganizationProfileDto']
 export type OrganizationSettings = components['schemas']['OrganizationSettingsDto']
 export type ReplaceGroupAccess = components['schemas']['ReplaceGroupAccessDto']

@@ -16,6 +16,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Removed
 
+- **Breaking:** `users.getModelSettings()` and `users.updateModelSettings()` moved to `llm.getModelAvailability()` and `llm.updateModelAvailability()`; the `OrganizationModelSettings` type is now `ModelAvailability`. (CU-z93r0bdqqq)
 - **Breaking:** Pipedream app discovery, account listing, authorization, action categorization and disconnection methods. Use native connections or external MCP servers. Saved Pipedream tool selections are retired. (CU-z93r0bdtf5)
 
 ### Added

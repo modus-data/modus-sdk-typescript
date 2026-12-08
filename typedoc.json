@@ -20,6 +20,7 @@
     "docs/typedoc/Management.tools.ts",
     "docs/typedoc/Management.usage.ts",
     "docs/typedoc/Management.users.ts",
+    "docs/typedoc/Management.llm.ts",
     "docs/typedoc/types.ts"
   ],
   "entryPointStrategy": "resolve",
