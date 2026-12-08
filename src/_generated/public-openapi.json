@@ -67008,7 +67008,7 @@
     },
     "/agent/v1/context/dashboards/{dashboardId}/assistant/runs": {
       "post": {
-        "description": "Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.\n\n**Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`",
+        "description": "Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.\n\n**Requires:** `context:read`, `scopes:invoke`",
         "operationId": "DashboardAssistantController_createDashboard",
         "parameters": [
           {
@@ -67140,11 +67140,8 @@
           }
         ],
         "x-required-scopes": [
-          "context:read"
-        ],
-        "x-required-any-scopes": [
-          "scopes:invoke",
-          "workflows:invoke"
+          "context:read",
+          "scopes:invoke"
         ],
         "x-modus-service": "agent-service",
         "servers": [
@@ -67156,7 +67153,7 @@
     },
     "/agent/v1/context/dashboards/{dashboardId}/copilot/runs": {
       "post": {
-        "description": "Edits the pinned working copy with the caller’s dashboard management access. API credentials require context:read and context:write.\n\n**Requires:** `context:write`",
+        "description": "Edits the pinned working copy with the caller’s dashboard management access.\n\n**Requires:** `context:read`, `context:write`, `scopes:invoke`",
         "operationId": "DashboardCopilotController_createDashboard",
         "parameters": [
           {
@@ -67288,7 +67285,9 @@
           }
         ],
         "x-required-scopes": [
-          "context:write"
+          "context:read",
+          "context:write",
+          "scopes:invoke"
         ],
         "x-modus-service": "agent-service",
         "servers": [
@@ -67300,7 +67299,7 @@
     },
     "/agent/v1/context/dashboards/{dashboardId}/elements/{elementId}/assistant/runs": {
       "post": {
-        "description": "Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.\n\n**Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`",
+        "description": "Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.\n\n**Requires:** `context:read`, `scopes:invoke`",
         "operationId": "DashboardAssistantController_create",
         "parameters": [
           {
@@ -67441,11 +67440,8 @@
           }
         ],
         "x-required-scopes": [
-          "context:read"
-        ],
-        "x-required-any-scopes": [
-          "scopes:invoke",
-          "workflows:invoke"
+          "context:read",
+          "scopes:invoke"
         ],
         "x-modus-service": "agent-service",
         "servers": [
@@ -67457,7 +67453,7 @@
     },
     "/agent/v1/context/dashboards/{dashboardId}/elements/{elementId}/copilot/runs": {
       "post": {
-        "description": "Edits the pinned working copy with the caller’s dashboard management access. API credentials require context:read and context:write.\n\n**Requires:** `context:write`",
+        "description": "Edits the pinned working copy with the caller’s dashboard management access.\n\n**Requires:** `context:read`, `context:write`, `scopes:invoke`",
         "operationId": "DashboardCopilotController_create",
         "parameters": [
           {
@@ -67598,7 +67594,9 @@
           }
         ],
         "x-required-scopes": [
-          "context:write"
+          "context:read",
+          "context:write",
+          "scopes:invoke"
         ],
         "x-modus-service": "agent-service",
         "servers": [

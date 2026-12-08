@@ -6035,7 +6035,7 @@ export interface paths {
          * Ask the dashboard assistant
          * @description Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.
          *
-         *     **Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`
+         *     **Requires:** `context:read`, `scopes:invoke`
          */
         post: operations["DashboardAssistantController_createDashboard"];
         delete?: never;
@@ -6055,9 +6055,9 @@ export interface paths {
         put?: never;
         /**
          * Edit a dashboard with the copilot
-         * @description Edits the pinned working copy with the caller’s dashboard management access. API credentials require context:read and context:write.
+         * @description Edits the pinned working copy with the caller’s dashboard management access.
          *
-         *     **Requires:** `context:write`
+         *     **Requires:** `context:read`, `context:write`, `scopes:invoke`
          */
         post: operations["DashboardCopilotController_createDashboard"];
         delete?: never;
@@ -6079,7 +6079,7 @@ export interface paths {
          * Ask the dashboard assistant about a selected tile
          * @description Explains the caller’s dashboard version and can add or edit their comments when enabled. Draft runs require editor access.
          *
-         *     **Requires:** `context:read` and one of `scopes:invoke`, `workflows:invoke`
+         *     **Requires:** `context:read`, `scopes:invoke`
          */
         post: operations["DashboardAssistantController_create"];
         delete?: never;
@@ -6099,9 +6099,9 @@ export interface paths {
         put?: never;
         /**
          * Edit a dashboard with the copilot with a selected element
-         * @description Edits the pinned working copy with the caller’s dashboard management access. API credentials require context:read and context:write.
+         * @description Edits the pinned working copy with the caller’s dashboard management access.
          *
-         *     **Requires:** `context:write`
+         *     **Requires:** `context:read`, `context:write`, `scopes:invoke`
          */
         post: operations["DashboardCopilotController_create"];
         delete?: never;

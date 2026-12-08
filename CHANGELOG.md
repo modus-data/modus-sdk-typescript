@@ -12,6 +12,7 @@ release, including pre-1.0 (`0.x`) releases.
 ### Changed
 
 - Run requests made with an API token follow the same rules as the web app: the 32,000-character message limit, the model allow-list and the scope-draft refusal no longer apply, and a `source` you send is kept. A request with no `source` still records `modus_api` (Modus) or `api` (scope, Workflow). (CU-z93r0bdceq)
+- Dashboard copilot and assistant runs require `scopes:invoke`; the person requirement for API tokens is removed. (CU-z93r0bdceq)
 
 ### Removed
 
