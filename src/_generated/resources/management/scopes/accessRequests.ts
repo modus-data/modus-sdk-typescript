@@ -46,10 +46,10 @@ export class ScopesAccessRequestsResourceBase {
   /**
    * Request scope access.
    *
-   * Request Use or Manage access and notify the owner. Repeating a pending request retries its
-   * notification. After dismissal or withdrawal, wait 24 hours from the previous request. After
-   * approval, request again immediately if the requested access is not effective. Requires a person
-   * with a verified email.
+   * Request Use or Manage access from the owner; omit durationMinutes for permanent access or set
+   * it for temporary access from approval. Repeats retry notification; after dismissal or
+   * withdrawal, wait 24 hours from submission before requesting again; approved requests can be
+   * renewed once access is no longer effective.
    *
    * **Requires:** `scopes:read`
    *
@@ -127,10 +127,9 @@ export class ScopesAccessRequestsResourceBase {
   /**
    * Resolve a scope access request.
    *
-   * Owners with scopes:write can immediately grant individual Use or Manage access on any scope, or
-   * dismiss a request; requesters can withdraw their own request. The owner chooses the access
-   * level; existing group access and higher individual access are preserved. Repeat the same
-   * resolution to retry its email safely.
+   * Owners with scopes:write can grant the chosen Use or Manage level for the requested duration or
+   * dismiss; requesters may withdraw. Other grants are preserved; repeat the same decision to retry
+   * notification without extending expiry.
    *
    * **Requires:** `scopes:read`
    *

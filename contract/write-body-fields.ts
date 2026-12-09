@@ -20,7 +20,7 @@ export const SDK_REQUEST_BODY_FIELDS: Record<string, readonly string[]> = {
   ScopeContextItemsController_createCustom: ['kind', 'sourceId', 'sourceName', 'collectionId', 'collectionName', 'externalId', 'fieldName', 'name', 'entityType', 'description', 'content', 'url', 'attributes', 'dataType', 'value', 'samples', 'raw', 'topics', 'access'],
   ScopeContextItemsController_update: ['description', 'topics', 'userFeedback', 'content', 'custom'],
   ConversationForkController_fork: ['messageId', 'includeReply'],
-  ScopeAccessRequestsController_create: ['permission', 'message'],
+  ScopeAccessRequestsController_create: ['permission', 'message', 'durationMinutes'],
   ScopeAccessRequestsController_resolve: ['status', 'permission', 'message'],
   IngestedDataController_upload: ['integration_type', 'request', 'response'],
   ContextItemsController_update: [

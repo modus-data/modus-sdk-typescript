@@ -3820,7 +3820,7 @@ export interface paths {
         put?: never;
         /**
          * Request scope access
-         * @description Request Use or Manage access and notify the owner. Repeating a pending request retries its notification. After dismissal or withdrawal, wait 24 hours from the previous request. After approval, request again immediately if the requested access is not effective. Requires a person with a verified email.
+         * @description Request Use or Manage access from the owner; omit durationMinutes for permanent access or set it for temporary access from approval. Repeats retry notification; after dismissal or withdrawal, wait 24 hours from submission before requesting again; approved requests can be renewed once access is no longer effective.
          *
          *     **Requires:** `scopes:read`
          */
@@ -3846,7 +3846,7 @@ export interface paths {
         head?: never;
         /**
          * Resolve a scope access request
-         * @description Owners with scopes:write can immediately grant individual Use or Manage access on any scope, or dismiss a request; requesters can withdraw their own request. The owner chooses the access level; existing group access and higher individual access are preserved. Repeat the same resolution to retry its email safely.
+         * @description Owners with scopes:write can grant the chosen Use or Manage level for the requested duration or dismiss; requesters may withdraw. Other grants are preserved; repeat the same decision to retry notification without extending expiry.
          *
          *     **Requires:** `scopes:read`
          */
@@ -8853,6 +8853,8 @@ export interface components {
             access?: components["schemas"]["UpdateContextItemAccessDto"];
         };
         CreateScopeAccessRequestDto: {
+            /** @description Access duration in minutes, starting on approval. Omit or use null for permanent access. */
+            durationMinutes?: number | null;
             /** @description Access requested from the scope owner. */
             permission: components["schemas"]["ScopeAccessPermission"];
             /** @description Optional reason for the request, included in the owner’s email. */
@@ -11727,6 +11729,13 @@ export interface components {
          */
         ScopeAccessPermission: "use" | "manage";
         ScopeAccessRequestDto: {
+            /** @description Requested duration in minutes; null means permanent access. */
+            durationMinutes: number | null;
+            /**
+             * Format: date-time
+             * @description Expiry of an approved temporary grant; null for pending or permanent requests.
+             */
+            expiresAt: string | null;
             /** Format: uuid */
             id: string;
             /** Format: int32 */
@@ -12295,6 +12304,11 @@ export interface components {
             nextPageToken: string | null;
         };
         SharedUserDto: {
+            /**
+             * Format: date-time
+             * @description When this individual grant expires. Omit for permanent access.
+             */
+            expiresAt?: string;
             /**
              * @description Lowercased email of a user explicitly granted access to a private scope.
              * @example alice@example.com
