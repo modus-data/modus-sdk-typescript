@@ -12248,6 +12248,8 @@ export interface components {
             id: string;
             name: string;
             children?: components["schemas"]["SensitivityTreeNodeDto"][];
+            /** @description Distinct Context items matching this segment. Items may appear in more than one classification. */
+            itemCount?: number;
             loc?: number;
             value?: number;
             integration?: string;

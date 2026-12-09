@@ -83830,6 +83830,10 @@
               "$ref": "#/components/schemas/SensitivityTreeNodeDto"
             }
           },
+          "itemCount": {
+            "type": "integer",
+            "description": "Distinct Context items matching this segment. Items may appear in more than one classification."
+          },
           "loc": {
             "type": "integer"
           },
