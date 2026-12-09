@@ -67215,6 +67215,14 @@
           "priority": {
             "type": "integer"
           },
+          "reason": {
+            "description": "Why the suggestion exists. Absent on suggestions published before reasons were recorded.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContextSuggestionReason"
+              }
+            ]
+          },
           "status": {
             "allOf": [
               {
@@ -67319,6 +67327,18 @@
           "recommendedResolution",
           "alternativeResolutions"
         ]
+      },
+      "ContextSuggestionReason": {
+        "type": "string",
+        "enum": [
+          "conflict",
+          "duplicate",
+          "outdated",
+          "inaccurate",
+          "ambiguous",
+          "missing_info"
+        ],
+        "description": "Why the suggestion exists. Absent on suggestions published before reasons were recorded."
       },
       "ContextSuggestionStatus": {
         "type": "string",
