@@ -9,6 +9,10 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+### Added
+
+- Context suggestions carry an optional `reason` saying why each exists: `conflict`, `duplicate`, `outdated`, `inaccurate`, `ambiguous` or `missing_info` (`ContextSuggestionReason`). Suggestions published before reasons were recorded have none. (CU-z93r0bc9c6)
+
 ### Changed
 
 - Security summaries count distinct Context items across overlapping classifications. Chart nodes expose `itemCount` for the number of matching items. (CU-z93r0bdf8c)

@@ -8257,6 +8257,8 @@ export interface components {
             title: string;
             problem: string;
             priority: number;
+            /** @description Why the suggestion exists. Absent on suggestions published before reasons were recorded. */
+            reason?: components["schemas"]["ContextSuggestionReason"];
             status: components["schemas"]["ContextSuggestionStatus"];
             recommendedResolution: string;
             alternativeResolutions: string[];
@@ -8279,6 +8281,11 @@ export interface components {
             reopenedSuggestionId?: string;
             needsReview?: boolean;
         };
+        /**
+         * @description Why the suggestion exists. Absent on suggestions published before reasons were recorded.
+         * @enum {string}
+         */
+        ContextSuggestionReason: "conflict" | "duplicate" | "outdated" | "inaccurate" | "ambiguous" | "missing_info";
         /** @enum {string} */
         ContextSuggestionStatus: "open" | "resolved" | "dismissed" | "superseded";
         ContextTypeFacetCountDto: {
