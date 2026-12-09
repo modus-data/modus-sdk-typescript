@@ -369,7 +369,7 @@ export class ContextReportingResourceBase {
    *
    * Returns matching integration entities such as tables and channels, plus standalone items such
    * as notes and files. `mode: 'picker'` drives a lazy asset tree instead, with `childCount` and
-   * keyset/offset `nextPageToken` paging, or looks up exact `dataPaths`.
+   * keyset/offset `nextPageToken` paging, or looks up exact `dataPaths` or `leafIds`.
    *
    * **Requires:** `context:read`
    *

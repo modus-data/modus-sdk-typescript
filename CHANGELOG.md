@@ -23,6 +23,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Context entity search in picker mode accepts `leafIds` with `connectionIds` and `maxDepth`: one unpaged request returns every entity at exactly that depth whose path ends in one of the ids, such as channels by channel id. (CU-z93r0be255)
 - Request temporary scope access with `durationMinutes` (1 minute to 1 year), starting on approval. Responses include `expiresAt`; omitting the duration keeps access permanent.
 
 - Workflow webhook configuration, one-time secret generation and rotation, revocation, and the `webhook` run source.
