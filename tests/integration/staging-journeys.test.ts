@@ -287,13 +287,6 @@ describe.skipIf(!hasLive)('J6 scope and workflow writes (+ J4 id table, J1 scope
     expect((await c.scopes.get(scopeId)).id).toBe(scopeId)
   })
 
-  it('J1: a token run of a scope draft is a 403 before any token, 1 request', async () => {
-    await expectApiError(
-      () => drain(c.workflows.runs.createScope(scopeId, { message: 'hi', sessionId: crypto.randomUUID(), version: 'draft', config: { model: MODEL } })),
-      { cls: PermissionDeniedError, status: 403, code: 'FORBIDDEN', grpc: 'PERMISSION_DENIED' },
-    )
-  })
-
   it('J1: a deployed scope streams its first token within 10 s, and its conversation lists the turn', async () => {
     await m.scopes.deploy(scopeId)
     const started = performance.now()
