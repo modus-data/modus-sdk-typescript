@@ -3285,19 +3285,23 @@ export interface paths {
         };
         /**
          * Get model routing configuration
-         * @description **Requires:** `llm-routing:manage`
+         * @description Returns the organization's LLM provider accounts in the order they are tried for every model, and whether Modus's own accounts back them up.
+         *
+         *     **Requires:** `llm-routing:manage`
          */
         get: operations["LlmController_getModelRouting"];
-        /**
-         * Replace model routing configuration
-         * @description **Requires:** `llm-routing:manage`
-         */
-        put: operations["LlmController_replaceModelRouting"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update model routing configuration
+         * @description Saves the order the organization's provider accounts are tried in, the Modus fall-back switch, or both; an omitted field keeps its saved value. `accountOrder` must list every account exactly once, and fall-back cannot be off with no accounts (400). Returns the saved routing.
+         *
+         *     **Requires:** `llm-routing:manage`
+         */
+        patch: operations["LlmController_updateModelRouting"];
         trace?: never;
     };
     "/api/v1/llm/models": {
@@ -9620,24 +9624,6 @@ export interface components {
             limit: number;
             offset: number;
         };
-        DefaultChainEntryDto: {
-            /**
-             * @description Fallback order within the default chain — 0 is tried first; positions contiguous from 0.
-             * @example 0
-             */
-            position: number;
-            /**
-             * @description True for the platform row: at this position the request routes through Modus-managed providers. At most one; mutually exclusive with providerId.
-             * @example false
-             */
-            platform?: boolean;
-            /**
-             * Format: uuid
-             * @description Id of the registered LLM provider this position routes to. Present on every row except the platform row. Azure providers are rejected here — bind them per model.
-             * @example 5f2c1b3a-0000-4000-a000-000000000001
-             */
-            providerId?: string;
-        };
         DeleteContextItemResponseDto: {
             /**
              * @description UUID of the deleted context item.
@@ -10726,44 +10712,6 @@ export interface components {
             /** @description Origin connection id if the row was emitted by an integration, otherwise null. */
             connectionId: string | null;
         };
-        MappingBindingDto: {
-            /**
-             * @description Canonical model id this binding targets.
-             * @example gpt-5.2
-             * @enum {string}
-             */
-            modelId: "claude-sonnet-5" | "claude-sonnet-5.5" | "claude-sonnet-4.6" | "claude-opus-4.8" | "claude-opus-5.5" | "claude-haiku-5.5" | "claude-fable-5.2" | "gpt-5.2" | "gpt-5.5" | "gpt-5-mini" | "gpt-5.6-luna" | "gpt-6-luna" | "gpt-6.2-astra" | "gpt-6.2-sol" | "gpt-6.1-terra" | "gpt-oss-120b" | "gpt-oss-20b" | "qwen3-235b-a22b-2507" | "qwen3-coder" | "qwen3-32b" | "qwen4-max" | "deepseek-chat-v3.1" | "deepseek-v4-pro" | "deepseek-v4-flash-latest" | "deepseek-v4.1-flash-1017" | "minimax-m2.7" | "minimax-m3" | "minimax-m3.1-flash" | "minimax-m4" | "llama-4-maverick" | "llama-4-scout" | "llama-3.3-70b-instruct" | "gemini-3.1-pro-preview" | "gemini-3-flash-preview" | "gemini-3.8-flash" | "gemini-4-neon" | "gemini-4-carbon" | "gemini-4-argon" | "gemini-4-hydrogen" | "grok-4.3-fast" | "grok-4.3" | "grok-4.7" | "kimi-k3" | "kimi-k3.1-pro" | "inkling-2-mini" | "gemini-3.5-flash-lite" | "qwen4-35b-a3b" | "qwen3.8-flash" | "qwen3.7-plus" | "muse-spark-1.3" | "muse-ember-1.0" | "gpt-6-astra" | "gpt-6-sol" | "gpt-6.1-sol" | "inkling-2-small" | "muse-spark-open";
-            /**
-             * @description Fallback order within the model's provider chain — 0 is tried first. Positions for a given model must be contiguous starting at 0.
-             * @example 0
-             */
-            position: number;
-            /**
-             * @description True for the platform row: at this position the request routes through Modus-managed providers. At most one per model; mutually exclusive with providerId.
-             * @example false
-             */
-            platform?: boolean;
-            /**
-             * Format: uuid
-             * @description Id of the registered LLM provider this chain position routes to. Present on every row except the platform row (`platform: true`).
-             * @example 5f2c1b3a-0000-4000-a000-000000000001
-             */
-            providerId?: string;
-            /**
-             * @description Provider-specific binding settings. `deploymentName` is required when the bound provider is `azure`; absent on the platform row.
-             * @example {
-             *       "deploymentName": "gpt5-prod"
-             *     }
-             */
-            config?: {
-                [key: string]: unknown;
-            };
-        };
-        MappingsResponseDto: {
-            mappings: components["schemas"]["MappingBindingDto"][];
-            /** @description The org-wide default chain; absent when none is configured. */
-            defaultChain?: components["schemas"]["DefaultChainEntryDto"][];
-        };
         McpAuthConfigDto: {
             /**
              * @description Auth scheme used when connecting to the MCP server.
@@ -11191,6 +11139,20 @@ export interface components {
              */
             disabledModelIds: string[];
         };
+        ModelRoutingDto: {
+            /**
+             * @description The ids of the organization's LLM provider accounts in the order they are tried, for every model. A save must list every registered account exactly once.
+             * @example [
+             *       "5f2c1b3a-0000-4000-a000-000000000001"
+             *     ]
+             */
+            accountOrder: string[];
+            /**
+             * @description Whether a request that no listed account can run is served by Modus's own accounts. When false, a model none of the accounts can run is not available.
+             * @example true
+             */
+            fallBackToModus: boolean;
+        };
         ModelSettingsDto: {
             /** @description Optional reasoning effort for models that support it. */
             reasoningEffort?: components["schemas"]["ReasoningEffort"];
@@ -11544,12 +11506,6 @@ export interface components {
         };
         ReplaceGroupAccessDto: {
             entries: components["schemas"]["GroupAccessItemDto"][];
-        };
-        ReplaceMappingsDto: {
-            /** @description Whole-state replacement of every model's chain: registered-provider rows and, optionally, one platform row (`platform: true`) per model at the position where Modus-managed providers should serve. An empty array clears all mappings. */
-            mappings: components["schemas"]["MappingBindingDto"][];
-            /** @description The org-wide DEFAULT chain, applied to every model with no chain of its own (most-specific-wins). Omitted or empty clears it. Azure providers cannot appear here — bind them per model. */
-            defaultChain?: components["schemas"]["DefaultChainEntryDto"][];
         };
         ReplaceSensitivityOverridesDto: {
             overrides: components["schemas"]["SensitivityOverrideItemDto"][];
@@ -13174,6 +13130,20 @@ export interface components {
             metadata?: {
                 [key: string]: unknown;
             } | null;
+        };
+        UpdateModelRoutingDto: {
+            /**
+             * @description The ids of the organization's LLM provider accounts in the order they are tried, for every model. When given, it must list every registered account exactly once. Omit it to keep the saved order.
+             * @example [
+             *       "5f2c1b3a-0000-4000-a000-000000000001"
+             *     ]
+             */
+            accountOrder?: string[];
+            /**
+             * @description Whether a request that no listed account can run is served by Modus's own accounts. It cannot be turned off while the organization has no accounts. Omit it to keep the saved value.
+             * @example true
+             */
+            fallBackToModus?: boolean;
         };
         UpdateOrgLearningDto: {
             text?: string;
@@ -45548,7 +45518,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MappingsResponseDto"];
+                    "application/json": components["schemas"]["ModelRoutingDto"];
                 };
             };
             /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
@@ -45710,7 +45680,7 @@ export interface operations {
             };
         };
     };
-    LlmController_replaceModelRouting: {
+    LlmController_updateModelRouting: {
         parameters: {
             query?: never;
             header?: never;
@@ -45719,7 +45689,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReplaceMappingsDto"];
+                "application/json": components["schemas"]["UpdateModelRoutingDto"];
             };
         };
         responses: {
@@ -45728,7 +45698,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MappingsResponseDto"];
+                    "application/json": components["schemas"]["ModelRoutingDto"];
                 };
             };
             /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */

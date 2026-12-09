@@ -2015,7 +2015,7 @@ export const OPERATIONS = {
     pathParams: [],
     queryParams: [],
     requestSchema: null,
-    responseSchema: "MappingsResponseDto",
+    responseSchema: "ModelRoutingDto",
     idempotent: false,
   },
   "LlmController_listProviderCatalog": {
@@ -2029,15 +2029,15 @@ export const OPERATIONS = {
     responseSchema: "LlmProviderCatalogResponseDto",
     idempotent: false,
   },
-  "LlmController_replaceModelRouting": {
-    method: "PUT",
+  "LlmController_updateModelRouting": {
+    method: "PATCH",
     path: "/api/v1/llm/model-routing",
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
     queryParams: [],
-    requestSchema: "ReplaceMappingsDto",
-    responseSchema: "MappingsResponseDto",
+    requestSchema: "UpdateModelRoutingDto",
+    responseSchema: "ModelRoutingDto",
     idempotent: false,
   },
   "McpServersController_completeOAuth": {

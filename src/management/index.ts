@@ -226,7 +226,7 @@ export type { McpServers, McpServerProbeRequest, McpServerProbe, McpServerUnsave
 export type { ConnectionProbe, ConnectionDiscovery } from '../types/managed-connections.js'
 
 export type { ResolveWorkspaceTreeDisplays, WorkspaceTreeDisplayLabels } from '../types/managed-connections.js'
-export type { ModelAvailability, ModelRouting, ReplaceModelRouting } from '../types/provider-catalog.js'
+export type { ModelAvailability, ModelRouting, UpdateModelRouting } from '../types/provider-catalog.js'
 export type { PersonalAssistant, CreatePersonalAssistant, UpdatePersonalAssistant, PersonalAssistantId, TransferAssistantOwnership } from '../types/assistants.js'
 export type { ScopeAccessRequestsResource, ScopeAccessRequest, ScopeAccessRequestState, CreateScopeAccessRequest, ResolveScopeAccessRequest } from './scopes/access-requests.js'
 

@@ -7,7 +7,7 @@ import type {
   LlmProviderCatalog,
   ModelAvailability,
   ModelRouting,
-  ReplaceModelRouting,
+  UpdateModelRouting,
 } from '../../../types/provider-catalog.js'
 
 /** Generated base for the management `llm` resource. */
@@ -34,6 +34,9 @@ export class LlmResourceBase {
   /**
    * Get model routing configuration.
    *
+   * Returns the organization's LLM provider accounts in the order they are tried for every model,
+   * and whether Modus's own accounts back them up.
+   *
    * **Requires:** `llm-routing:manage`
    */
   async getModelRouting(): Promise<ModelRouting> {
@@ -42,14 +45,18 @@ export class LlmResourceBase {
   }
 
   /**
-   * Replace model routing configuration.
+   * Update model routing configuration.
+   *
+   * Saves the order the organization's provider accounts are tried in, the Modus fall-back switch,
+   * or both; an omitted field keeps its saved value. `accountOrder` must list every account exactly
+   * once, and fall-back cannot be off with no accounts (400). Returns the saved routing.
    *
    * **Requires:** `llm-routing:manage`
    *
-   * @param request - Request body; see `ReplaceModelRouting`.
+   * @param request - Request body; see `UpdateModelRouting`.
    */
-  async replaceModelRouting(request: ReplaceModelRouting): Promise<ModelRouting> {
-    const data = await invokeWithRetry(this.config, this.http, 'LlmController_replaceModelRouting', {
+  async updateModelRouting(request: UpdateModelRouting): Promise<ModelRouting> {
+    const data = await invokeWithRetry(this.config, this.http, 'LlmController_updateModelRouting', {
       jsonBody: omitUndefined(request as Record<string, unknown>),
     })
     return data as ModelRouting
