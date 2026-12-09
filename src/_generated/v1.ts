@@ -14418,7 +14418,7 @@ export interface components {
             name?: string;
             /** @description IANA timezone, e.g. America/New_York. */
             timezone?: string;
-            /** @description User id for system/PAT runs (usage attribution). */
+            /** @description Ignored; the run's user comes from the signed credential. Removed in a later version. */
             userId?: string;
         };
         WorkflowActionDto: {

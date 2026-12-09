@@ -88982,7 +88982,7 @@
           },
           "userId": {
             "type": "string",
-            "description": "User id for system/PAT runs (usage attribution)."
+            "description": "Ignored; the run's user comes from the signed credential. Removed in a later version."
           }
         }
       },
