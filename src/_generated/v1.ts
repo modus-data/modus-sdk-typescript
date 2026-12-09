@@ -1271,7 +1271,9 @@ export interface paths {
         put?: never;
         /**
          * Add an artifact comment
-         * @description **Requires:** `context:write`
+         * @description Artifact viewers can comment without permission to edit artifact content.
+         *
+         *     **Requires:** one of `context:read`, `context:write`
          */
         post: operations["ArtifactCommentsController_create"];
         delete?: never;
@@ -1315,9 +1317,9 @@ export interface paths {
         head?: never;
         /**
          * Update an artifact comment thread
-         * @description Assign or resolve a thread, or edit your own message with its exact current text. Message edits preserve the location, clear mention tags, and return 409 if the text changed. Send message edits separately from assignment or resolution.
+         * @description Viewers can assign or resolve threads and edit their own messages. Message edits require the exact current text, preserve the location, clear mention tags, and return 409 if the text changed. Send message edits separately from assignment or resolution.
          *
-         *     **Requires:** `context:write`
+         *     **Requires:** one of `context:read`, `context:write`
          */
         patch: operations["ArtifactCommentsController_update"];
         trace?: never;
@@ -1333,7 +1335,9 @@ export interface paths {
         put?: never;
         /**
          * Reply to an artifact comment thread
-         * @description **Requires:** `context:write`
+         * @description Artifact viewers can reply without permission to edit artifact content.
+         *
+         *     **Requires:** one of `context:read`, `context:write`
          */
         post: operations["ArtifactCommentsController_reply"];
         delete?: never;

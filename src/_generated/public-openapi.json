@@ -13485,6 +13485,7 @@
         ]
       },
       "post": {
+        "description": "Artifact viewers can comment without permission to edit artifact content.\n\n**Requires:** one of `context:read`, `context:write`",
         "operationId": "ArtifactCommentsController_create",
         "parameters": [
           {
@@ -13703,10 +13704,10 @@
             "bearerAuth": []
           }
         ],
-        "x-required-scopes": [
+        "x-required-any-scopes": [
+          "context:read",
           "context:write"
         ],
-        "description": "**Requires:** `context:write`",
         "x-modus-service": "modus-api",
         "servers": [
           {
@@ -13921,7 +13922,7 @@
     },
     "/api/v1/context/artifacts/{kind}/{id}/comments/{threadId}": {
       "patch": {
-        "description": "Assign or resolve a thread, or edit your own message with its exact current text. Message edits preserve the location, clear mention tags, and return 409 if the text changed. Send message edits separately from assignment or resolution.\n\n**Requires:** `context:write`",
+        "description": "Viewers can assign or resolve threads and edit their own messages. Message edits require the exact current text, preserve the location, clear mention tags, and return 409 if the text changed. Send message edits separately from assignment or resolution.\n\n**Requires:** one of `context:read`, `context:write`",
         "operationId": "ArtifactCommentsController_update",
         "parameters": [
           {
@@ -14143,7 +14144,8 @@
             "bearerAuth": []
           }
         ],
-        "x-required-scopes": [
+        "x-required-any-scopes": [
+          "context:read",
           "context:write"
         ],
         "x-modus-service": "modus-api",
@@ -14156,6 +14158,7 @@
     },
     "/api/v1/context/artifacts/{kind}/{id}/comments/{threadId}/replies": {
       "post": {
+        "description": "Artifact viewers can reply without permission to edit artifact content.\n\n**Requires:** one of `context:read`, `context:write`",
         "operationId": "ArtifactCommentsController_reply",
         "parameters": [
           {
@@ -14384,10 +14387,10 @@
             "bearerAuth": []
           }
         ],
-        "x-required-scopes": [
+        "x-required-any-scopes": [
+          "context:read",
           "context:write"
         ],
-        "description": "**Requires:** `context:write`",
         "x-modus-service": "modus-api",
         "servers": [
           {
