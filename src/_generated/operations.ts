@@ -1155,7 +1155,7 @@ export const OPERATIONS = {
     service: "modus-api",
     serverUrl: "https://api.getmodus.com",
     pathParams: [],
-    queryParams: ["include","category","connectionId","limit","offset","search","contextTypes","excludeContextTypes","verificationStatuses","updateSources","userId","topics","timeBucket","sensitiveInfoTypes"],
+    queryParams: ["include","category","connectionId","parentPath","limit","offset","search","contextTypes","excludeContextTypes","verificationStatuses","updateSources","userId","topics","timeBucket","sensitiveInfoTypes"],
     requestSchema: null,
     responseSchema: "DataAssetsResponseDto",
     idempotent: false,

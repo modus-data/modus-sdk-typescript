@@ -2167,7 +2167,7 @@ export interface paths {
         };
         /**
          * List Context data assets
-         * @description Returns connection summaries plus a paginated slice of asset rows in the requested category. Pass a category or connection to narrow the result.
+         * @description Returns connection summaries plus a paginated slice of asset rows in the requested category. Pass a category or connection to narrow the result. With a connection, `parentPath` lists the assets one level below that path instead.
          *
          *     **Requires:** `context:read`
          */
@@ -35434,8 +35434,10 @@ export interface operations {
                 include?: "contextTypeCounts"[];
                 /** @description Limit results to one platform category (e.g. `salesforce`). */
                 category?: string;
-                /** @description Limit results to one specific connection (UUID). */
+                /** @description Limit results to one specific connection (UUID). Required with `parentPath`. */
                 connectionId?: string;
+                /** @description A JSON array of at most one path segment under `connectionId`. When set, lists the assets one segment below that path instead of the connection's top-level assets: `[]` lists its first level, `["<id>"]` the assets inside that first-level asset. */
+                parentPath?: string;
                 limit?: number;
                 offset?: number;
                 /** @description Case-insensitive substring search over display_name or path. */

@@ -24204,7 +24204,7 @@
     },
     "/api/v1/context/data-assets": {
       "get": {
-        "description": "Returns connection summaries plus a paginated slice of asset rows in the requested category. Pass a category or connection to narrow the result.\n\n**Requires:** `context:read`",
+        "description": "Returns connection summaries plus a paginated slice of asset rows in the requested category. Pass a category or connection to narrow the result. With a connection, `parentPath` lists the assets one level below that path instead.\n\n**Requires:** `context:read`",
         "operationId": "ContextReportingController_dataAssets",
         "parameters": [
           {
@@ -24235,8 +24235,18 @@
             "name": "connectionId",
             "required": false,
             "in": "query",
-            "description": "Limit results to one specific connection (UUID).",
+            "description": "Limit results to one specific connection (UUID). Required with `parentPath`.",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentPath",
+            "required": false,
+            "in": "query",
+            "description": "A JSON array of at most one path segment under `connectionId`. When set, lists the assets one segment below that path instead of the connection's top-level assets: `[]` lists its first level, `[\"<id>\"]` the assets inside that first-level asset.",
+            "schema": {
+              "example": "[\"larkspur-crm\"]",
               "type": "string"
             }
           },

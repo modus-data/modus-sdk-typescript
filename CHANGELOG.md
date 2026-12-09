@@ -25,6 +25,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Data assets take `parentPath`: with `connectionId`, the list holds the assets one level below that path instead of the connection's top-level assets.
 - Context entity search in picker mode accepts `leafIds` with `connectionIds` and `maxDepth`: one unpaged request returns every entity at exactly that depth whose path ends in one of the ids, such as channels by channel id. (CU-z93r0be255)
 - Request temporary scope access with `durationMinutes` (1 minute to 1 year), starting on approval. Responses include `expiresAt`; omitting the duration keeps access permanent.
 

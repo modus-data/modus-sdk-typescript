@@ -257,7 +257,8 @@ export class ContextReportingResourceBase {
    * List Context data assets.
    *
    * Returns connection summaries plus a paginated slice of asset rows in the requested category.
-   * Pass a category or connection to narrow the result.
+   * Pass a category or connection to narrow the result. With a connection, `parentPath` lists the
+   * assets one level below that path instead.
    *
    * **Requires:** `context:read`
    *
@@ -267,7 +268,11 @@ export class ContextReportingResourceBase {
    *   picking one type never zeroes the others; `contextTypes` and the other filters still apply.
    *   Repeat the parameter or separate values with commas.
    * @param options.category - Limit results to one platform category (e.g. `salesforce`).
-   * @param options.connectionId - Limit results to one specific connection (UUID).
+   * @param options.connectionId - Limit results to one specific connection (UUID). Required with
+   *   `parentPath`.
+   * @param options.parentPath - A JSON array of at most one path segment under `connectionId`. When
+   *   set, lists the assets one segment below that path instead of the connection's top-level
+   *   assets: `[]` lists its first level, `["<id>"]` the assets inside that first-level asset.
    * @param options.search - Case-insensitive substring search over display_name or path.
    * @param options.timeBucket - URL-encoded JSON `{ lowerHours, upperHours }`. `upperHours: null`
    *   for open-ended.
@@ -278,9 +283,9 @@ export class ContextReportingResourceBase {
    * @example
    * await mgmt.context.reporting.listDataAssets()
    */
-  async listDataAssets(options: { include?: readonly string[]; category?: string; connectionId?: string; limit?: number; offset?: number; search?: string; contextTypes?: readonly string[]; verificationStatuses?: readonly string[]; updateSources?: readonly string[]; userId?: string; topics?: readonly string[]; timeBucket?: string; sensitiveInfoTypes?: readonly string[]; excludeContextTypes?: readonly string[] } = {}): Promise<DataAssetsResponse> {
+  async listDataAssets(options: { include?: readonly string[]; category?: string; connectionId?: string; parentPath?: string; limit?: number; offset?: number; search?: string; contextTypes?: readonly string[]; verificationStatuses?: readonly string[]; updateSources?: readonly string[]; userId?: string; topics?: readonly string[]; timeBucket?: string; sensitiveInfoTypes?: readonly string[]; excludeContextTypes?: readonly string[] } = {}): Promise<DataAssetsResponse> {
     const data = await invokeWithRetry(this.config, this.http, 'ContextReportingController_dataAssets', {
-      query: { include: options.include, category: options.category, connectionId: options.connectionId, limit: options.limit, offset: options.offset, search: options.search, contextTypes: options.contextTypes, verificationStatuses: options.verificationStatuses, updateSources: options.updateSources, userId: options.userId, topics: options.topics, timeBucket: options.timeBucket, sensitiveInfoTypes: options.sensitiveInfoTypes, excludeContextTypes: options.excludeContextTypes },
+      query: { include: options.include, category: options.category, connectionId: options.connectionId, parentPath: options.parentPath, limit: options.limit, offset: options.offset, search: options.search, contextTypes: options.contextTypes, verificationStatuses: options.verificationStatuses, updateSources: options.updateSources, userId: options.userId, topics: options.topics, timeBucket: options.timeBucket, sensitiveInfoTypes: options.sensitiveInfoTypes, excludeContextTypes: options.excludeContextTypes },
     })
     return data as DataAssetsResponse
   }
