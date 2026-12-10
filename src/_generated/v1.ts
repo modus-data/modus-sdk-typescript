@@ -7669,7 +7669,7 @@ export interface components {
         };
         ComposeSkillContextResponseDto: {
             /**
-             * @description Composed context text for the scope and intent. Usually Markdown; older or non-rendered results may use a JSON fallback. Large bodies are bounded inline previews and REST does not expose full-content access.
+             * @description Composed context text for the scope and intent, as Markdown. Large bodies are bounded inline previews and REST does not expose full-content access.
              * @example ## Retrieved Context
              *
              *     ### customers
@@ -7679,7 +7679,7 @@ export interface components {
             context: string;
             /**
              * @deprecated
-             * @description Deprecated. Always an empty array. Use `context` for composed text (markdown or JSON fallback).
+             * @description Deprecated. Always an empty array. Use `context` for the composed Markdown.
              * @example []
              */
             contextItems: {
@@ -11181,11 +11181,11 @@ export interface components {
             limit?: number;
         };
         ModusContextResponseDto: {
-            /** @description Composed context for the intent (markdown or JSON fallback). */
+            /** @description Composed context for the intent, as Markdown. */
             context: string;
             /**
              * @deprecated
-             * @description Deprecated. Always an empty array. Use `context` for composed text (markdown or JSON fallback).
+             * @description Deprecated. Always an empty array. Use `context` for the composed Markdown.
              * @example []
              */
             contextItems: {
