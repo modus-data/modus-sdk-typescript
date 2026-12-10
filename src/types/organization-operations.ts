@@ -30,3 +30,8 @@ export type UpdateOrganizationProfile = components['schemas']['UpdateOrganizatio
 export type UpdateOrganizationResponse = components['schemas']['UpdateOrganizationResponseDto']
 export type UserPreferenceInput = components['schemas']['UserPreferenceInputDto']
 export type UserPreferences = components['schemas']['UserPreferencesDto']
+
+/** Organization-wide exclusions and connection status for integration tools. */
+export type ToolAccess = components['schemas']['ToolAccessDto']
+/** Explicit tool denials; an empty list allows every tool. */
+export type ToolExclusions = components['schemas']['ToolExclusionsDto']

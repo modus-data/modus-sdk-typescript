@@ -78,6 +78,7 @@ export const WRITE_BODY_ALLOWED_KEYS: Partial<Record<OperationId, readonly strin
   ScopeSupervisionController_set: ["subordinateAgentIds"],
   ScopeSupervisionController_setActive: ["subordinateAgentIds"],
   SuggestionsController_recordEvent: ["eventType", "source", "skillId", "threadId", "metadata"],
+  ToolAccessController_replace: ["exclusions"],
   WorkflowActionsController_cancel: [],
   WorkflowActionsController_execute: ["organizationId", "sessionId", "fileThreadId", "workflowAction", "previousOutputs", "userTimezone", "runId", "automationId", "source"],
   WorkflowInterfacesController_add: ["type", "name", "config"],

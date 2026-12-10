@@ -9,6 +9,8 @@ import type {
   ReplaceSensitivityOverrides,
   SecuritySummary,
   SensitivityOverridesResponse,
+  ToolAccess,
+  ToolExclusions,
 } from '../../../types/organization-operations.js'
 
 /** Generated base for the management `security` resource. */
@@ -105,5 +107,43 @@ export class SecurityResourceBase {
       jsonBody: omitUndefined(input as Record<string, unknown>),
     })
     return data as GroupAccessResponse
+  }
+
+  /**
+   * Get integration tool access.
+   *
+   * Returns organization-wide tool exclusions and connected platform status. All tools are allowed
+   * unless explicitly excluded. Personal and workspace connections have separate exclusions.
+   *
+   * **Requires:** `security:read`
+   *
+   * @example
+   * await mgmt.security.getToolAccess()
+   */
+  async getToolAccess(): Promise<ToolAccess> {
+    const data = await invokeWithRetry(this.config, this.http, 'ToolAccessController_get')
+    return data as ToolAccess
+  }
+
+  /**
+   * Replace integration tool exclusions.
+   *
+   * Replaces all tool exclusions for the organization. Each exclusion identifies a platform
+   * operation and connection mode. An empty array restores access to every tool. New tools remain
+   * allowed by default. Exclusions apply when listing and executing tools, including saved
+   * workflows.
+   *
+   * **Requires:** `security:write`
+   *
+   * @param input - Request body; see `ToolExclusions`.
+   *
+   * @example
+   * await mgmt.security.replaceToolExclusions({ exclusions: [] })
+   */
+  async replaceToolExclusions(input: ToolExclusions): Promise<ToolExclusions> {
+    const data = await invokeWithRetry(this.config, this.http, 'ToolAccessController_replace', {
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as ToolExclusions
   }
 }

@@ -5,6 +5,7 @@
  * these are JSON field names on the wire.
  */
 export const SDK_REQUEST_BODY_FIELDS: Record<string, readonly string[]> = {
+  ToolAccessController_replace: ['exclusions'],
   ConnectionLifecycleController_session: ['method', 'mode', 'connectionId'],
   ConnectionLifecycleController_probe: ['method', 'mode', 'connectionId', 'inputs'],
   ConnectionLifecycleController_complete: ['method', 'mode', 'connectionId', 'submission', 'name', 'deferEnablement', 'allowFailedValidation'],
