@@ -30591,7 +30591,7 @@
         ]
       },
       "delete": {
-        "description": "Deletes a user-created context item. Deleting a Files folder also removes all files, subfolders and parsed file items it contains. Integration-owned items return 422; missing items return 404.\n\n**Requires:** `context:write`",
+        "description": "Deletes a user-created context item. Deleting a Files folder also removes all files, subfolders and parsed file items it contains, and deleting a dashboard's item deletes the dashboard and attempts to delete its alert Workflows. Integration-owned items return 422; missing items return 404.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemsController_delete",
         "parameters": [
           {
@@ -73924,6 +73924,24 @@
             "description": "How far answers may rely on the item, from 0 to 1. `0` means the item is not used to answer questions unless `userFeedback` is `positive`; `null` means it has no score and is used.",
             "example": null
           },
+          "entityType": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kind of thing the item describes as its source names it, such as `table`, `dashboard` or `account`.",
+            "example": "table"
+          },
+          "integration": {
+            "type": "string",
+            "nullable": true,
+            "description": "Key of the platform the item came from; `user_content` for context added in Modus.",
+            "example": "user_content"
+          },
+          "managedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "What maintains the item, such as `user` or `usage_mining` (generated from query history).",
+            "example": "user"
+          },
           "access": {
             "description": "Present for notes, saved queries, links and uploaded files.",
             "allOf": [
@@ -73935,6 +73953,14 @@
           "canManage": {
             "type": "boolean",
             "description": "Present for notes, saved queries, links and uploaded files."
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "Whether deleting the item is expected to succeed for the caller. It does not check the `context:write` scope the delete requires, nor the files inside a Files folder; the delete itself stays authoritative. Present on item reads."
+          },
+          "canMove": {
+            "type": "boolean",
+            "description": "Whether moving the item to another Files folder is expected to succeed for the caller. It does not check the `context:write` scope the move requires, nor the files inside a Files folder; the move itself stays authoritative. Present on item reads."
           }
         },
         "required": [
@@ -82956,6 +82982,24 @@
             "description": "How far answers may rely on the item, from 0 to 1. `0` means the item is not used to answer questions unless `userFeedback` is `positive`; `null` means it has no score and is used.",
             "example": null
           },
+          "entityType": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kind of thing the item describes as its source names it, such as `table`, `dashboard` or `account`.",
+            "example": "table"
+          },
+          "integration": {
+            "type": "string",
+            "nullable": true,
+            "description": "Key of the platform the item came from; `user_content` for context added in Modus.",
+            "example": "user_content"
+          },
+          "managedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "What maintains the item, such as `user` or `usage_mining` (generated from query history).",
+            "example": "user"
+          },
           "access": {
             "description": "Present for notes, saved queries, links and uploaded files.",
             "allOf": [
@@ -82967,6 +83011,14 @@
           "canManage": {
             "type": "boolean",
             "description": "Present for notes, saved queries, links and uploaded files."
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "Whether deleting the item is expected to succeed for the caller. It does not check the `context:write` scope the delete requires, nor the files inside a Files folder; the delete itself stays authoritative. Present on item reads."
+          },
+          "canMove": {
+            "type": "boolean",
+            "description": "Whether moving the item to another Files folder is expected to succeed for the caller. It does not check the `context:write` scope the move requires, nor the files inside a Files folder; the move itself stays authoritative. Present on item reads."
           },
           "file": {
             "description": "Processing status and file metadata for an uploaded file.",

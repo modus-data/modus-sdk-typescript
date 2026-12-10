@@ -2750,7 +2750,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a context item
-         * @description Deletes a user-created context item. Deleting a Files folder also removes all files, subfolders and parsed file items it contains. Integration-owned items return 422; missing items return 404.
+         * @description Deletes a user-created context item. Deleting a Files folder also removes all files, subfolders and parsed file items it contains, and deleting a dashboard's item deletes the dashboard and attempts to delete its alert Workflows. Integration-owned items return 422; missing items return 404.
          *
          *     **Requires:** `context:write`
          */
@@ -8218,10 +8218,29 @@ export interface components {
              * @example null
              */
             qualityScore?: number | null;
+            /**
+             * @description Kind of thing the item describes as its source names it, such as `table`, `dashboard` or `account`.
+             * @example table
+             */
+            entityType?: string | null;
+            /**
+             * @description Key of the platform the item came from; `user_content` for context added in Modus.
+             * @example user_content
+             */
+            integration?: string | null;
+            /**
+             * @description What maintains the item, such as `user` or `usage_mining` (generated from query history).
+             * @example user
+             */
+            managedBy?: string | null;
             /** @description Present for notes, saved queries, links and uploaded files. */
             access?: components["schemas"]["ContextItemAccessDto"];
             /** @description Present for notes, saved queries, links and uploaded files. */
             canManage?: boolean;
+            /** @description Whether deleting the item is expected to succeed for the caller. It does not check the `context:write` scope the delete requires, nor the files inside a Files folder; the delete itself stays authoritative. Present on item reads. */
+            canDelete?: boolean;
+            /** @description Whether moving the item to another Files folder is expected to succeed for the caller. It does not check the `context:write` scope the move requires, nor the files inside a Files folder; the move itself stays authoritative. Present on item reads. */
+            canMove?: boolean;
         };
         ContextItemGroupPermissionDto: {
             /** @description Group members can view the item. */
@@ -11862,10 +11881,29 @@ export interface components {
              * @example null
              */
             qualityScore?: number | null;
+            /**
+             * @description Kind of thing the item describes as its source names it, such as `table`, `dashboard` or `account`.
+             * @example table
+             */
+            entityType?: string | null;
+            /**
+             * @description Key of the platform the item came from; `user_content` for context added in Modus.
+             * @example user_content
+             */
+            integration?: string | null;
+            /**
+             * @description What maintains the item, such as `user` or `usage_mining` (generated from query history).
+             * @example user
+             */
+            managedBy?: string | null;
             /** @description Present for notes, saved queries, links and uploaded files. */
             access?: components["schemas"]["ContextItemAccessDto"];
             /** @description Present for notes, saved queries, links and uploaded files. */
             canManage?: boolean;
+            /** @description Whether deleting the item is expected to succeed for the caller. It does not check the `context:write` scope the delete requires, nor the files inside a Files folder; the delete itself stays authoritative. Present on item reads. */
+            canDelete?: boolean;
+            /** @description Whether moving the item to another Files folder is expected to succeed for the caller. It does not check the `context:write` scope the move requires, nor the files inside a Files folder; the move itself stays authoritative. Present on item reads. */
+            canMove?: boolean;
             /** @description Processing status and file metadata for an uploaded file. */
             file?: components["schemas"]["FileUploadResourceDto"];
         };
