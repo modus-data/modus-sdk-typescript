@@ -21,10 +21,10 @@ release, including pre-1.0 (`0.x`) releases.
 - **MAJOR:** Model routing is one ordered list of provider accounts with a Modus fall-back switch: `llm.getModelRouting` returns `accountOrder` and `fallBackToModus` instead of `mappings` and `defaultChain`, and `llm.replaceModelRouting` is now `llm.updateModelRouting`, which takes either or both fields and keeps the one you omit. (CU-z93r0bdqqq)
 - Run requests made with an API token follow the same rules as the web app: the 32,000-character message limit, the model allow-list and the scope-draft refusal no longer apply, and a `source` you send is kept. A request with no `source` still records `modus_api` (Modus) or `api` (scope, Workflow). (CU-z93r0bdceq)
 - Dashboard copilot and assistant runs require `scopes:invoke`; the person requirement for API tokens is removed. (CU-z93r0bdceq)
-- **Deprecated:** a run's `userContext.userId` is ignored; the run's user comes from the signed credential. The field will be removed in a later version. (CU-z93r0bdceq)
 
 ### Removed
 
+- **Breaking:** a run's `userContext.userId`. The run's user is the one the credential names; a request that sends it is refused. (CU-z93r0bdceq)
 - **Breaking:** `users.getModelSettings()` and `users.updateModelSettings()` moved to `llm.getModelAvailability()` and `llm.updateModelAvailability()`; the `OrganizationModelSettings` type is now `ModelAvailability`. (CU-z93r0bdqqq)
 - **Breaking:** Pipedream app discovery, account listing, authorization, action categorization and disconnection methods. Use native connections or external MCP servers. Saved Pipedream tool selections are retired. (CU-z93r0bdtf5)
 

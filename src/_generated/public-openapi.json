@@ -88979,10 +88979,6 @@
           "timezone": {
             "type": "string",
             "description": "IANA timezone, e.g. America/New_York."
-          },
-          "userId": {
-            "type": "string",
-            "description": "Ignored; the run's user comes from the signed credential. Removed in a later version."
           }
         }
       },
