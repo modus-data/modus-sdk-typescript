@@ -84620,11 +84620,6 @@
               "Always justify the score."
             ]
           },
-          "citeSources": {
-            "type": "boolean",
-            "description": "Whether the scope cites its sources inline: each statement that relies on retrieved context is followed by a link to the item it came from, or by the item's name where the item has no URL. It has no effect while citations are not available to the organization, or in a workflow step that runs unattended. Off unless set.",
-            "example": false
-          },
           "model": {
             "type": "string",
             "description": "Provider-prefixed model id. The orchestrator routes by prefix.",
@@ -86866,12 +86861,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "citeSources": {
-            "type": "boolean",
-            "description": "Whether the scope cites its sources inline: each statement that relies on retrieved context is followed by a link to the item it came from, or by the item's name where the item has no URL. It has no effect while citations are not available to the organization, or in a workflow step that runs unattended. Off unless set; `null` turns it off.",
-            "example": true,
-            "nullable": true
           },
           "toolset": {
             "type": "object",

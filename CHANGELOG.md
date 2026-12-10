@@ -27,6 +27,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Removed
 
+- Scope `citeSources` is removed before release; answers cite sources by default, except in unattended workflow steps. (CU-z93r0be5ub)
 - **Breaking:** a run's `userContext.userId`. The run's user is the one the credential names; a request that sends it is refused. (CU-z93r0bdceq)
 - **Breaking:** `users.getModelSettings()` and `users.updateModelSettings()` moved to `llm.getModelAvailability()` and `llm.updateModelAvailability()`; the `OrganizationModelSettings` type is now `ModelAvailability`. (CU-z93r0bdqqq)
 - **Breaking:** Pipedream app discovery, account listing, authorization, action categorization and disconnection methods. Use native connections or external MCP servers. Saved Pipedream tool selections are retired. (CU-z93r0bdtf5)
@@ -42,7 +43,6 @@ release, including pre-1.0 (`0.x`) releases.
 - Context item search and filter counts can narrow one selected connection to some context types (`dataAssets[].contextTypes`) and a source kind to some context types (`sourceKindContextTypes`); data assets can return each connection's count per context type (`include=contextTypeCounts`).
 - Resolve published scope membership for nodes already loaded in a graph, without fetching the graph again.
 - Context item search and filter counts can also match items people added or Modus learned next to selected data assets (`sourceKinds`) and leave out context types (`excludeContextTypes`); filter counts can return `sourceKindCounts`, and data assets take `excludeContextTypes`.
-- A scope's variation includes `citeSources`: whether the scope follows each statement that relies on retrieved context with a citation of the item it came from.
 - Resource access accepts `visibility: "custom"` to combine group and individual grants. Legacy `shared` and `private` policies retain their existing behavior; workflow individuals can receive Use or Manage.
 - Scope access requests let members request Use or Manage, and owners immediately grant individual access on any scope while preserving access for other people and groups.
 - Integration setup requirements, credential testing and connection creation, hosted authorization and additional authentication, including Pipedream apps and MCP servers.
