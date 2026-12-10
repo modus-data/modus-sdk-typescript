@@ -12218,7 +12218,7 @@ export interface components {
             tool?: string;
             /** @description For enableToolAction, one action key from that tool, such as report_generation. Adds it to the draft and preserves the other actions and settings. */
             action?: string;
-            /** @description Connection whose preferences are set, or which is removed. */
+            /** @description Connection whose preferences are set, or which is removed. `custom` names the context your organization pushes through the API: set its preferences to select it, or remove it. */
             connectionId?: string;
             /** @description The connection’s whole data selection, as workspace access preferences. */
             preferences?: {

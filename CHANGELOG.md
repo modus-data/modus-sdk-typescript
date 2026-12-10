@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- `scopes.applySelectionOps` accepts `connectionId: "custom"` for `setConnectionPreferences` and `removeConnection`: a scope's custom context is selected as one preferences entry, and `mode: "all"` also covers custom sources pushed later. (CU-z93r0be2zw)
 - Context suggestions carry an optional `reason` saying why each exists: `conflict`, `duplicate`, `outdated`, `inaccurate`, `ambiguous` or `missing_info` (`ContextSuggestionReason`). Suggestions published before reasons were recorded have none. (CU-z93r0bc9c6)
 
 ### Changed

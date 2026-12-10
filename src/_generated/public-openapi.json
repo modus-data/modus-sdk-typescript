@@ -83732,7 +83732,7 @@
           },
           "connectionId": {
             "type": "string",
-            "description": "Connection whose preferences are set, or which is removed."
+            "description": "Connection whose preferences are set, or which is removed. `custom` names the context your organization pushes through the API: set its preferences to select it, or remove it."
           },
           "preferences": {
             "type": "object",
