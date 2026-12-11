@@ -75,6 +75,13 @@ export function wrongKeyBody(spec: ListOperationSpec): Record<string, unknown> {
 
 export const SDK_AIP_LIST_OPERATIONS: ListOperationSpec[] = [
   {
+    operationId: 'ScopeContextItemsController_list',
+    mockUrlSuffix: '/api/v1/scopes/42/context-items',
+    itemsKey: 'contextItems', wrongItemsKey: 'scopes', sampleItem: SAMPLE_CONTEXT_ITEM,
+    clientKind: 'modus',
+    invoke: (c) => c.scopes.contextItems(42).list({ pageSize: 25, pageToken: 'tok_abc' }),
+  },
+  {
     operationId: 'ConnectionsController_list',
     mockUrlSuffix: '/api/v1/connections',
     itemsKey: 'connections',
@@ -248,5 +255,10 @@ export const SDK_AIP_LIST_OPERATIONS: ListOperationSpec[] = [
     clientKind: 'management',
     invoke: (c) =>
       (c as ModusManagement).scopes.evaluations(42).listRuns({ pageSize: 25, pageToken: 'tok_abc' }),
+  },
+  {
+    operationId: 'ScopeAccessRequestsController_list', mockUrlSuffix: '/api/v1/scopes/42/access-requests',
+    itemsKey: 'requests', wrongItemsKey: 'scopes', sampleItem: {"id": "00000000-0000-4000-a000-000000000001", "scopeId": 42, "requesterUserId": "user_requester", "requesterEmail": "requester@example.com", "requestedPermission": "manage", "message": "Support review", "status": "pending", "grantedPermission": null, "responseMessage": "", "createdAt": "2026-01-01T00:00:00Z", "resolvedAt": null, "ownerNotified": true, "requesterNotified": false}, clientKind: 'management',
+    invoke: (c) => (c as ModusManagement).scopes.accessRequests(42).list({ pageSize: 25, pageToken: 'tok_abc' }),
   },
 ]

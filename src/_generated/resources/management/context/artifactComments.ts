@@ -68,7 +68,9 @@ export class ContextArtifactCommentsResourceBase {
   /**
    * Add an artifact comment.
    *
-   * **Requires:** `context:write`
+   * Artifact viewers can comment without permission to edit artifact content.
+   *
+   * **Requires:** one of `context:read`, `context:write`
    *
    * @param id - Artifact ID.
    * @param input - Request body; see `NewThread`.
@@ -93,7 +95,9 @@ export class ContextArtifactCommentsResourceBase {
   /**
    * Reply to an artifact comment thread.
    *
-   * **Requires:** `context:write`
+   * Artifact viewers can reply without permission to edit artifact content.
+   *
+   * **Requires:** one of `context:read`, `context:write`
    *
    * @param id - Artifact ID.
    * @param threadId - Comment thread ID.
@@ -121,14 +125,18 @@ export class ContextArtifactCommentsResourceBase {
   /**
    * Update an artifact comment thread.
    *
-   * **Requires:** `context:write`
+   * Viewers can assign or resolve threads and edit their own messages. Message edits require the
+   * exact current text, preserve the location, clear mention tags, and return 409 if the text
+   * changed. Send message edits separately from assignment or resolution.
+   *
+   * **Requires:** one of `context:read`, `context:write`
    *
    * @param id - Artifact ID.
    * @param threadId - Comment thread ID.
    * @param input - Request body; see `UpdateThread`.
    *
    * @example
-   * await mgmt.context.artifactComments.update("dashboard", "ID", "THREAD_ID", {})
+   * await mgmt.context.artifactComments.update("dashboard", "ID", "THREAD_ID", { message: { id: "MESSAGE_ID", expectedBody: "Original note", body: "Revised note" } })
    */
   async update(
     kind: string,

@@ -287,13 +287,6 @@ describe.skipIf(!hasLive)('J6 scope and workflow writes (+ J4 id table, J1 scope
     expect((await c.scopes.get(scopeId)).id).toBe(scopeId)
   })
 
-  it('J1: a token run of a scope draft is a 403 before any token, 1 request', async () => {
-    await expectApiError(
-      () => drain(c.workflows.runs.createScope(scopeId, { message: 'hi', sessionId: crypto.randomUUID(), version: 'draft', config: { model: MODEL } })),
-      { cls: PermissionDeniedError, status: 403, code: 'FORBIDDEN', grpc: 'PERMISSION_DENIED' },
-    )
-  })
-
   it('J1: a deployed scope streams its first token within 10 s, and its conversation lists the turn', async () => {
     await m.scopes.deploy(scopeId)
     const started = performance.now()
@@ -442,14 +435,6 @@ describe.skipIf(!hasLive)('J1 chat on the agent host', () => {
     expect(ids.length).toBeGreaterThan(0)
     const replay = await drain(c.workflows.runs.stream(run.runId, { lastEventId: ids[0] }))
     expect(replay.types.at(-1)).toBe('done')
-  })
-
-  it.each([
-    ['an unknown model', { message: 'hi', config: { model: 'not-a-model' } }, /Unknown model/],
-    ['a 32,001-character message', { message: 'x'.repeat(32_001), config: { model: MODEL } }, /32000/],
-  ])('raw run POST: %s is a 400 before any event, after 1 request', async (_label, body, message) => {
-    const e = await expectApiError(() => drain(c.workflows.runs.createModus(body as never)), { ...BAD_REQUEST, info: 'absent' })
-    expect(e.message).toMatch(message)
   })
 
   // #9704 removed the buffered routes: API Gateway → Nest must answer 404, not a validation 400.

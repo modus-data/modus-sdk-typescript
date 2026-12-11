@@ -5,26 +5,38 @@ import type { HttpClient } from '../../../_http.js'
 import { invokeWithRetry, omitUndefined } from '../../../_request.js'
 import { validateId } from '../../../_validation.js'
 import type {
+  CompleteMcpServerAuthorization,
+  ConnectionAdminConsent,
+  ConnectionAdminConsentResult,
+  ConnectionAuthorization,
+  ConnectionAuthorizationRequest,
+  ConnectionCredentialTest,
+  ConnectionCredentialValidation,
   ConnectionDeletion,
   ConnectionDiscovery,
   ConnectionGroupAccess,
   ConnectionProbe,
+  ConnectionSetup,
+  ConnectionSetupCompletion,
+  ConnectionSetupResult,
   ConnectionSuggestionRequest,
   ConnectionSuggestionResponse,
   ConnectionViews,
-  DisconnectedIntegrationAccount,
-  IntegrationAccounts,
-  IntegrationAppActions,
-  IntegrationApps,
+  McpServerAuthorization,
+  McpServerAuthorizationResult,
+  McpServerConnected,
+  McpServerCredential,
   PausedConnectionsPage,
   PlatformActions,
+  RemovedConnectionAuthentication,
   RenameConnection,
   RenamedConnection,
   ResolveWorkspaceTreeDisplays,
+  SaveMcpServer,
+  SavedMcpServer,
   SlackChannelRefresh,
   SlackChannels,
   SlackConnectionRules,
-  StartConnectionDiscovery,
   TestEnvironmentLoad,
   UpdateConnectionCachePolicy,
   UpdateConnectionGroupAccess,
@@ -121,9 +133,9 @@ export class ConnectionsResourceBase {
    *
    * **Requires:** `context:read`
    */
-  async listViews(options: { limit?: number; categories?: readonly string[]; operation?: string; connectionIds?: readonly string[]; includeDisabled?: boolean } = {}): Promise<ConnectionViews> {
+  async listViews(options: { limit?: number; categories?: readonly string[]; operation?: string; connectionIds?: readonly string[]; includeDisabled?: boolean; connectionType?: string } = {}): Promise<ConnectionViews> {
     const data = await invokeWithRetry(this.config, this.http, 'ConnectionSettingsController_views', {
-      query: { limit: options.limit, categories: options.categories, operation: options.operation, connectionIds: options.connectionIds, includeDisabled: options.includeDisabled },
+      query: { limit: options.limit, categories: options.categories, operation: options.operation, connectionIds: options.connectionIds, includeDisabled: options.includeDisabled, connectionType: options.connectionType },
     })
     return data as ConnectionViews
   }
@@ -166,35 +178,6 @@ export class ConnectionsResourceBase {
       jsonBody: omitUndefined(request as Record<string, unknown>),
     })
     return data as UpdatedConnectionGroupAccess
-  }
-
-  /**
-   * List integration apps.
-   *
-   * **Requires:** `context:read`
-   */
-  async listApps(options: { search?: string; after?: string; before?: string; limit?: number } = {}): Promise<IntegrationApps> {
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_listApps', {
-      query: { search: options.search, after: options.after, before: options.before, limit: options.limit },
-    })
-    return data as IntegrationApps
-  }
-
-  /**
-   * List integration app actions.
-   *
-   * **Requires:** `context:read`
-   */
-  async listAppActions(
-    slug: number | string,
-    options: { q?: string; after?: string; before?: string; limit?: number } = {},
-  ): Promise<IntegrationAppActions> {
-    validateId(slug, 'slug')
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_listActions', {
-      pathParams: { slug },
-      query: { q: options.q, after: options.after, before: options.before, limit: options.limit },
-    })
-    return data as IntegrationAppActions
   }
 
   /**
@@ -445,32 +428,14 @@ export class ConnectionsResourceBase {
    * Start connection discovery.
    *
    * **Requires:** one of `connections:manage`, `context:write`
-   *
-   * @param request - Request body; see `StartConnectionDiscovery`.
    */
-  async startDiscovery(
-    connectionId: number | string,
-    request: StartConnectionDiscovery,
-  ): Promise<ConnectionDiscovery> {
+  async startDiscovery(connectionId: number | string): Promise<ConnectionDiscovery> {
     validateId(connectionId, 'connection_id')
     const data = await invokeWithRetry(this.config, this.http, 'ConnectionSettingsController_startDiscovery', {
       pathParams: { connectionId },
-      jsonBody: omitUndefined(request as Record<string, unknown>),
+      jsonBody: {},
     })
     return data as ConnectionDiscovery
-  }
-
-  /**
-   * Disconnect an integration account.
-   *
-   * **Requires:** one of `connections:manage`, `context:write`
-   */
-  async disconnectAccount(accountId: number | string): Promise<DisconnectedIntegrationAccount> {
-    validateId(accountId, 'account_id')
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_disconnectAccount', {
-      pathParams: { accountId },
-    })
-    return data as DisconnectedIntegrationAccount
   }
 
   /**
@@ -541,14 +506,345 @@ export class ConnectionsResourceBase {
   }
 
   /**
-   * List connected integration accounts.
+   * Get integration connection setup requirements.
+   *
+   * Returns supported authentication methods and their input schemas. Use these method names and
+   * fields to test credentials or start authorization, then complete setup.
    *
    * **Requires:** `context:read`
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.getSetup("snowflake")
+   * ```
    */
-  async listAccountSummaries(options: { app?: string; oauthAppId?: string; after?: string; before?: string; limit?: number } = {}): Promise<IntegrationAccounts> {
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_listAccountSummaries', {
-      query: { app: options.app, oauthAppId: options.oauthAppId, after: options.after, before: options.before, limit: options.limit },
+  async getSetup(platform: number | string): Promise<ConnectionSetup> {
+    validateId(platform, 'platform')
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionLifecycleController_setup', {
+      pathParams: { platform },
     })
-    return data as IntegrationAccounts
+    return data as ConnectionSetup
+  }
+
+  /**
+   * Start a connection setup session.
+   *
+   * Returns an authorization URL and session ID. Open the URL, authorize with the provider, then
+   * complete setup with the session ID. Supply connectionId to reconnect.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param platform - Catalog platform key.
+   * @param request - Request body; see `ConnectionAuthorizationRequest`.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.startAuthorization("github", {"method": "app", "mode": "workspace"})
+   * ```
+   */
+  async startAuthorization(
+    platform: number | string,
+    request: ConnectionAuthorizationRequest,
+  ): Promise<ConnectionAuthorization> {
+    validateId(platform, 'platform')
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionLifecycleController_session', {
+      pathParams: { platform },
+      jsonBody: request,
+    })
+    return data as ConnectionAuthorization
+  }
+
+  /**
+   * Test connection credentials.
+   *
+   * Validates supplied connection details without saving a connection. Read the platform setup
+   * requirements for its method names and input fields.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param platform - Catalog platform key.
+   * @param request - Request body; see `ConnectionCredentialTest`.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.testCredentials("snowflake", {"method": "password", "mode": "workspace", "inputs": {"account_identifier": "YOUR_ACCOUNT", "username": "READER", "warehouse_name": "ANALYTICS_WH", "password": "YOUR_PASSWORD"}})
+   * ```
+   */
+  async testCredentials(
+    platform: number | string,
+    request: ConnectionCredentialTest,
+  ): Promise<ConnectionCredentialValidation> {
+    validateId(platform, 'platform')
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionLifecycleController_probe', {
+      pathParams: { platform },
+      jsonBody: request,
+    })
+    return data as ConnectionCredentialValidation
+  }
+
+  /**
+   * Create or reconnect an integration connection.
+   *
+   * Validates and saves supplied credentials or a completed authorization session. Omit
+   * connectionId to create; supply it to update. Then save its workspace access preferences and
+   * start its discovery.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param platform - Catalog platform key.
+   * @param request - Request body; see `ConnectionSetupCompletion`.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.completeSetup("snowflake", {"method": "password", "mode": "workspace", "submission": {"inputs": {"account_identifier": "YOUR_ACCOUNT", "username": "READER", "warehouse_name": "ANALYTICS_WH", "password": "YOUR_PASSWORD"}}})
+   * ```
+   */
+  async completeSetup(
+    platform: number | string,
+    request: ConnectionSetupCompletion,
+  ): Promise<ConnectionSetupResult> {
+    validateId(platform, 'platform')
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionLifecycleController_complete', {
+      pathParams: { platform },
+      jsonBody: request,
+    })
+    return data as ConnectionSetupResult
+  }
+
+  /**
+   * Record connection admin consent.
+   *
+   * Records the provider callback state and tenant for a pending Microsoft admin-consent session.
+   * Complete setup after consent is recorded.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param request - Request body; see `ConnectionAdminConsent`.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.recordAdminConsent({"state": "session", "tenant": "tenant"})
+   * ```
+   */
+  async recordAdminConsent(request: ConnectionAdminConsent): Promise<ConnectionAdminConsentResult> {
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionLifecycleController_recordConsent', {
+      jsonBody: request,
+    })
+    return data as ConnectionAdminConsentResult
+  }
+
+  /**
+   * Start adding connection authentication.
+   *
+   * Returns an authorization URL for an additional authentication method on an existing connection.
+   * Complete setup with the returned session ID.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.addAuthentication("CONNECTION_ID", "oauth")
+   * ```
+   */
+  async addAuthentication(
+    connectionId: number | string,
+    method: number | string,
+  ): Promise<ConnectionAuthorization> {
+    validateId(connectionId, 'connection_id')
+    validateId(method, 'method')
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionLifecycleController_addedAuthSession', {
+      pathParams: { connectionId, method },
+    })
+    return data as ConnectionAuthorization
+  }
+
+  /**
+   * Reconnect connection authentication.
+   *
+   * Returns an authorization URL to reconnect an existing additional authentication method.
+   * Complete setup with the returned session ID.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.reconnectAuthentication("CONNECTION_ID", "oauth")
+   * ```
+   */
+  async reconnectAuthentication(
+    connectionId: number | string,
+    method: number | string,
+  ): Promise<ConnectionAuthorization> {
+    validateId(connectionId, 'connection_id')
+    validateId(method, 'method')
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionLifecycleController_addedAuthReconnectSession', {
+      pathParams: { connectionId, method },
+    })
+    return data as ConnectionAuthorization
+  }
+
+  /**
+   * Remove connection authentication.
+   *
+   * Revokes an additional authentication method. Removing a required authentication method also
+   * deletes the connection.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.removeAuthentication("CONNECTION_ID", "AUTH_ID")
+   * ```
+   */
+  async removeAuthentication(
+    connectionId: number | string,
+    authId: number | string,
+  ): Promise<RemovedConnectionAuthentication> {
+    validateId(connectionId, 'connection_id')
+    validateId(authId, 'auth_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionLifecycleController_removeAddedAuth', {
+      pathParams: { connectionId, authId },
+    })
+    return data as RemovedConnectionAuthentication
+  }
+
+  /**
+   * Create an MCP server.
+   *
+   * Creates an MCP server connection using the supplied configuration.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param request - Request body; see `SaveMcpServer`.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.createMcpServer({"name": "Tools", "mcp_url": "https://example.com/mcp", "auth_method": "token", "identity": "workspace", "token": "example-secret"})
+   * ```
+   */
+  async createMcpServer(request: SaveMcpServer): Promise<SavedMcpServer> {
+    const data = await invokeWithRetry(this.config, this.http, 'McpServersController_create', {
+      jsonBody: request,
+    })
+    return data as SavedMcpServer
+  }
+
+  /**
+   * Update an MCP server.
+   *
+   * Updates an MCP server connection the caller may manage.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param connectionId - MCP server connection UUID.
+   * @param request - Request body; see `SaveMcpServer`.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.updateMcpServer("CONNECTION_ID", {"name": "Tools", "mcp_url": "https://example.com/mcp", "auth_method": "token", "identity": "workspace", "token": "example-secret"})
+   * ```
+   */
+  async updateMcpServer(
+    connectionId: number | string,
+    request: SaveMcpServer,
+  ): Promise<SavedMcpServer> {
+    validateId(connectionId, 'connection_id')
+    const data = await invokeWithRetry(this.config, this.http, 'McpServersController_update', {
+      pathParams: { connectionId },
+      jsonBody: request,
+    })
+    return data as SavedMcpServer
+  }
+
+  /**
+   * Save a personal MCP credential.
+   *
+   * Saves the caller’s personal credential for an MCP server connection.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param connectionId - MCP server connection UUID.
+   * @param request - Request body; see `McpServerCredential`.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.saveMcpServerCredential("CONNECTION_ID", {"token": "example-secret"})
+   * ```
+   */
+  async saveMcpServerCredential(
+    connectionId: number | string,
+    request: McpServerCredential,
+  ): Promise<McpServerConnected> {
+    validateId(connectionId, 'connection_id')
+    const data = await invokeWithRetry(this.config, this.http, 'McpServersController_saveUserCredential', {
+      pathParams: { connectionId },
+      jsonBody: request,
+    })
+    return data as McpServerConnected
+  }
+
+  /**
+   * Delete a personal MCP credential.
+   *
+   * Removes the caller’s personal credential from an MCP server connection.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param connectionId - MCP server connection UUID.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.deleteMcpServerCredential("CONNECTION_ID")
+   * ```
+   */
+  async deleteMcpServerCredential(connectionId: number | string): Promise<McpServerConnected> {
+    validateId(connectionId, 'connection_id')
+    const data = await invokeWithRetry(this.config, this.http, 'McpServersController_deleteUserCredential', {
+      pathParams: { connectionId },
+    })
+    return data as McpServerConnected
+  }
+
+  /**
+   * Start MCP server authorization.
+   *
+   * Starts the caller’s OAuth authorization for a personal MCP server connection.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param connectionId - MCP server connection UUID.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.startMcpServerAuthorization("CONNECTION_ID")
+   * ```
+   */
+  async startMcpServerAuthorization(connectionId: number | string): Promise<McpServerAuthorization> {
+    validateId(connectionId, 'connection_id')
+    const data = await invokeWithRetry(this.config, this.http, 'McpServersController_startOAuth', {
+      pathParams: { connectionId },
+    })
+    return data as McpServerAuthorization
+  }
+
+  /**
+   * Complete MCP server authorization.
+   *
+   * Completes the caller’s pending OAuth authorization for an MCP server connection.
+   *
+   * **Requires:** one of `connections:manage`, `context:write`, `connections:own`
+   *
+   * @param request - Request body; see `CompleteMcpServerAuthorization`.
+   *
+   * @example
+   * ```ts
+   * const result = await mgmt.connections.completeMcpServerAuthorization({"state": "session", "code": "code"})
+   * ```
+   */
+  async completeMcpServerAuthorization(request: CompleteMcpServerAuthorization): Promise<McpServerAuthorizationResult> {
+    const data = await invokeWithRetry(this.config, this.http, 'McpServersController_completeOAuth', {
+      jsonBody: request,
+    })
+    return data as McpServerAuthorizationResult
   }
 }

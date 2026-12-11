@@ -9,6 +9,7 @@ import type {
   CreatePersonalAssistant,
   PersonalAssistant,
   PersonalAssistantId,
+  TransferAssistantOwnership,
   UpdatePersonalAssistant,
 } from '../../../types/assistants.js'
 import type {
@@ -28,7 +29,9 @@ import type {
   ScopeMcpDiscoverRequest,
   ScopeMcpDiscoverResponse,
   ScopeVariationList,
+  ScopeWriteApprovals,
   SelectableCallTarget,
+  SetScopeWriteApproval,
 } from '../../../types/scopes.js'
 import type { VariationView } from '../../../types/views.js'
 
@@ -495,5 +498,149 @@ export class ScopesResourceBase {
     await invokeWithRetry(this.config, this.http, 'AssistantsController_remove', {
       pathParams: { id: assistantId },
     })
+  }
+
+  /**
+   * Request assistant ownership transfer.
+   *
+   * Requests transfer of this assistant and its connected scope to another organization member. The
+   * caller must own both. Ownership changes together when the recipient accepts. Personal
+   * assistants cannot be transferred.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param assistantId - Assistant UUID.
+   * @param request - Request body; see `TransferAssistantOwnership`.
+   *
+   * @example
+   * ```ts
+   * const mgmt = new ModusManagement();
+   * // Authenticate as the current owner.
+   * const result = await mgmt.scopes.requestAssistantOwnershipTransfer("6af0d61e-6e80-46e3-9a2a-5a4378ce5a86", { newOwnerUserId: "user_recipient" });
+   * console.log(result.id);
+   * ```
+   */
+  async requestAssistantOwnershipTransfer(
+    assistantId: number | string,
+    request: TransferAssistantOwnership,
+  ): Promise<PersonalAssistantId> {
+    validateId(assistantId, 'assistant_id')
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_requestOwnershipTransfer', {
+      pathParams: { id: assistantId },
+      jsonBody: request,
+    })
+    return data as PersonalAssistantId
+  }
+
+  /**
+   * Accept assistant ownership transfer.
+   *
+   * Accepts a pending transfer as its recipient, becoming owner of the assistant and its connected
+   * scope together.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param assistantId - Assistant UUID.
+   *
+   * @example
+   * ```ts
+   * const mgmt = new ModusManagement();
+   * // Authenticate as the recipient.
+   * const result = await mgmt.scopes.acceptAssistantOwnershipTransfer("6af0d61e-6e80-46e3-9a2a-5a4378ce5a86");
+   * console.log(result.id);
+   * ```
+   */
+  async acceptAssistantOwnershipTransfer(assistantId: number | string): Promise<PersonalAssistantId> {
+    validateId(assistantId, 'assistant_id')
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_acceptOwnershipTransfer', {
+      pathParams: { id: assistantId },
+      jsonBody: {},
+    })
+    return data as PersonalAssistantId
+  }
+
+  /**
+   * Cancel assistant ownership transfer.
+   *
+   * Cancels the pending assistant and scope transfer. The owner can cancel and the recipient can
+   * decline. Neither owner changes.
+   *
+   * **Requires:** `scopes:write`
+   *
+   * @param assistantId - Assistant UUID.
+   *
+   * @example
+   * ```ts
+   * const mgmt = new ModusManagement();
+   * // Authenticate as the owner or recipient.
+   * const result = await mgmt.scopes.cancelAssistantOwnershipTransfer("6af0d61e-6e80-46e3-9a2a-5a4378ce5a86");
+   * console.log(result.id);
+   * ```
+   */
+  async cancelAssistantOwnershipTransfer(assistantId: number | string): Promise<PersonalAssistantId> {
+    validateId(assistantId, 'assistant_id')
+    const data = await invokeWithRetry(this.config, this.http, 'AssistantsController_cancelOwnershipTransfer', {
+      pathParams: { id: assistantId },
+    })
+    return data as PersonalAssistantId
+  }
+
+  /**
+   * Get saved tool approvals.
+   *
+   * Lists the individual tools allowed without confirmation for you and workflows you own that use
+   * this scope. Requires use access to the scope.
+   *
+   * **Requires:** `scopes:read`
+   *
+   * @param scopeId - Numeric scope id.
+   *
+   * @example
+   * ```ts
+   * const approvals = await mgmt.scopes.writeApprovals(42)
+   * console.log(approvals.actions)
+   * ```
+   */
+  async writeApprovals(scopeId: number | string): Promise<ScopeWriteApprovals> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopesController_writeApprovals', {
+      pathParams: { id: scopeId },
+    })
+    return data as ScopeWriteApprovals
+  }
+
+  /**
+   * Set a saved tool approval.
+   *
+   * Allows or revokes one tool for you and workflows you own that use this scope, including with
+   * different inputs. Requires use access. Other users keep their own approvals. Takes effect on
+   * subsequent runs without publishing. Other tools and explicit publish or workflow approval steps
+   * still require a decision.
+   *
+   * **Requires:** `scopes:invoke`
+   *
+   * @param scopeId - Numeric scope id.
+   * @param request - Request body; see `SetScopeWriteApproval`.
+   *
+   * @example
+   * ```ts
+   * // Remember one tool for you and workflows you own in this scope.
+   * const approvals = await mgmt.scopes.setWriteApproval(42, {
+   *   tool: { toolName: "PLACEHOLDER_TOOL_NAME" }, allowed: true,
+   * })
+   * console.log(approvals.actions)
+   * // Set allowed to false to ask again.
+   * ```
+   */
+  async setWriteApproval(
+    scopeId: number | string,
+    request: SetScopeWriteApproval,
+  ): Promise<ScopeWriteApprovals> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopesController_setWriteApproval', {
+      pathParams: { id: scopeId },
+      jsonBody: omitUndefined(request as Record<string, unknown>),
+    })
+    return data as ScopeWriteApprovals
   }
 }

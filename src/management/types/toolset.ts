@@ -28,7 +28,7 @@ export interface PlatformToolsetEntry {
 /**
  * Skill toolset wire object, keyed by catalog platform or nonintegration tool name.
  * Integration values use `PlatformToolsetEntry`; SQL platforms grant `query`.
- * General tools, MCP, Pipedream and Coding retain their own formats.
+ * General tools, MCP and Coding retain their own formats.
  * The API validates known keys and values; this matches its open-map schema.
  *
  * @example

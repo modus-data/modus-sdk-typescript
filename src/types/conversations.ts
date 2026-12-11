@@ -22,3 +22,5 @@ export function conversationSkillId(item: ConversationListItem): number | undefi
 export type SharedConversations = components['schemas']['SharedConversationsResponseDto']
 export type ConversationRecipients = components['schemas']['ConversationRecipientsResponseDto']
 export type ShareConversationRequest = components['schemas']['ShareConversationDto']
+export type ForkConversationRequest = components['schemas']['ForkConversationDto']
+export type ForkConversationResult = components['schemas']['ForkConversationResponseDto']

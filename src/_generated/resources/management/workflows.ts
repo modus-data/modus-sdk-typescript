@@ -13,7 +13,13 @@ import type {
   ReportedIssueStreaksResponse,
 } from '../../../types/organization-operations.js'
 import type { VariationView } from '../../../types/views.js'
-import type { Workflow, WorkflowEmailAddress, WorkflowType } from '../../../types/workflows.js'
+import type {
+  Workflow,
+  WorkflowEmailAddress,
+  WorkflowType,
+  WorkflowWebhook,
+  WorkflowWebhookSecret,
+} from '../../../types/workflows.js'
 
 /** Generated base for the management `workflows` resource. */
 export class WorkflowsResourceBase {
@@ -378,5 +384,68 @@ export class WorkflowsResourceBase {
   async listReportedIssueStreaks(): Promise<ReportedIssueStreaksResponse> {
     const data = await invokeWithRetry(this.config, this.http, 'AllRunsController_listReportedIssueStreaks')
     return data as ReportedIssueStreaksResponse
+  }
+
+  /**
+   * Get workflow webhook.
+   *
+   * Get webhook configuration for a workflow you manage. The secret is never returned by this
+   * operation.
+   *
+   * **Requires:** `workflows:read`
+   *
+   * @param workflowId - Numeric workflow id.
+   *
+   * @example
+   * await management.workflows.getWebhook(42)
+   */
+  async getWebhook(workflowId: number | string): Promise<WorkflowWebhook> {
+    validateId(workflowId, 'workflow_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowWebhookController_get', {
+      pathParams: { id: workflowId },
+    })
+    return data as WorkflowWebhook
+  }
+
+  /**
+   * Rotate workflow webhook secret.
+   *
+   * Generate a webhook secret for a workflow you manage, immediately invalidating any previous
+   * secret. Save the returned secret; it is shown only once.
+   *
+   * **Requires:** `workflows:write`
+   *
+   * @param workflowId - Numeric workflow id.
+   *
+   * @example
+   * await management.workflows.rotateWebhook(42)
+   */
+  async rotateWebhook(workflowId: number | string): Promise<WorkflowWebhookSecret> {
+    validateId(workflowId, 'workflow_id')
+    const data = await invokeWithRetry(this.config, this.http, 'WorkflowWebhookController_rotate', {
+      pathParams: { id: workflowId },
+    })
+    return data as WorkflowWebhookSecret
+  }
+
+  /**
+   * Revoke workflow webhook.
+   *
+   * Revoke the webhook secret for a workflow you manage. New requests are rejected until a new
+   * secret is generated.
+   *
+   * **Requires:** `workflows:write`
+   *
+   * @param workflowId - Numeric workflow id.
+   * @returns Webhook secret revoked.
+   *
+   * @example
+   * await management.workflows.revokeWebhook(42)
+   */
+  async revokeWebhook(workflowId: number | string): Promise<void> {
+    validateId(workflowId, 'workflow_id')
+    await invokeWithRetry(this.config, this.http, 'WorkflowWebhookController_revoke', {
+      pathParams: { id: workflowId },
+    })
   }
 }

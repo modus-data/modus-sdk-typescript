@@ -89,6 +89,19 @@ describe('chat()', () => {
     expect(sentBody(fetch)).toMatchObject({ sessionId: 'agent_0_abc' })
   })
 
+  it('preserves a read renewal and resumes it without sending a write approval', async () => {
+    const { client, fetch } = clientWith(
+      sse([{ type: 'authorization_required', interruptId: 'read-1' }, { type: 'done', runId: 'run-1', threadId: 'thread-1' }]),
+      sse([{ type: 'done', runId: 'run-2', threadId: 'thread-1', content: 'Read completed' }]),
+    )
+    const chat = client.scopes.chat(42, 'List conversations', { model: MODEL })
+    const first = await chat
+    expect(first.authorization?.interruptId).toBe('read-1')
+    expect(first.approval).toBeUndefined()
+    expect((await chat.resume({ decision: 'reauthorize' })).content).toBe('Read completed')
+    expect(sentBody(fetch, 1)).toEqual({ sessionId: 'thread-1', decision: 'reauthorize', interruptId: 'read-1', streamProtocolVersion: 2 })
+  })
+
   it('surfaces approval_required as result.approval', async () => {
     const approval = {
       type: 'approval_required',

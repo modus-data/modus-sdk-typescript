@@ -9,7 +9,7 @@ import type { HttpClient } from './_http.js'
 import { parseSseStream } from './_streaming.js'
 import { validateChatModel, validateId } from './_validation.js'
 import type { ChatModel, ChatResult } from './types/chat.js'
-import type { ApprovalRequiredEvent, RunEvent } from './types/runs.js'
+import type { ApprovalRequiredEvent, AuthorizationRequiredEvent, RunEvent } from './types/runs.js'
 
 /** What a chat talks to: a scope, a workflow, or Modus itself. */
 export type ChatTarget =
@@ -78,6 +78,7 @@ export class ChatSession implements PromiseLike<ChatResult> {
   private failure: unknown
   private final: ChatResult | undefined
   private approval: ApprovalRequiredEvent | undefined
+  private authorization: AuthorizationRequiredEvent | undefined
 
   /**
    * @internal A session built with `failure` never sends; every read rejects
@@ -166,10 +167,9 @@ export class ChatSession implements PromiseLike<ChatResult> {
   }
 
   /**
-   * Approve or deny the action this run stopped for, continuing the same
-   * conversation.
+   * Continue the conversation after an approval decision or credential renewal.
    *
-   * @param input.decision - `approve` or `deny`.
+   * @param input.decision - `approve` or `deny` for an approval; `reauthorize` after refreshing the credential for a pending read.
    * @returns A new session for the continued run.
    * @throws {ModusError} When called before the run has finished.
    *
@@ -182,7 +182,7 @@ export class ChatSession implements PromiseLike<ChatResult> {
    * }
    * ```
    */
-  resume(input: { decision: 'approve' | 'deny' }): ChatSession {
+  resume(input: { decision: 'approve' | 'deny' | 'reauthorize' }): ChatSession {
     if (this.final === undefined) {
       throw new ModusError('resume() needs a finished run: await the chat first')
     }
@@ -195,7 +195,7 @@ export class ChatSession implements PromiseLike<ChatResult> {
     const sessionId = builder ? this.request!.sessionId : threadId
     return new ChatSession(this.http, {
       path: builder ? `${this.request!.path}/${encodeURIComponent(runId)}/resume` : `/agent/v1/runs/${encodeURIComponent(runId)}/resume`,
-      body: { sessionId, decision: input.decision, ...(builder ? { approvalTarget: { toolName: this.approval!.toolName, args: this.approval!.args } } : {}) },
+      body: { sessionId, decision: input.decision, ...(input.decision === 'reauthorize' && this.authorization ? { interruptId: this.authorization.interruptId } : {}), ...(builder ? { approvalTarget: { toolName: this.approval!.toolName, args: this.approval!.args } } : {}) },
       sessionId,
       baseUrl: this.request!.baseUrl,
     })
@@ -245,6 +245,7 @@ export class ChatSession implements PromiseLike<ChatResult> {
     for await (const event of parseSseStream(lines)) {
       raiseForEvent(event)
       if (event.type === 'approval_required') this.approval = event
+      if (event.type === 'authorization_required') this.authorization = event
       if (event.type === 'done') {
         // Recorded before yielding: a consumer may stop at done and resume().
         this.final = {
@@ -252,6 +253,7 @@ export class ChatSession implements PromiseLike<ChatResult> {
           threadId: event.threadId || this.request!.sessionId,
           runId: event.runId,
           ...(this.approval !== undefined ? { approval: this.approval } : {}),
+          ...(this.authorization !== undefined ? { authorization: this.authorization } : {}),
         }
         yield event
         return

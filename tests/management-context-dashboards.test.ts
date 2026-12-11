@@ -176,7 +176,7 @@ describe('mgmt.context.dashboards document operations', () => {
     const dashboard = await managementWith(fetch).context.dashboards.updateDraft('dash-1', {
       expectedRevision: 3,
       title: 'Revenue v2',
-      definition: { tiles: [], filters: [] },
+      definition: { tiles: [], filters: [], cacheTtlSeconds: 300 },
     })
     expect(dashboard.draftRevision).toBe(4)
     const request = requestOf(fetch)
@@ -185,7 +185,7 @@ describe('mgmt.context.dashboards document operations', () => {
     expect(request.body).toEqual({
       expectedRevision: 3,
       title: 'Revenue v2',
-      definition: { tiles: [], filters: [] },
+      definition: { tiles: [], filters: [], cacheTtlSeconds: 300 },
     })
   })
 

@@ -211,7 +211,8 @@ export class ManagementDashboardsResource extends ContextDashboardsResourceBase 
    * @param dashboardId - Id of the dashboard.
    * @param input.expectedRevision - The `draftRevision` your change is based on.
    * @param input.definition - The complete new definition. Tiles and filters left
-   *   out are removed.
+   *   out are removed. `cacheTtlSeconds` overrides connection caching (default: 86400; 0 disables it;
+   *   maximum: 604800 seconds, or seven days).
    * @param input.title - New title; unchanged when omitted.
    * @param input.description - New description; unchanged when omitted.
    * @returns The dashboard draft after the change, including the new `draftRevision`.
@@ -223,7 +224,7 @@ export class ManagementDashboardsResource extends ContextDashboardsResourceBase 
    * const draft = await mgmt.context.dashboards.get('DASHBOARD_ID', { view: 'draft' })
    * await mgmt.context.dashboards.updateDraft('DASHBOARD_ID', {
    *   expectedRevision: draft.draftRevision,
-   *   definition: draft.definition,
+   *   definition: { ...draft.definition, cacheTtlSeconds: 300 },
    *   title: 'Revenue',
    * })
    * ```

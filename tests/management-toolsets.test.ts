@@ -21,7 +21,7 @@ const toolset: ToolsetInput = {
   file_publish: { actions: ['publish'], rules: { nameMode: 'restricted', allowedNames: ['report'] } },
   Coding: [{ connectionUid: CONNECTION, repoOwner: 'example', repoName: 'app', branch: 'main' }],
   custom_mcps: ['example'],
-  pipedream: ['example'],
+
 }
 
 describe.each(['create', 'update'] as const)('scope %s toolsets', (operation) => {

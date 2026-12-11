@@ -6,10 +6,8 @@ import { aipListParams, buildAipPage, type Page } from '../../../_pagination.js'
 import { asRecord, invokeWithRetry, omitUndefined } from '../../../_request.js'
 import { validateId, validatePageSize } from '../../../_validation.js'
 import type {
-  CategorizeIntegrationActions,
   Connection,
   ConnectionActionResult,
-  IntegrationActionCategories,
   InvokeConnectionAction,
 } from '../../../types/connections.js'
 
@@ -88,19 +86,5 @@ export class ConnectionsResourceBase {
       jsonBody: omitUndefined(request as Record<string, unknown>),
     })
     return data as ConnectionActionResult
-  }
-
-  /**
-   * Categorize integration app actions.
-   *
-   * **Requires:** one of `workflows:invoke`, `connections:manage`
-   *
-   * @param request - Request body; see `CategorizeIntegrationActions`.
-   */
-  async categorizeActions(request: CategorizeIntegrationActions): Promise<IntegrationActionCategories> {
-    const data = await invokeWithRetry(this.config, this.http, 'PipedreamController_categorizePublicActions', {
-      jsonBody: omitUndefined(request as Record<string, unknown>),
-    })
-    return data as IntegrationActionCategories
   }
 }

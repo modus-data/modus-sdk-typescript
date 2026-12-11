@@ -502,13 +502,14 @@ export class WorkflowRunsResource {
   }
 
   /**
-   * Resume a run paused at an approval or connect interrupt, and stream the continuation's events.
+   * Resume a run paused for approval, a connection, or credential renewal, and stream the continuation's events.
    *
    * The decision is the whole turn: send no `message` (a non-empty one is rejected).
    *
    * @param runId - Id of the interrupted run.
    * @param body - `sessionId` (the run's conversation id, required) and `decision`
-   *   (`approve` / `deny` / `connected` / `cancelled`); optional `approvalTarget`.
+   *   (`approve` / `deny` / `connected` / `cancelled` / `reauthorize`); optional `approvalTarget`.
+   *   For `reauthorize`, send `interruptId` from `authorization_required` using a fresh credential for the same caller.
    * @param options.idempotencyKey - Client-supplied idempotency key; defaults to `body.runId` or a new uuid.
    * @returns A stream of run events.
    * @throws {ValidationError} When `sessionId` is blank, before any request is sent.

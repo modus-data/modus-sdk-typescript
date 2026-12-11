@@ -19,3 +19,5 @@ export type AgentType = WorkflowType
 export const AgentType = WorkflowType
 
 export type WorkflowEmailAddress = components['schemas']['EmailAddressDto']
+export type WorkflowWebhook = components['schemas']['WorkflowWebhookDto']
+export type WorkflowWebhookSecret = components['schemas']['WorkflowWebhookSecretDto']

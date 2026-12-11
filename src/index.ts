@@ -32,6 +32,7 @@ export type {
   ErrorEvent,
   RunEvent,
   ApprovalRequiredEvent,
+  AuthorizationRequiredEvent,
   BrowserDraftEvent,
   RunEventBase,
   StreamTimeoutEvent,
@@ -69,6 +70,8 @@ export type { CompletionsResource } from './resources/completions.js'
 export type { WorkflowCopilotRunCreateRequest } from './types/agent-runs.js'
 export type {
   Conversation,
+  ForkConversationRequest,
+  ForkConversationResult,
   ConversationKind,
   ConversationListItem,
   ConversationRecipients,
@@ -77,7 +80,7 @@ export type {
   SharedConversations,
 } from './types/conversations.js'
 export { conversationScopeId, conversationSkillId } from './types/conversations.js'
-export type { Connection, InvokeConnectionAction, ConnectionActionResult, CategorizeIntegrationActions, IntegrationActionCategories } from './types/connections.js'
+export type { Connection, InvokeConnectionAction, ConnectionActionResult } from './types/connections.js'
 export type { SupervisionView, VariationView } from './types/views.js'
 export type {
   ContextItem,
@@ -189,3 +192,11 @@ export type {
 } from './types/scopes.js'
 
 export type { CompletionRequest, Completion } from './types/completions.js'
+
+export type { ScopeContextItem, ScopeContextItemMutation, CreateScopeUserContent, CreateScopeCustomContent, UpdateScopeContextItem } from './types/context.js'
+
+export { ScopeContextItemsResource } from './resources/scopes/context-items.js'
+
+export type { ContextItemMutation } from './types/context.js'
+
+export type { ScopeWriteApprovals, SetScopeWriteApproval } from './types/scopes.js'
