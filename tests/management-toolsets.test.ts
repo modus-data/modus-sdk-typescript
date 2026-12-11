@@ -9,7 +9,7 @@ const toolset: ToolsetInput = {
   slack: {
     byConnection: {
       [CONNECTION]: {
-        actions: ['SendMessage'],
+        actions: ['send-message'],
         rules: { allowedChannelIds: ['C123'], allowedChannelNames: { C123: 'support' } },
       },
       [OTHER_CONNECTION]: { actions: ['GetMessages'] },
@@ -39,11 +39,11 @@ describe.each(['create', 'update'] as const)('scope %s toolsets', (operation) =>
   )
 
   it.each([
-    { slack: { actions: ['SendMessage'] } },
-    { slack: ['SendMessage'] },
-    { slack: { scope: 'personal', actions: ['SendMessage'] } },
+    { slack: { actions: ['send-message'] } },
+    { slack: ['send-message'] },
+    { slack: { scope: 'personal', actions: ['send-message'] } },
     { slack: { byConnection: { [CONNECTION]: { actions: ['SendMessage:project'] } } } },
-    { slack: { byConnection: { 'not-a-uuid': { actions: ['SendMessage'] } } } },
+    { slack: { byConnection: { 'not-a-uuid': { actions: ['send-message'] } } } },
     { sql_runner: [`SELECT:${CONNECTION}:`] },
     { looker_bi: ['query'] },
     { langfuse_observability: ['traces'] },

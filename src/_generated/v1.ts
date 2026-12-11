@@ -9051,7 +9051,7 @@ export interface components {
              *         "byConnection": {
              *           "11111111-1111-4111-8111-111111111111": {
              *             "actions": [
-             *               "SendMessage"
+             *               "send-message"
              *             ],
              *             "rules": {
              *               "allowedChannelIds": [
@@ -12882,7 +12882,7 @@ export interface components {
         ToolCatalogActionDto: {
             /**
              * @description Stable action name. A connected integration lists it in `toolset.<id>.byConnection.<connectionId>.actions` under the UUID of the connection the scope author selected; SQL platforms grant `query`. A general tool lists it in its own configuration, e.g. `toolset.web_search: ["search"]`.
-             * @example list_dags
+             * @example list-dags
              */
             name: string;
             /**
@@ -13354,7 +13354,7 @@ export interface components {
              *         "byConnection": {
              *           "11111111-1111-4111-8111-111111111111": {
              *             "actions": [
-             *               "SendMessage"
+             *               "send-message"
              *             ],
              *             "rules": {
              *               "allowedChannelIds": [
