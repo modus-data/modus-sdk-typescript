@@ -172,7 +172,7 @@ export class ContextItemsResource extends ContextItemsResourceBase {
    * @param options.contextType - Context type to match (e.g. `"note"`).
    * @param options.dataPath - Hierarchical path segments that identify the item.
    * @param options.contentProjection - Optional fields to include from item content.
-   * @returns The matching row, or `undefined` when no item is found (404).
+   * @returns The matching row, or `undefined` when no item matches: the API then answers 200 with `{ "item": null }`, not 404.
    *
    * @example
    * ```ts
