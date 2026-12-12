@@ -361,7 +361,7 @@ export interface paths {
         put?: never;
         /**
          * Create or reconnect an integration connection
-         * @description Validates and saves supplied credentials or a completed authorization session. Omit connectionId to create; supply it to update. Then save its workspace access preferences and start its discovery.
+         * @description Validates and saves credentials or an authorization session. Omit connectionId to create or supply it to update, then follow remainingSteps and verify setupComplete before reporting success. Ask the user to choose workspace access before saving it.
          *
          *     **Requires:** one of `connections:manage`, `context:write`, `connections:own`
          */
@@ -465,7 +465,7 @@ export interface paths {
         };
         /**
          * Get integration connection setup requirements
-         * @description Returns supported authentication methods and their input schemas. Use these method names and fields to test credentials or start authorization, then complete setup.
+         * @description Returns supported authentication methods, input schemas and workspace setup requirements. When preferencesRequired is true, ask which data to include and save workspace access before expecting Context items.
          *
          *     **Requires:** `context:read`
          */
@@ -487,7 +487,7 @@ export interface paths {
         };
         /**
          * List connection views
-         * @description Lists saved connections. A row with `accessDenied: true` (no Use) carries only its identity. `canManage: true` means you hold Manage, which lets you edit the connection and wire it into scopes; a usable row with no `error` and `canManage: false` returns `settings: {}`.
+         * @description Lists saved connections. Managers can verify setupComplete, miningReady and remainingSteps by connection ID with includeDisabled enabled. A row with accessDenied carries only its identity. Callers without Manage receive no settings.
          *
          *     **Requires:** `context:read`
          */
@@ -705,7 +705,9 @@ export interface paths {
         put?: never;
         /**
          * Start connection discovery
-         * @description **Requires:** one of `connections:manage`, `context:write`
+         * @description Request discovery for an existing connection. A run ID confirms dispatch only. If miningReady is false, follow remainingSteps before expecting Context items.
+         *
+         *     **Requires:** one of `connections:manage`, `context:write`
          */
         post: operations["ConnectionSettingsController_startDiscovery"];
         delete?: never;
@@ -887,7 +889,9 @@ export interface paths {
         put?: never;
         /**
          * Update workspace access
-         * @description **Requires:** one of `connections:manage`, `context:write`
+         * @description Save the approved selection for a workspace connection. Use all with empty include and exclude arrays for all access, or manual with explicit include rules. Changed preferences trigger discovery. Check miningReady and orchestratorTriggered before starting another run.
+         *
+         *     **Requires:** one of `connections:manage`, `context:write`
          */
         post: operations["ConnectionSettingsController_updateWorkspaceAccess"];
         delete?: never;
@@ -7784,6 +7788,12 @@ export interface components {
             allowFailedValidation?: boolean;
         };
         ConnectionCompletionResponseDto: {
+            /** @description Whether the connection passed validation and has all required settings and workspace access. Omitted when adding a separate authentication. */
+            setupComplete?: boolean;
+            /** @description Whether the connection is configured for Context mining. Personal connections are never eligible. Check discovery results separately. */
+            miningReady?: boolean;
+            /** @description Required steps in order. Saving credentials alone may leave workspace setup incomplete. */
+            remainingSteps?: components["schemas"]["ConnectionSetupStepDto"][];
             /** @enum {boolean} */
             success: true;
             /** Format: uuid */
@@ -7993,9 +8003,15 @@ export interface components {
             description: string;
             /** @description Whether the organization chooses what a connection of this platform mines, as workspace access preferences. */
             supportsScopedAccess: boolean;
-            /** @description Save workspace access preferences before starting data discovery. */
+            /** @description Whether workspace connections require saved access preferences for Context mining. Personal connections use tools only. */
             preferencesRequired: boolean;
             methods: components["schemas"]["ConnectionSetupMethodDto"][];
+        };
+        ConnectionSetupStepDto: {
+            /** @description Management operation to perform next. */
+            operation: string;
+            /** @description What the user needs to choose or correct. */
+            description: string;
         };
         ConnectionSuggestionRequestDto: {
             method: string;
@@ -11773,6 +11789,12 @@ export interface components {
             };
         };
         SaveWorkspaceAccessPreferencesResponseDto: {
+            /** @description Whether the connection passed validation and has all required settings and workspace access. Omitted when adding a separate authentication. */
+            setupComplete?: boolean;
+            /** @description Whether the connection is configured for Context mining. Personal connections are never eligible. Check discovery results separately. */
+            miningReady?: boolean;
+            /** @description Required steps in order. Saving credentials alone may leave workspace setup incomplete. */
+            remainingSteps?: components["schemas"]["ConnectionSetupStepDto"][];
             success: boolean;
             workspaceAccessPreferences: {
                 [key: string]: unknown;
@@ -12992,6 +13014,12 @@ export interface components {
             workflowId?: string;
         };
         TriggerOrchestratorResponseDto: {
+            /** @description Whether the connection passed validation and has all required settings and workspace access. Omitted when adding a separate authentication. */
+            setupComplete?: boolean;
+            /** @description Whether the connection is configured for Context mining. Personal connections are never eligible. Check discovery results separately. */
+            miningReady?: boolean;
+            /** @description Required steps in order. Saving credentials alone may leave workspace setup incomplete. */
+            remainingSteps?: components["schemas"]["ConnectionSetupStepDto"][];
             workflowId: string;
             runId: string;
             alreadyStarted?: boolean;
