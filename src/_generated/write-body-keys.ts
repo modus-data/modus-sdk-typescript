@@ -38,6 +38,7 @@ export const WRITE_BODY_ALLOWED_KEYS: Partial<Record<OperationId, readonly strin
   DashboardsController_updateDraft: ["expectedRevision", "title", "description", "definition"],
   DashboardsController_updateElement: ["expectedRevision", "patch"],
   DashboardsController_updateLayout: ["expectedRevision", "elements", "tabs"],
+  EvaluationsController_triggerRun: ["caseIds"],
   EvaluationsController_updateConfig: ["enabled", "cadence", "judgeModel", "judgeGuidance", "notifications"],
   IngestedDataController_upload: ["integration_type", "request", "response"],
   McpServersController_completeOAuth: ["state", "code", "error"],

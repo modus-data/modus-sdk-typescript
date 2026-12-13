@@ -236,3 +236,26 @@ describe('ModusManagement.scopes.evaluations cases', () => {
     expect(bodies[1]).toEqual(bodies[0])
   })
 })
+
+describe('ModusManagement.scopes.evaluations triggerRun', () => {
+  const accepted = () => new Response(JSON.stringify({ id: 'r1', runId: 'r1' }), {
+    status: 202,
+    headers: { 'Content-Type': 'application/json' },
+  })
+
+  it('sends the selected case ids', async () => {
+    const fetch = vi.fn().mockImplementation(async () => accepted())
+    const mgmt = new ModusManagement({ apiKey: TEST_KEY, baseUrl: BASE, maxRetries: 0, fetch })
+    await mgmt.scopes.evaluations(42).triggerRun({ caseIds: ['c1'] })
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({ caseIds: ['c1'] })
+  })
+
+  // A body with no caseIds must keep meaning "run every case", exactly as before the parameter existed.
+  it('without a selection sends no body', async () => {
+    const fetch = vi.fn().mockImplementation(async () => accepted())
+    const mgmt = new ModusManagement({ apiKey: TEST_KEY, baseUrl: BASE, maxRetries: 0, fetch })
+    const run = await mgmt.scopes.evaluations(42).triggerRun()
+    expect(fetch.mock.calls[0]?.[1]?.body).toBeUndefined()
+    expect(run.id).toBe('r1')
+  })
+})

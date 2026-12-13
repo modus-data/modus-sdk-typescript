@@ -385,7 +385,7 @@
   "ScopeEvaluationsResource.getConfig": "(): Promise<EvaluationConfig>",
   "ScopeEvaluationsResource.getRun": "(runId: string): Promise<EvaluationRunWithResults>",
   "ScopeEvaluationsResource.listRuns": "(options?: { pageSize?: number; pageToken?: string; }): Promise<Page<EvaluationRun>>",
-  "ScopeEvaluationsResource.triggerRun": "(): Promise<TriggerEvaluationRunResponse>",
+  "ScopeEvaluationsResource.triggerRun": "(input?: TriggerEvaluationRun): Promise<TriggerEvaluationRunResponse>",
   "ScopeEvaluationsResource.updateCase": "(caseId: string, patch: UpdateEvaluationCase): Promise<EvaluationCase>",
   "ScopeEvaluationsResource.updateConfig": "(update: UpdateEvaluationConfig): Promise<EvaluationConfig>",
   "ScopeInterfacesResource.create": "(options: AddScopeInterface): Promise<ScopeInterface>",

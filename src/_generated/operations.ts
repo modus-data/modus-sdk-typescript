@@ -1959,7 +1959,7 @@ export const OPERATIONS = {
     serverUrl: "https://api.getmodus.com",
     pathParams: ["id"],
     queryParams: [],
-    requestSchema: null,
+    requestSchema: "TriggerEvaluationRunDto",
     responseSchema: "TriggerEvaluationRunResponseDto",
     idempotent: false,
   },

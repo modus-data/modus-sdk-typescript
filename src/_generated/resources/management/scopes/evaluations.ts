@@ -9,7 +9,6 @@ import type {
   EvaluationConfig,
   EvaluationRun,
   EvaluationRunWithResults,
-  TriggerEvaluationRunResponse,
   UpdateEvaluationConfig,
 } from '../../../../management/types/evaluations.js'
 
@@ -55,24 +54,6 @@ export class ScopesEvaluationsResourceBase {
       jsonBody: omitUndefined(update as Record<string, unknown>),
     })
     return data as EvaluationConfig
-  }
-
-  /**
-   * Trigger evaluation run.
-   *
-   * Triggers a manual evaluation run for the scope. The run executes asynchronously.
-   *
-   * **Requires:** `scopes:write`
-   *
-   * @returns Evaluation run accepted and queued. The run executes asynchronously; poll `GET
-   *   /scopes/{id}/evaluations/runs/{runId}` for status.
-   */
-  async triggerRun(): Promise<TriggerEvaluationRunResponse> {
-    validateId(this.scopeId, 'scope_id')
-    const data = await invokeWithRetry(this.config, this.http, 'EvaluationsController_triggerRun', {
-      pathParams: { id: this.scopeId },
-    })
-    return data as TriggerEvaluationRunResponse
   }
 
   /**

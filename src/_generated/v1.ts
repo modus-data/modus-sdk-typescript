@@ -4317,7 +4317,7 @@ export interface paths {
         put?: never;
         /**
          * Trigger evaluation run
-         * @description Triggers a manual evaluation run for the scope. The run executes asynchronously.
+         * @description Triggers a manual evaluation run for the scope, optionally for selected cases only. The run executes asynchronously. May fail with `CONFLICT` while another manual run of the scope is executing.
          *
          *     **Requires:** `scopes:write`
          */
@@ -9991,6 +9991,16 @@ export interface components {
             /** @description What a correct result looks like. */
             expectedOutput: string;
         };
+        EvaluationCaseInProgressDto: {
+            /** @description Evaluation case ID */
+            caseId: string;
+            /** @description Task being evaluated */
+            task: string;
+            /** @description ID of the scope run answering the task */
+            scopeRunId: string | null;
+            /** @description Conversation session of that scope run */
+            sessionId: string | null;
+        };
         EvaluationCaseInputDto: {
             /** @description Stable id of the case. Omit it on a new case and one is assigned. */
             id?: string;
@@ -10053,6 +10063,10 @@ export interface components {
             reasoning?: string | null;
             /** @description Whether this case was passing in the previous run */
             wasPassingBefore?: boolean | null;
+            /** @description ID of the scope run that produced this result */
+            scopeRunId?: string | null;
+            /** @description Conversation session of the scope run that produced this result */
+            sessionId?: string | null;
         };
         EvaluationRunDto: {
             /** @description Run ID */
@@ -10137,8 +10151,10 @@ export interface components {
             judgeModel?: string | null;
             /** @description Error message if failed */
             errorMessage?: string | null;
-            /** @description Per-case results */
+            /** @description Per-case results of the cases judged so far */
             results: components["schemas"]["EvaluationResultDto"][];
+            /** @description Cases that are running now and not yet judged; present only while the run is running */
+            inProgress?: components["schemas"]["EvaluationCaseInProgressDto"][];
         };
         EvaluationSlackChannelDto: {
             /**
@@ -13114,6 +13130,15 @@ export interface components {
              *     ]
              */
             allowed_senders: string[];
+        };
+        TriggerEvaluationRunDto: {
+            /**
+             * @description Run only these evaluation case IDs. Omit to run every case.
+             * @example [
+             *       "case-1"
+             *     ]
+             */
+            caseIds?: string[];
         };
         TriggerEvaluationRunResponseDto: {
             /** @description The created run ID */
@@ -56099,7 +56124,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TriggerEvaluationRunDto"];
+            };
+        };
         responses: {
             /** @description Evaluation run accepted and queued. The run executes asynchronously; poll `GET /scopes/{id}/evaluations/runs/{runId}` for status. */
             202: {
@@ -56203,6 +56232,25 @@ export interface operations {
                      *         "code": "CONFLICT",
                      *         "status": "ALREADY_EXISTS",
                      *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "PAYLOAD_TOO_LARGE",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Request body exceeds the 1 MiB limit.",
                      *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                      *       }
                      *     }

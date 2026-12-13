@@ -48395,7 +48395,7 @@
     },
     "/api/v1/scopes/{id}/evaluations/runs": {
       "post": {
-        "description": "Triggers a manual evaluation run for the scope. The run executes asynchronously.\n\n**Requires:** `scopes:write`",
+        "description": "Triggers a manual evaluation run for the scope, optionally for selected cases only. The run executes asynchronously. May fail with `CONFLICT` while another manual run of the scope is executing.\n\n**Requires:** `scopes:write`",
         "operationId": "EvaluationsController_triggerRun",
         "parameters": [
           {
@@ -48410,6 +48410,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerEvaluationRunDto"
+              }
+            }
+          }
+        },
         "responses": {
           "202": {
             "description": "Evaluation run accepted and queued. The run executes asynchronously; poll `GET /scopes/{id}/evaluations/runs/{runId}` for status.",
@@ -48510,6 +48520,24 @@
                     "code": "CONFLICT",
                     "status": "ALREADY_EXISTS",
                     "message": "A resource with that identifier already exists.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Request body exceeds the 1 MiB limit.",
                     "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                   }
                 }
@@ -78899,6 +78927,35 @@
           "expectedOutput"
         ]
       },
+      "EvaluationCaseInProgressDto": {
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "description": "Evaluation case ID"
+          },
+          "task": {
+            "type": "string",
+            "description": "Task being evaluated"
+          },
+          "scopeRunId": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID of the scope run answering the task"
+          },
+          "sessionId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Conversation session of that scope run"
+          }
+        },
+        "required": [
+          "caseId",
+          "task",
+          "scopeRunId",
+          "sessionId"
+        ]
+      },
       "EvaluationCaseInputDto": {
         "type": "object",
         "properties": {
@@ -79070,6 +79127,16 @@
             "type": "boolean",
             "nullable": true,
             "description": "Whether this case was passing in the previous run"
+          },
+          "scopeRunId": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID of the scope run that produced this result"
+          },
+          "sessionId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Conversation session of the scope run that produced this result"
           }
         },
         "required": [
@@ -79251,10 +79318,17 @@
             "description": "Error message if failed"
           },
           "results": {
-            "description": "Per-case results",
+            "description": "Per-case results of the cases judged so far",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EvaluationResultDto"
+            }
+          },
+          "inProgress": {
+            "description": "Cases that are running now and not yet judged; present only while the run is running",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvaluationCaseInProgressDto"
             }
           }
         },
@@ -86880,6 +86954,21 @@
           "sender_policy",
           "allowed_senders"
         ]
+      },
+      "TriggerEvaluationRunDto": {
+        "type": "object",
+        "properties": {
+          "caseIds": {
+            "description": "Run only these evaluation case IDs. Omit to run every case.",
+            "example": [
+              "case-1"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "TriggerEvaluationRunResponseDto": {
         "type": "object",

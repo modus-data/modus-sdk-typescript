@@ -175,6 +175,7 @@ export const SDK_REQUEST_BODY_FIELDS: Record<string, readonly string[]> = {
   ScopesController_updateEvaluationCase: ['task', 'expectedOutput'],
   ScopeContextComposeController_compose: ['message', 'limit'],
   ScopeContextController_compose: ['message', 'limit'],
+  EvaluationsController_triggerRun: ['caseIds'],
   EvaluationsController_updateConfig: [
     'enabled',
     'cadence',
