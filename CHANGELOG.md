@@ -11,10 +11,15 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- A scoped Context item read can include optional `file` metadata and processing status for an uploaded file. (CU-z93r0bdnuq)
 - Context items carry `entityType`, `integration` and `managedBy` as stored, and `canDelete` and `canMove` saying whether deleting or moving the item is expected to succeed for the caller (they do not check the `context:write` scope those operations require). Deleting a dashboard's Context item deletes the dashboard and attempts to delete its alert Workflows. (CU-z93r0be33v)
 - `scopes.applySelectionOps` accepts `connectionId: "custom"` for `setConnectionPreferences` and `removeConnection`: a scope's custom context is selected as one preferences entry, and `mode: "all"` also covers custom sources pushed later. (CU-z93r0be2zw)
 - Context suggestions carry an optional `reason` saying why each exists: `conflict`, `duplicate`, `outdated`, `inaccurate`, `ambiguous` or `missing_info` (`ContextSuggestionReason`). Suggestions published before reasons were recorded have none. (CU-z93r0bc9c6)
 - Manage organization-wide integration tool exclusions separately for personal and workspace connections through the security resource. Empty exclusions restore access to every tool.
+
+### Deprecated
+
+- The scope context item and context item action routes remain available. New integrations can use the Context API with `viaScope` for scope actions or `mode=safe` for edits without a scope. Safe deletes require `confirm=true`. (CU-z93r0bdnuq)
 
 ### Changed
 

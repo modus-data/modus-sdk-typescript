@@ -16363,9 +16363,45 @@
         ]
       },
       "post": {
-        "description": "Creates a customer-owned context item for internal or custom systems; delete and re-create an item to change its `access`. With an `idempotencyKey`, a repeat updates the item only when you can read it and the requested `access` matches, otherwise it returns `409 CONFLICT` and writes nothing.\n\n**Requires:** `context:write`",
+        "description": "Creates a custom item. Recreate it to change `access`. With `mode=safe` or `viaScope`, omit `idempotencyKey` or receive 400. Otherwise a repeated key updates the item only if you can read it and `access` matches. A mismatch returns 409 without writing.\n\n**Requires:** `context:write`",
         "operationId": "CustomContextItemsController_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "description": "Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "safe"
+              ]
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -25280,7 +25316,43 @@
       "post": {
         "description": "Fetches one file from a URL (SSRF-guarded, redirects re-validated, 50MB cap, same MIME allow-list as `uploadUrl`) and lands it as durable context — status `processing`, with parsing continuing async. One URL = one object; no directory crawl. Rejects (422) a bad URL, MIME type, or size; other fetch failures are 502.\n\n**Requires:** `context:write`",
         "operationId": "ContextFilesController_uploadFromUrl",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "description": "Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "safe"
+              ]
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -27731,7 +27803,8 @@
     },
     "/api/v1/context/item-actions/custom": {
       "post": {
-        "description": "Creates a source, collection, entity, field or entity samples using the caller permissions. Existing items are not overwritten.\n\n**Requires:** `context:write`",
+        "deprecated": true,
+        "description": "Use POST /context/custom-items with mode=safe to create custom context without overwriting existing items.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemActionsController_createCustom",
         "parameters": [],
         "requestBody": {
@@ -27945,7 +28018,8 @@
     },
     "/api/v1/context/item-actions/user-content": {
       "post": {
-        "description": "Creates a note, saved query, link or uploaded file using the caller permissions. Supply exactly the payload matching kind. File processing continues asynchronously.\n\n**Requires:** `context:write`",
+        "deprecated": true,
+        "description": "Use POST /context/notes, /context/saved-queries, /context/links or /context/files/upload-from-url with mode=safe. Send the matching payload directly.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemActionsController_createUserContent",
         "parameters": [],
         "requestBody": {
@@ -28159,7 +28233,8 @@
     },
     "/api/v1/context/item-actions/{itemId}": {
       "patch": {
-        "description": "Edits allowed user-content fields, metadata or typed custom content. Unchanged and system-managed fields are preserved. Requires read and management access to the item.\n\n**Requires:** `context:write`",
+        "deprecated": true,
+        "description": "Use PATCH /context/items/{uid} with mode=safe to edit allowed fields while preserving system-managed content.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemActionsController_update",
         "parameters": [
           {
@@ -28381,7 +28456,8 @@
         ]
       },
       "delete": {
-        "description": "Soft-deletes an item and its descendants after confirmation. Requires read and management access to every affected item. Integration-owned items follow their existing deletion rules.\n\n**Requires:** `context:write`",
+        "deprecated": true,
+        "description": "Use DELETE /context/items/{uid} with mode=safe and confirm=true to delete an authorized item and its descendants.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemActionsController_delete",
         "parameters": [
           {
@@ -28589,9 +28665,32 @@
     },
     "/api/v1/context/items": {
       "get": {
-        "description": "Returns a page of context items, optionally filtered by context type, verification status, topic, free-text search, connection, parent, or ancestor. Pass `nextPageToken` as `pageToken` to fetch the next page.\n\n**Requires:** `context:read`",
+        "description": "Returns a page of context items, optionally filtered by context type, verification status, topic, free-text search, connection, parent, or ancestor. With viaScope, only type, topic and text filters are supported. Pass `nextPageToken` as `pageToken` to get the next page.\n\n**Requires:** `context:read`",
         "operationId": "ContextItemsController_list",
         "parameters": [
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
+          },
           {
             "name": "pageToken",
             "required": false,
@@ -28785,6 +28884,24 @@
                         "<required-scope>"
                       ]
                     }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Resource not found.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                   }
                 }
               }
@@ -30183,6 +30300,29 @@
               "example": "7a3f9d2c-1111-4000-a000-000000000abc",
               "type": "string"
             }
+          },
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
           }
         ],
         "responses": {
@@ -30330,7 +30470,7 @@
         ]
       },
       "patch": {
-        "description": "Updates `content` (with `contextType`), `description`, `userFeedback`, or `topics` on a context item and returns its uid. Use `updateMask` to limit which fields change.\n\n**Requires:** `context:write`",
+        "description": "Updates `content` (with `contextType`), `description`, `userFeedback`, or `topics` on a context item and returns its uid. Use `updateMask` to limit which fields change. With mode=safe or viaScope, omit contextType and updateMask. Supply only changed user fields or a custom edit. Stored system fields are preserved.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemsController_update",
         "parameters": [
           {
@@ -30341,6 +30481,41 @@
             "schema": {
               "example": "7a3f9d2c-1111-4000-a000-000000000abc",
               "type": "string"
+            }
+          },
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "description": "Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "safe"
+              ]
             }
           },
           {
@@ -30394,6 +30569,10 @@
                   "properties": {
                     "uid": {
                       "type": "string"
+                    },
+                    "inScope": {
+                      "type": "boolean",
+                      "description": "Whether the scope selects the updated item."
                     }
                   },
                   "required": [
@@ -30591,7 +30770,7 @@
         ]
       },
       "delete": {
-        "description": "Deletes a user-created context item. Deleting a Files folder also removes all files, subfolders and parsed file items it contains, and deleting a dashboard's item deletes the dashboard and attempts to delete its alert Workflows. Integration-owned items return 422; missing items return 404.\n\n**Requires:** `context:write`",
+        "description": "Deletes a user-created item and its descendants. Safe mode requires confirm=true, checks access to the whole tree and excludes dashboards. Ordinary dashboard deletion also attempts to remove its alert Workflows. Integration-owned items return 422 and missing items return 404.\n\n**Requires:** `context:write`",
         "operationId": "ContextItemsController_delete",
         "parameters": [
           {
@@ -30602,6 +30781,53 @@
             "schema": {
               "example": "7a3f9d2c-1111-4000-a000-000000000abc",
               "type": "string"
+            }
+          },
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "description": "Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "safe"
+              ]
+            }
+          },
+          {
+            "name": "confirm",
+            "required": false,
+            "in": "query",
+            "description": "Required in safe mode. Confirms deletion of this item and its descendants.",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
             }
           }
         ],
@@ -31656,7 +31882,43 @@
       "post": {
         "description": "Extracts the content of the page at `url` and stores it as a link context item. When `isCrawl` is true it instead runs a web search for the URL and stores up to `pageLimit` results, which may come from other sites; this is not a crawl of the site.\n\n**Requires:** `context:write`",
         "operationId": "ContextCreatorsController_createLink",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "description": "Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "safe"
+              ]
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -31884,7 +32146,43 @@
       "post": {
         "description": "Stores a markdown-formatted note in the caller’s tenant S3 bucket and a row in `context_items` so the note participates in selection / search like any other context item.\n\n**Requires:** `context:write`",
         "operationId": "ContextCreatorsController_createNote",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "description": "Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "safe"
+              ]
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -32892,7 +33190,43 @@
       "post": {
         "description": "Persists a SQL snippet plus its target connection. The SQL text is stored in tenant S3; the metadata (connection id, optional hierarchical path, optional description) lives on the context_items row so the snippet participates in selection / search.\n\n**Requires:** `context:write`",
         "operationId": "ContextCreatorsController_createSavedQuery",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "viaScope",
+            "required": false,
+            "in": "query",
+            "description": "Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access.",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "description": "Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "draft"
+              ]
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "description": "Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "safe"
+              ]
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -43462,7 +43796,8 @@
     },
     "/api/v1/scopes/{id}/context-items": {
       "get": {
-        "description": "Lists context items readable by the caller in the current organization, including items outside the scope selection. Requires the scope’s list action. Results are paginated by UID.\n\n**Requires:** `scopes:invoke`, `context:read`",
+        "deprecated": true,
+        "description": "Use GET /context/items with viaScope to list accessible items, including items outside the scope selection. Results are paginated by UID.\n\n**Requires:** `scopes:invoke`, `context:read`",
         "operationId": "ScopeContextItemsController_list",
         "parameters": [
           {
@@ -43739,7 +44074,8 @@
     },
     "/api/v1/scopes/{id}/context-items/custom": {
       "post": {
-        "description": "Creates a new custom source, collection, entity, field or entity samples. Requires create_custom in the scope. Returns the new UID and whether the scope selects it. Does not overwrite an existing item.\n\n**Requires:** `scopes:invoke`, `context:write`",
+        "deprecated": true,
+        "description": "Use POST /context/custom-items with viaScope to create custom context without overwriting existing items.\n\n**Requires:** `scopes:invoke`, `context:write`",
         "operationId": "ScopeContextItemsController_createCustom",
         "parameters": [
           {
@@ -43980,7 +44316,8 @@
     },
     "/api/v1/scopes/{id}/context-items/user-content": {
       "post": {
-        "description": "Creates a note, link, saved query or file upload using the caller’s permissions. Requires create_user_content in the scope. Returns whether its current selection includes the new item; does not change or deploy that selection.\n\n**Requires:** `scopes:invoke`, `context:write`",
+        "deprecated": true,
+        "description": "Use POST /context/notes, /context/saved-queries, /context/links or /context/files/upload-from-url with viaScope. Send the matching payload directly.\n\n**Requires:** `scopes:invoke`, `context:write`",
         "operationId": "ScopeContextItemsController_createUserContent",
         "parameters": [
           {
@@ -44221,7 +44558,8 @@
     },
     "/api/v1/scopes/{id}/context-items/{itemId}": {
       "get": {
-        "description": "Returns an item’s content and metadata, including upload processing status. Requires the scope’s get action and the caller’s current read access. The item need not be selected into the scope.\n\n**Requires:** `scopes:invoke`, `context:read`",
+        "deprecated": true,
+        "description": "Use GET /context/items/{uid} with viaScope to get an accessible item and its file processing status.\n\n**Requires:** `scopes:invoke`, `context:read`",
         "operationId": "ScopeContextItemsController_get",
         "parameters": [
           {
@@ -44441,7 +44779,8 @@
         ]
       },
       "patch": {
-        "description": "Edits any context item the caller can manage, including newly created items outside the scope selection. Requires update in the scope. Preserves system-managed content fields; use the custom payload for custom items. Returns whether the updated item matches the selection used for composed context.\n\n**Requires:** `scopes:invoke`, `context:write`",
+        "deprecated": true,
+        "description": "Use PATCH /context/items/{uid} with viaScope to edit allowed fields while preserving system-managed content.\n\n**Requires:** `scopes:invoke`, `context:write`",
         "operationId": "ScopeContextItemsController_update",
         "parameters": [
           {
@@ -44689,7 +45028,8 @@
         ]
       },
       "delete": {
-        "description": "Deletes an item and its descendants after confirmation. Requires delete in the scope and the caller’s current read and management access to every affected item. Items need not be selected into the scope. Integration-owned items follow their existing deletion rules.\n\n**Requires:** `scopes:invoke`, `context:write`",
+        "deprecated": true,
+        "description": "Use DELETE /context/items/{uid} with viaScope and confirm=true to delete an authorized item and its descendants.\n\n**Requires:** `scopes:invoke`, `context:write`",
         "operationId": "ScopeContextItemsController_delete",
         "parameters": [
           {
@@ -74220,6 +74560,14 @@
       "ContextItemDto": {
         "type": "object",
         "properties": {
+          "file": {
+            "description": "Processing status and file metadata for an uploaded file on a scoped read.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FileUploadResourceDto"
+              }
+            ]
+          },
           "uid": {
             "type": "string",
             "description": "Stable UUID for the context item. Use this on PATCH / DELETE / values endpoints.",
@@ -76075,6 +76423,10 @@
       "CreatedContextItemResponseDto": {
         "type": "object",
         "properties": {
+          "inScope": {
+            "type": "boolean",
+            "description": "Whether the supplied scope selects the created item."
+          },
           "uid": {
             "type": "string",
             "description": "UUID of the newly-created context item. Use it on subsequent GET / PATCH / DELETE calls.",
@@ -76117,6 +76469,10 @@
       "CreatedCustomContextItemResponseDto": {
         "type": "object",
         "properties": {
+          "inScope": {
+            "type": "boolean",
+            "description": "Whether the supplied scope selects the created item."
+          },
           "uid": {
             "type": "string",
             "description": "Stable uid of the created or updated custom context item.",
@@ -79013,6 +79369,10 @@
       "FileUploadResourceDto": {
         "type": "object",
         "properties": {
+          "inScope": {
+            "type": "boolean",
+            "description": "Whether the supplied scope selects the created item."
+          },
           "id": {
             "type": "string",
             "description": "The upload's id, the same value as `uploadId`; the audit log names the upload by it.",
@@ -83326,6 +83686,14 @@
       "ScopeContextItemDto": {
         "type": "object",
         "properties": {
+          "file": {
+            "description": "Processing status and file metadata for an uploaded file on a scoped read.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FileUploadResourceDto"
+              }
+            ]
+          },
           "uid": {
             "type": "string",
             "description": "Stable UUID for the context item. Use this on PATCH / DELETE / values endpoints.",
@@ -83465,14 +83833,6 @@
           "canMove": {
             "type": "boolean",
             "description": "Whether moving the item to another Files folder is expected to succeed for the caller. It does not check the `context:write` scope the move requires, nor the files inside a Files folder; the move itself stays authoritative. Present on item reads."
-          },
-          "file": {
-            "description": "Processing status and file metadata for an uploaded file.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/FileUploadResourceDto"
-              }
-            ]
           }
         },
         "required": [
@@ -86421,13 +86781,13 @@
         "properties": {
           "contextType": {
             "type": "string",
-            "description": "Required when `content` is supplied — selects which partition to update against. Free-form string (e.g. `note`, `saved_query`).",
+            "description": "Required when replacing content. Omit in safe mode, which infers the stored type.",
             "example": "note"
           },
           "content": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Replacement type-specific JSON content. Shape varies by `contextType`."
+            "description": "Replacement content by type. In safe mode supply only changed note title/content, saved query name/query/path, link title or upload fileName."
           },
           "description": {
             "type": "string",
@@ -86457,6 +86817,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "custom": {
+            "description": "Safe mode only. Typed custom edits must be supplied alone.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateCustomContextItemDto"
+              }
+            ]
           }
         }
       },
@@ -86856,18 +87224,18 @@
               "type": "string"
             }
           },
-          "content": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "Changed user-content fields only: note title/content, saved-query name/query/path, link title, or upload fileName. Other stored fields are preserved. For custom items use custom."
-          },
           "custom": {
-            "description": "Typed edits for a custom context item.",
+            "description": "Safe mode only. Typed custom edits must be supplied alone.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/UpdateCustomContextItemDto"
               }
             ]
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Changed user-content fields only: note title/content, saved-query name/query/path, link title, or upload fileName. Other stored fields are preserved. For custom items use custom."
           }
         }
       },

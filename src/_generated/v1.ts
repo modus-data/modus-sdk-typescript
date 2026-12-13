@@ -1523,7 +1523,7 @@ export interface paths {
         put?: never;
         /**
          * Create a custom context item
-         * @description Creates a customer-owned context item for internal or custom systems; delete and re-create an item to change its `access`. With an `idempotencyKey`, a repeat updates the item only when you can read it and the requested `access` matches, otherwise it returns `409 CONFLICT` and writes nothing.
+         * @description Creates a custom item. Recreate it to change `access`. With `mode=safe` or `viaScope`, omit `idempotencyKey` or receive 400. Otherwise a repeated key updates the item only if you can read it and `access` matches. A mismatch returns 409 without writing.
          *
          *     **Requires:** `context:write`
          */
@@ -2521,7 +2521,8 @@ export interface paths {
         put?: never;
         /**
          * Create custom context
-         * @description Creates a source, collection, entity, field or entity samples using the caller permissions. Existing items are not overwritten.
+         * @deprecated
+         * @description Use POST /context/custom-items with mode=safe to create custom context without overwriting existing items.
          *
          *     **Requires:** `context:write`
          */
@@ -2543,7 +2544,8 @@ export interface paths {
         put?: never;
         /**
          * Create user content
-         * @description Creates a note, saved query, link or uploaded file using the caller permissions. Supply exactly the payload matching kind. File processing continues asynchronously.
+         * @deprecated
+         * @description Use POST /context/notes, /context/saved-queries, /context/links or /context/files/upload-from-url with mode=safe. Send the matching payload directly.
          *
          *     **Requires:** `context:write`
          */
@@ -2566,7 +2568,8 @@ export interface paths {
         post?: never;
         /**
          * Delete an authorized context tree
-         * @description Soft-deletes an item and its descendants after confirmation. Requires read and management access to every affected item. Integration-owned items follow their existing deletion rules.
+         * @deprecated
+         * @description Use DELETE /context/items/{uid} with mode=safe and confirm=true to delete an authorized item and its descendants.
          *
          *     **Requires:** `context:write`
          */
@@ -2575,7 +2578,8 @@ export interface paths {
         head?: never;
         /**
          * Patch context item fields
-         * @description Edits allowed user-content fields, metadata or typed custom content. Unchanged and system-managed fields are preserved. Requires read and management access to the item.
+         * @deprecated
+         * @description Use PATCH /context/items/{uid} with mode=safe to edit allowed fields while preserving system-managed content.
          *
          *     **Requires:** `context:write`
          */
@@ -2591,7 +2595,7 @@ export interface paths {
         };
         /**
          * List context items
-         * @description Returns a page of context items, optionally filtered by context type, verification status, topic, free-text search, connection, parent, or ancestor. Pass `nextPageToken` as `pageToken` to fetch the next page.
+         * @description Returns a page of context items, optionally filtered by context type, verification status, topic, free-text search, connection, parent, or ancestor. With viaScope, only type, topic and text filters are supported. Pass `nextPageToken` as `pageToken` to get the next page.
          *
          *     **Requires:** `context:read`
          */
@@ -2754,7 +2758,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a context item
-         * @description Deletes a user-created context item. Deleting a Files folder also removes all files, subfolders and parsed file items it contains, and deleting a dashboard's item deletes the dashboard and attempts to delete its alert Workflows. Integration-owned items return 422; missing items return 404.
+         * @description Deletes a user-created item and its descendants. Safe mode requires confirm=true, checks access to the whole tree and excludes dashboards. Ordinary dashboard deletion also attempts to remove its alert Workflows. Integration-owned items return 422 and missing items return 404.
          *
          *     **Requires:** `context:write`
          */
@@ -2763,7 +2767,7 @@ export interface paths {
         head?: never;
         /**
          * Update a context item
-         * @description Updates `content` (with `contextType`), `description`, `userFeedback`, or `topics` on a context item and returns its uid. Use `updateMask` to limit which fields change.
+         * @description Updates `content` (with `contextType`), `description`, `userFeedback`, or `topics` on a context item and returns its uid. Use `updateMask` to limit which fields change. With mode=safe or viaScope, omit contextType and updateMask. Supply only changed user fields or a custom edit. Stored system fields are preserved.
          *
          *     **Requires:** `context:write`
          */
@@ -3933,7 +3937,8 @@ export interface paths {
         };
         /**
          * List accessible context items
-         * @description Lists context items readable by the caller in the current organization, including items outside the scope selection. Requires the scope’s list action. Results are paginated by UID.
+         * @deprecated
+         * @description Use GET /context/items with viaScope to list accessible items, including items outside the scope selection. Results are paginated by UID.
          *
          *     **Requires:** `scopes:invoke`, `context:read`
          */
@@ -3957,7 +3962,8 @@ export interface paths {
         put?: never;
         /**
          * Create custom context through a scope
-         * @description Creates a new custom source, collection, entity, field or entity samples. Requires create_custom in the scope. Returns the new UID and whether the scope selects it. Does not overwrite an existing item.
+         * @deprecated
+         * @description Use POST /context/custom-items with viaScope to create custom context without overwriting existing items.
          *
          *     **Requires:** `scopes:invoke`, `context:write`
          */
@@ -3979,7 +3985,8 @@ export interface paths {
         put?: never;
         /**
          * Create user content through a scope
-         * @description Creates a note, link, saved query or file upload using the caller’s permissions. Requires create_user_content in the scope. Returns whether its current selection includes the new item; does not change or deploy that selection.
+         * @deprecated
+         * @description Use POST /context/notes, /context/saved-queries, /context/links or /context/files/upload-from-url with viaScope. Send the matching payload directly.
          *
          *     **Requires:** `scopes:invoke`, `context:write`
          */
@@ -3999,7 +4006,8 @@ export interface paths {
         };
         /**
          * Get a context item
-         * @description Returns an item’s content and metadata, including upload processing status. Requires the scope’s get action and the caller’s current read access. The item need not be selected into the scope.
+         * @deprecated
+         * @description Use GET /context/items/{uid} with viaScope to get an accessible item and its file processing status.
          *
          *     **Requires:** `scopes:invoke`, `context:read`
          */
@@ -4008,7 +4016,8 @@ export interface paths {
         post?: never;
         /**
          * Delete a context item
-         * @description Deletes an item and its descendants after confirmation. Requires delete in the scope and the caller’s current read and management access to every affected item. Items need not be selected into the scope. Integration-owned items follow their existing deletion rules.
+         * @deprecated
+         * @description Use DELETE /context/items/{uid} with viaScope and confirm=true to delete an authorized item and its descendants.
          *
          *     **Requires:** `scopes:invoke`, `context:write`
          */
@@ -4017,7 +4026,8 @@ export interface paths {
         head?: never;
         /**
          * Edit a context item
-         * @description Edits any context item the caller can manage, including newly created items outside the scope selection. Requires update in the scope. Preserves system-managed content fields; use the custom payload for custom items. Returns whether the updated item matches the selection used for composed context.
+         * @deprecated
+         * @description Use PATCH /context/items/{uid} with viaScope to edit allowed fields while preserving system-managed content.
          *
          *     **Requires:** `scopes:invoke`, `context:write`
          */
@@ -8187,6 +8197,8 @@ export interface components {
             type: string | null;
         };
         ContextItemDto: {
+            /** @description Processing status and file metadata for an uploaded file on a scoped read. */
+            file?: components["schemas"]["FileUploadResourceDto"];
             /**
              * @description Stable UUID for the context item. Use this on PATCH / DELETE / values endpoints.
              * @example 7a3f9d2c-1111-4000-a000-000000000abc
@@ -9142,6 +9154,8 @@ export interface components {
             creatorName?: string;
         };
         CreatedContextItemResponseDto: {
+            /** @description Whether the supplied scope selects the created item. */
+            inScope?: boolean;
             /**
              * @description UUID of the newly-created context item. Use it on subsequent GET / PATCH / DELETE calls.
              * @example 7a3f9d2c-1111-4000-a000-000000000abc
@@ -9170,6 +9184,8 @@ export interface components {
             title?: string | null;
         };
         CreatedCustomContextItemResponseDto: {
+            /** @description Whether the supplied scope selects the created item. */
+            inScope?: boolean;
             /**
              * @description Stable uid of the created or updated custom context item.
              * @example 7a3f9d2c-1111-4000-a000-000000000abc
@@ -10182,6 +10198,8 @@ export interface components {
             error: string;
         };
         FileUploadResourceDto: {
+            /** @description Whether the supplied scope selects the created item. */
+            inScope?: boolean;
             /**
              * @description The upload's id, the same value as `uploadId`; the audit log names the upload by it.
              * @example 7a3f9d2c-1111-4000-a000-000000000abc
@@ -11862,6 +11880,8 @@ export interface components {
         /** @enum {string} */
         ScopeAccessRequestVisibility: "private" | "shared" | "custom";
         ScopeContextItemDto: {
+            /** @description Processing status and file metadata for an uploaded file on a scoped read. */
+            file?: components["schemas"]["FileUploadResourceDto"];
             /**
              * @description Stable UUID for the context item. Use this on PATCH / DELETE / values endpoints.
              * @example 7a3f9d2c-1111-4000-a000-000000000abc
@@ -11965,8 +11985,6 @@ export interface components {
             canDelete?: boolean;
             /** @description Whether moving the item to another Files folder is expected to succeed for the caller. It does not check the `context:write` scope the move requires, nor the files inside a Files folder; the move itself stays authoritative. Present on item reads. */
             canMove?: boolean;
-            /** @description Processing status and file metadata for an uploaded file. */
-            file?: components["schemas"]["FileUploadResourceDto"];
         };
         ScopeContextItemMutationDto: {
             /** @description UID of the created or updated context item. */
@@ -13124,11 +13142,11 @@ export interface components {
         };
         UpdateContextItemDto: {
             /**
-             * @description Required when `content` is supplied — selects which partition to update against. Free-form string (e.g. `note`, `saved_query`).
+             * @description Required when replacing content. Omit in safe mode, which infers the stored type.
              * @example note
              */
             contextType?: string;
-            /** @description Replacement type-specific JSON content. Shape varies by `contextType`. */
+            /** @description Replacement content by type. In safe mode supply only changed note title/content, saved query name/query/path, link title or upload fileName. */
             content?: {
                 [key: string]: unknown;
             };
@@ -13151,6 +13169,8 @@ export interface components {
              *     ]
              */
             topics?: string[] | null;
+            /** @description Safe mode only. Typed custom edits must be supplied alone. */
+            custom?: components["schemas"]["UpdateCustomContextItemDto"];
         };
         UpdateCustomContextItemDto: {
             /**
@@ -13336,12 +13356,12 @@ export interface components {
              *     ]
              */
             topics?: string[] | null;
+            /** @description Safe mode only. Typed custom edits must be supplied alone. */
+            custom?: components["schemas"]["UpdateCustomContextItemDto"];
             /** @description Changed user-content fields only: note title/content, saved-query name/query/path, link title, or upload fileName. Other stored fields are preserved. For custom items use custom. */
             content?: {
                 [key: string]: unknown;
             };
-            /** @description Typed edits for a custom context item. */
-            custom?: components["schemas"]["UpdateCustomContextItemDto"];
         };
         UpdateScopeInterfaceDto: {
             /**
@@ -28600,7 +28620,14 @@ export interface operations {
     };
     CustomContextItemsController_create: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
+                /** @description Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope. */
+                mode?: "safe";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -36395,7 +36422,14 @@ export interface operations {
     };
     ContextFilesController_uploadFromUrl: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
+                /** @description Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope. */
+                mode?: "safe";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -39141,6 +39175,10 @@ export interface operations {
     ContextItemsController_list: {
         parameters: {
             query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
                 /** @description Opaque page token from a previous response's `nextPageToken`. Omit for the first page. */
                 pageToken?: string;
                 /** @description Max items per page. Defaults to 25. Must be between 1 and 200. */
@@ -39230,6 +39268,25 @@ export interface operations {
                      *             "<required-scope>"
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The resource does not exist, or you do not have access to it (`code: NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                      *       }
                      *     }
                      */
@@ -40458,7 +40515,12 @@ export interface operations {
     };
     ContextItemsController_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
+            };
             header?: never;
             path: {
                 /** @description UUID of the context item. */
@@ -40599,7 +40661,16 @@ export interface operations {
     };
     ContextItemsController_delete: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
+                /** @description Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope. */
+                mode?: "safe";
+                /** @description Required in safe mode. Confirms deletion of this item and its descendants. */
+                confirm?: true;
+            };
             header?: never;
             path: {
                 /** @description UUID of the context item. */
@@ -40779,6 +40850,12 @@ export interface operations {
     ContextItemsController_update: {
         parameters: {
             query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
+                /** @description Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope. */
+                mode?: "safe";
                 /** @description Comma-separated list of fields to update. Omit to update all provided fields. */
                 updateMask?: string;
             };
@@ -40803,6 +40880,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         uid: string;
+                        /** @description Whether the scope selects the updated item. */
+                        inScope?: boolean;
                     };
                 };
             };
@@ -41683,7 +41762,14 @@ export interface operations {
     };
     ContextCreatorsController_createLink: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
+                /** @description Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope. */
+                mode?: "safe";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -41882,7 +41968,14 @@ export interface operations {
     };
     ContextCreatorsController_createNote: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
+                /** @description Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope. */
+                mode?: "safe";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -42785,7 +42878,14 @@ export interface operations {
     };
     ContextCreatorsController_createSavedQuery: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Numeric ID of the scope through which to invoke this action. Requires scopes:invoke and the enabled action. Scope selection does not restrict item access. */
+                viaScope?: number;
+                /** @description Scope version. Requires viaScope and defaults to published. Draft requires permission to manage the scope. */
+                view?: "published" | "draft";
+                /** @description Use safe edits and confirmed tree deletes with the caller’s permissions. Always enabled with viaScope. */
+                mode?: "safe";
+            };
             header?: never;
             path?: never;
             cookie?: never;
