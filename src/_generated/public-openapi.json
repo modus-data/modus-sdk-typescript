@@ -68885,7 +68885,7 @@
     },
     "/agent/v1/context/suggestions/{suggestionId}/runs": {
       "post": {
-        "description": "Starts or continues a discussion for this suggestion. Reuse the session ID for follow-ups. Proposed edits need approval. API tokens must represent a person and have context:write and scopes:read.\n\n**Requires:** `context:read`",
+        "description": "Starts or continues a discussion for this suggestion. Reuse the session ID for follow-ups. Proposed edits need approval. API tokens must represent a person and have context:read, context:write and scopes:read.\n\n**Requires:** `context:read`, `context:write`",
         "operationId": "ContextSuggestionController_create",
         "parameters": [
           {
@@ -69018,7 +69018,8 @@
           }
         ],
         "x-required-scopes": [
-          "context:read"
+          "context:read",
+          "context:write"
         ],
         "x-modus-service": "agent-service",
         "servers": [
@@ -69030,7 +69031,7 @@
     },
     "/agent/v1/context/suggestions/{suggestionId}/runs/{runId}/resume": {
       "post": {
-        "description": "Approves or denies a proposed change on this suggestion. Use the session ID from the discussion. API tokens must represent a person and have context:write and scopes:read. To approve, an API or MCP caller must send the exact tool name and arguments from the pending approval event.\n\n**Requires:** `context:read`",
+        "description": "Approves or denies a proposed change on this suggestion. Use the session ID from the discussion. API tokens must represent a person and have context:read, context:write and scopes:read. To approve, an API or MCP caller must send the exact tool name and arguments from the pending approval event.\n\n**Requires:** `context:read`, `context:write`",
         "operationId": "ContextSuggestionController_resume",
         "parameters": [
           {
@@ -69172,7 +69173,8 @@
           }
         ],
         "x-required-scopes": [
-          "context:read"
+          "context:read",
+          "context:write"
         ],
         "x-modus-service": "agent-service",
         "servers": [

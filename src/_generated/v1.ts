@@ -6221,9 +6221,9 @@ export interface paths {
         put?: never;
         /**
          * Discuss a Context suggestion
-         * @description Starts or continues a discussion for this suggestion. Reuse the session ID for follow-ups. Proposed edits need approval. API tokens must represent a person and have context:write and scopes:read.
+         * @description Starts or continues a discussion for this suggestion. Reuse the session ID for follow-ups. Proposed edits need approval. API tokens must represent a person and have context:read, context:write and scopes:read.
          *
-         *     **Requires:** `context:read`
+         *     **Requires:** `context:read`, `context:write`
          */
         post: operations["ContextSuggestionController_create"];
         delete?: never;
@@ -6243,9 +6243,9 @@ export interface paths {
         put?: never;
         /**
          * Answer a Context suggestion approval
-         * @description Approves or denies a proposed change on this suggestion. Use the session ID from the discussion. API tokens must represent a person and have context:write and scopes:read. To approve, an API or MCP caller must send the exact tool name and arguments from the pending approval event.
+         * @description Approves or denies a proposed change on this suggestion. Use the session ID from the discussion. API tokens must represent a person and have context:read, context:write and scopes:read. To approve, an API or MCP caller must send the exact tool name and arguments from the pending approval event.
          *
-         *     **Requires:** `context:read`
+         *     **Requires:** `context:read`, `context:write`
          */
         post: operations["ContextSuggestionController_resume"];
         delete?: never;
