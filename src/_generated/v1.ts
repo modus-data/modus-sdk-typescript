@@ -7649,6 +7649,38 @@ export interface components {
         };
         /** @enum {string} */
         ChatInterfaceType: "slack" | "teams";
+        ClassificationFindingDto: {
+            /**
+             * @description Google DLP detector name.
+             * @example EMAIL_ADDRESS
+             */
+            infoType: string;
+            /**
+             * @description Detection confidence.
+             * @example LIKELY
+             */
+            likelihood: string;
+            sensitivity: components["schemas"]["ClassificationSensitivity"];
+            /**
+             * @description Field or source-part location. Contains no matched text.
+             * @example /body
+             */
+            locator: string;
+            /** @description UTF-8 byte offset within the field. */
+            byteOffset?: number;
+            /** @description Length of the match in UTF-8 bytes. */
+            byteLength?: number;
+            /**
+             * @description Normalized email domain; the address is never included.
+             * @example example.com
+             */
+            emailDomain?: string;
+            emailDomainRelation?: components["schemas"]["EmailDomainRelation"];
+            /** @description An earlier finding retained because a later inspection was incomplete. */
+            stale?: boolean;
+        };
+        /** @enum {string} */
+        ClassificationSensitivity: "non_sensitive" | "flagged" | "sensitive";
         ClearConnectionErrorsDto: {
             /**
              * @description Context type partition to clear errors in.
@@ -8197,6 +8229,8 @@ export interface components {
             type: string | null;
         };
         ContextItemDto: {
+            /** @description Informational sensitive-data findings and inspection coverage. Does not change access or redact content. */
+            dataClassification?: components["schemas"]["DataClassificationDto"];
             /** @description Processing status and file metadata for an uploaded file on a scoped read. */
             file?: components["schemas"]["FileUploadResourceDto"];
             /**
@@ -9717,6 +9751,28 @@ export interface components {
             limit: number;
             offset: number;
         };
+        DataClassificationDto: {
+            version: components["schemas"]["DataClassificationVersion"];
+            /** @description Coverage of the available content. Sampled results cannot prove the absence of sensitive data. */
+            status: components["schemas"]["DataClassificationStatus"];
+            findings: components["schemas"]["ClassificationFindingDto"][];
+            sensitiveInfoTypes: string[];
+            flaggedInfoTypes: string[];
+            inspectedBytes: number;
+            sampledValues: number;
+            findingsTruncated: boolean;
+            /** Format: date-time */
+            inspectedAt: string;
+            /** @description Fingerprint of the organization domain policy used for the findings. */
+            policyHash: string;
+        };
+        /**
+         * @description Coverage of the available content. Sampled results cannot prove the absence of sensitive data.
+         * @enum {string}
+         */
+        DataClassificationStatus: "pending" | "complete" | "sampled" | "budget_exhausted" | "disabled" | "unavailable" | "failed" | "empty";
+        /** @enum {number} */
+        DataClassificationVersion: 1;
         DeleteContextItemResponseDto: {
             /**
              * @description UUID of the deleted context item.
@@ -9861,6 +9917,8 @@ export interface components {
             /** Format: uuid */
             requestId: string;
         };
+        /** @enum {string} */
+        EmailDomainRelation: "internal" | "external" | "unresolved";
         EnableDirectorySyncResponseDto: {
             status: components["schemas"]["DirectorySyncStatusValue"];
         };
@@ -11377,6 +11435,41 @@ export interface components {
             description: string | null;
         };
         OrganizationSettingsDto: {
+            data_classification: {
+                enabled?: boolean;
+                infoTypes?: "all" | string[];
+                /** @enum {string} */
+                minLikelihood?: "POSSIBLE" | "LIKELY" | "VERY_LIKELY";
+                maxBytes?: number;
+                /** @enum {string} */
+                sampleStrategy?: "stratified" | "head_tail" | "head";
+                overlapChars?: number;
+                windowChars?: number;
+                windowsPerValue?: number;
+                maxSourcesPerItem?: number;
+                maxValues?: number;
+                maxRows?: number;
+                maxDepth?: number;
+                maxFindings?: number;
+                timeoutMs?: number;
+                retries?: number;
+                concurrency?: number;
+                requestsPerMinute?: number;
+                dailyBytes?: number;
+                monthlyBytes?: number;
+                connectionDailyBytes?: number;
+                retryAfterMs?: number;
+                retryMaxAgeMs?: number;
+                retryMaxAttempts?: number;
+                retryMaxDelayMs?: number;
+                retryJitterMs?: number;
+                sourceReadChars?: number;
+                sourceReadPages?: number;
+                maintenanceIntervalMs?: number;
+                maintenanceBatchSize?: number;
+                rescanAfterMs?: number;
+                sampleSeed?: string;
+            };
             integration_tool_exclusions: {
                 platform: string;
                 operation: string;
@@ -11880,6 +11973,8 @@ export interface components {
         /** @enum {string} */
         ScopeAccessRequestVisibility: "private" | "shared" | "custom";
         ScopeContextItemDto: {
+            /** @description Informational sensitive-data findings and inspection coverage. Does not change access or redact content. */
+            dataClassification?: components["schemas"]["DataClassificationDto"];
             /** @description Processing status and file metadata for an uploaded file on a scoped read. */
             file?: components["schemas"]["FileUploadResourceDto"];
             /**

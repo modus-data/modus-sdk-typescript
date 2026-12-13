@@ -73357,6 +73357,71 @@
           "teams"
         ]
       },
+      "ClassificationFindingDto": {
+        "type": "object",
+        "properties": {
+          "infoType": {
+            "type": "string",
+            "description": "Google DLP detector name.",
+            "example": "EMAIL_ADDRESS"
+          },
+          "likelihood": {
+            "type": "string",
+            "description": "Detection confidence.",
+            "example": "LIKELY"
+          },
+          "sensitivity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassificationSensitivity"
+              }
+            ]
+          },
+          "locator": {
+            "type": "string",
+            "description": "Field or source-part location. Contains no matched text.",
+            "example": "/body"
+          },
+          "byteOffset": {
+            "type": "integer",
+            "description": "UTF-8 byte offset within the field."
+          },
+          "byteLength": {
+            "type": "integer",
+            "description": "Length of the match in UTF-8 bytes."
+          },
+          "emailDomain": {
+            "type": "string",
+            "description": "Normalized email domain; the address is never included.",
+            "example": "example.com"
+          },
+          "emailDomainRelation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailDomainRelation"
+              }
+            ]
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "An earlier finding retained because a later inspection was incomplete."
+          }
+        },
+        "required": [
+          "infoType",
+          "likelihood",
+          "sensitivity",
+          "locator"
+        ]
+      },
+      "ClassificationSensitivity": {
+        "type": "string",
+        "enum": [
+          "non_sensitive",
+          "flagged",
+          "sensitive"
+        ]
+      },
       "ClearConnectionErrorsDto": {
         "type": "object",
         "properties": {
@@ -74560,6 +74625,14 @@
       "ContextItemDto": {
         "type": "object",
         "properties": {
+          "dataClassification": {
+            "description": "Informational sensitive-data findings and inspection coverage. Does not change access or redact content.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataClassificationDto"
+              }
+            ]
+          },
           "file": {
             "description": "Processing status and file metadata for an uploaded file on a scoped read.",
             "allOf": [
@@ -78106,6 +78179,93 @@
           "offset"
         ]
       },
+      "DataClassificationDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataClassificationVersion"
+              }
+            ]
+          },
+          "status": {
+            "description": "Coverage of the available content. Sampled results cannot prove the absence of sensitive data.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataClassificationStatus"
+              }
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassificationFindingDto"
+            }
+          },
+          "sensitiveInfoTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "flaggedInfoTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inspectedBytes": {
+            "type": "integer"
+          },
+          "sampledValues": {
+            "type": "integer"
+          },
+          "findingsTruncated": {
+            "type": "boolean"
+          },
+          "inspectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policyHash": {
+            "type": "string",
+            "description": "Fingerprint of the organization domain policy used for the findings."
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "findings",
+          "sensitiveInfoTypes",
+          "flaggedInfoTypes",
+          "inspectedBytes",
+          "sampledValues",
+          "findingsTruncated",
+          "inspectedAt",
+          "policyHash"
+        ]
+      },
+      "DataClassificationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "complete",
+          "sampled",
+          "budget_exhausted",
+          "disabled",
+          "unavailable",
+          "failed",
+          "empty"
+        ],
+        "description": "Coverage of the available content. Sampled results cannot prove the absence of sensitive data."
+      },
+      "DataClassificationVersion": {
+        "type": "number",
+        "enum": [
+          1
+        ]
+      },
       "DeleteContextItemResponseDto": {
         "type": "object",
         "properties": {
@@ -78561,6 +78721,14 @@
         "required": [
           "email",
           "requestId"
+        ]
+      },
+      "EmailDomainRelation": {
+        "type": "string",
+        "enum": [
+          "internal",
+          "external",
+          "unresolved"
         ]
       },
       "EnableDirectorySyncResponseDto": {
@@ -82226,6 +82394,183 @@
       "OrganizationSettingsDto": {
         "type": "object",
         "properties": {
+          "data_classification": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "infoTypes": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "all"
+                    ]
+                  },
+                  {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_/&]+$"
+                    }
+                  }
+                ]
+              },
+              "minLikelihood": {
+                "type": "string",
+                "enum": [
+                  "POSSIBLE",
+                  "LIKELY",
+                  "VERY_LIKELY"
+                ]
+              },
+              "maxBytes": {
+                "type": "integer",
+                "minimum": 256,
+                "maximum": 400000
+              },
+              "sampleStrategy": {
+                "type": "string",
+                "enum": [
+                  "stratified",
+                  "head_tail",
+                  "head"
+                ]
+              },
+              "overlapChars": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              "windowChars": {
+                "type": "integer",
+                "minimum": 128,
+                "maximum": 50000
+              },
+              "windowsPerValue": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "maxSourcesPerItem": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "maxValues": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "maxRows": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "maxDepth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "maxFindings": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3000
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 30000
+              },
+              "retries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "concurrency": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "requestsPerMinute": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "dailyBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "monthlyBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "connectionDailyBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "retryAfterMs": {
+                "type": "integer",
+                "minimum": 60000,
+                "maximum": 9007199254740991
+              },
+              "retryMaxAgeMs": {
+                "type": "integer",
+                "minimum": 60000,
+                "maximum": 7776000000
+              },
+              "retryMaxAttempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "retryMaxDelayMs": {
+                "type": "integer",
+                "minimum": 60000,
+                "maximum": 86400000
+              },
+              "retryJitterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 300000
+              },
+              "sourceReadChars": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 1000000
+              },
+              "sourceReadPages": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "maintenanceIntervalMs": {
+                "type": "integer",
+                "minimum": 60000,
+                "maximum": 9007199254740991
+              },
+              "maintenanceBatchSize": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "rescanAfterMs": {
+                "type": "integer",
+                "minimum": 60000,
+                "maximum": 9007199254740991
+              },
+              "sampleSeed": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
+          },
           "integration_tool_exclusions": {
             "maxItems": 100000,
             "type": "array",
@@ -82277,6 +82622,7 @@
           }
         },
         "required": [
+          "data_classification",
           "integration_tool_exclusions",
           "internal_domains",
           "memory_enabled",
@@ -83686,6 +84032,14 @@
       "ScopeContextItemDto": {
         "type": "object",
         "properties": {
+          "dataClassification": {
+            "description": "Informational sensitive-data findings and inspection coverage. Does not change access or redact content.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataClassificationDto"
+              }
+            ]
+          },
           "file": {
             "description": "Processing status and file metadata for an uploaded file on a scoped read.",
             "allOf": [

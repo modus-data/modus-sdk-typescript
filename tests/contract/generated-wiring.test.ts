@@ -168,7 +168,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   MutateMembers: {"clerkUserIds": ["clerk-user-id"]},
   MyMemberGroupIdsResponse: {"group_ids": []},
   OrganizationProfile: {"description": null},
-  OrganizationSettings: {"integration_tool_exclusions": [], "internal_domains": [], "memory_enabled": true, "context_suggestions_enabled": true, "directory_sync_map_step_dismissed": false},
+  OrganizationSettings: {"data_classification": {}, "integration_tool_exclusions": [], "internal_domains": [], "memory_enabled": true, "context_suggestions_enabled": true, "directory_sync_map_step_dismissed": false},
   ReplaceGroupAccess: {"entries": []},
   ReplaceSensitivityOverrides: {"overrides": []},
   ReportedIssueStreaksResponse: {"agentIds": [42]},
