@@ -14,12 +14,28 @@ release, including pre-1.0 (`0.x`) releases.
 - A scoped Context item read can include optional `file` metadata and processing status for an uploaded file. (CU-z93r0bdnuq)
 - Context items carry `entityType`, `integration` and `managedBy` as stored, and `canDelete` and `canMove` saying whether deleting or moving the item is expected to succeed for the caller (they do not check the `context:write` scope those operations require). Deleting a dashboard's Context item deletes the dashboard and attempts to delete its alert Workflows. (CU-z93r0be33v)
 - `scopes.applySelectionOps` accepts `connectionId: "custom"` for `setConnectionPreferences` and `removeConnection`: a scope's custom context is selected as one preferences entry, and `mode: "all"` also covers custom sources pushed later. (CU-z93r0be2zw)
-- Context suggestions carry an optional `reason` saying why each exists: `conflict`, `duplicate`, `outdated`, `inaccurate`, `ambiguous` or `missing_info` (`ContextSuggestionReason`). Suggestions published before reasons were recorded have none. (CU-z93r0bc9c6)
 - Manage organization-wide integration tool exclusions separately for personal and workspace connections through the security resource. Empty exclusions restore access to every tool.
 
 ### Deprecated
 
 - The scope context item and context item action routes remain available. New integrations can use the Context API with `viaScope` for scope actions or `mode=safe` for edits without a scope. Safe deletes require `confirm=true`. (CU-z93r0bdnuq)
+
+### Removed
+
+- Scope `citeSources` is removed before release; answers cite sources by default, except in unattended workflow steps. (CU-z93r0be5ub)
+- **Breaking:** a run's `userContext.userId`. The run's user is the one the credential names; a request that sends it is refused. (CU-z93r0bdceq)
+
+## [0.16.0] — 2026-12-12
+
+### Changed
+
+- SDK fixes from production release.
+
+## [0.15.0] — 2026-12-12
+
+### Added
+
+- Context suggestions carry an optional `reason` saying why each exists: `conflict`, `duplicate`, `outdated`, `inaccurate`, `ambiguous` or `missing_info` (`ContextSuggestionReason`). Suggestions published before reasons were recorded have none. (CU-z93r0bc9c6)
 
 ### Changed
 
@@ -29,11 +45,10 @@ release, including pre-1.0 (`0.x`) releases.
 - **MAJOR:** Model routing is one ordered list of provider accounts with a Modus fall-back switch: `llm.getModelRouting` returns `accountOrder` and `fallBackToModus` instead of `mappings` and `defaultChain`, and `llm.replaceModelRouting` is now `llm.updateModelRouting`, which takes either or both fields and keeps the one you omit. (CU-z93r0bdqqq)
 - Run requests made with an API token follow the same rules as the web app: the 32,000-character message limit, the model allow-list and the scope-draft refusal no longer apply, and a `source` you send is kept. A request with no `source` still records `modus_api` (Modus) or `api` (scope, Workflow). (CU-z93r0bdceq)
 - Dashboard copilot and assistant runs require `scopes:invoke`; the person requirement for API tokens is removed. (CU-z93r0bdceq)
+- **Deprecated:** a run's `userContext.userId` is ignored; the run's user comes from the signed credential. The field will be removed in a later version. (CU-z93r0bdceq)
 
 ### Removed
 
-- Scope `citeSources` is removed before release; answers cite sources by default, except in unattended workflow steps. (CU-z93r0be5ub)
-- **Breaking:** a run's `userContext.userId`. The run's user is the one the credential names; a request that sends it is refused. (CU-z93r0bdceq)
 - **Breaking:** `users.getModelSettings()` and `users.updateModelSettings()` moved to `llm.getModelAvailability()` and `llm.updateModelAvailability()`; the `OrganizationModelSettings` type is now `ModelAvailability`. (CU-z93r0bdqqq)
 - **Breaking:** Pipedream app discovery, account listing, authorization, action categorization and disconnection methods. Use native connections or external MCP servers. Saved Pipedream tool selections are retired. (CU-z93r0bdtf5)
 
@@ -48,6 +63,7 @@ release, including pre-1.0 (`0.x`) releases.
 - Context item search and filter counts can narrow one selected connection to some context types (`dataAssets[].contextTypes`) and a source kind to some context types (`sourceKindContextTypes`); data assets can return each connection's count per context type (`include=contextTypeCounts`).
 - Resolve published scope membership for nodes already loaded in a graph, without fetching the graph again.
 - Context item search and filter counts can also match items people added or Modus learned next to selected data assets (`sourceKinds`) and leave out context types (`excludeContextTypes`); filter counts can return `sourceKindCounts`, and data assets take `excludeContextTypes`.
+- A scope's variation includes `citeSources`: whether the scope follows each statement that relies on retrieved context with a citation of the item it came from.
 - Resource access accepts `visibility: "custom"` to combine group and individual grants. Legacy `shared` and `private` policies retain their existing behavior; workflow individuals can receive Use or Manage.
 - Scope access requests let members request Use or Manage, and owners immediately grant individual access on any scope while preserving access for other people and groups.
 - Integration setup requirements, credential testing and connection creation, hosted authorization and additional authentication, including Pipedream apps and MCP servers.
