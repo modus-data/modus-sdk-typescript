@@ -12,6 +12,7 @@ release, including pre-1.0 (`0.x`) releases.
 ### Added
 
 - `scopes.evaluations(id).triggerRun({ caseIds })` runs only the selected evaluation cases; an unknown case id is rejected with `BadRequestError`. A manual run can be rejected with `ConflictError` while another manual run of the same scope is still executing. Evaluation results can carry `scopeRunId` and `sessionId`, and a run that is still executing lists its unfinished cases in `inProgress`.
+- Skill evaluation runs carry `triggeredByUserId`: the user, or service account (`sat_…`), that started a manual run; null for a scheduled run and for a run whose starter was not recorded. (CU-z93r0baw36)
 - Context items expose optional `dataClassification` findings and inspection coverage. Organization settings can configure sampling, detectors and inspection budgets. Detector selection defaults to the text-compatible Google catalog and can be narrowed explicitly. Exact internal email domains are non-sensitive. Classification is informational and does not change access.
 - A scoped Context item read can include optional `file` metadata and processing status for an uploaded file. (CU-z93r0bdnuq)
 - Context items carry `entityType`, `integration` and `managedBy` as stored, and `canDelete` and `canMove` saying whether deleting or moving the item is expected to succeed for the caller (they do not check the `context:write` scope those operations require). Deleting a dashboard's Context item deletes the dashboard and attempts to delete its alert Workflows. (CU-z93r0be33v)

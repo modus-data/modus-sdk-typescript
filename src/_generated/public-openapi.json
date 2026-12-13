@@ -79217,6 +79217,11 @@
             "type": "string",
             "nullable": true,
             "description": "Error message if failed"
+          },
+          "triggeredByUserId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The user, or service account (sat_…), that started a manual run. Null for a scheduled run, and for a run whose starter was not recorded."
           }
         },
         "required": [
@@ -79318,6 +79323,11 @@
             "type": "string",
             "nullable": true,
             "description": "Error message if failed"
+          },
+          "triggeredByUserId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The user, or service account (sat_…), that started a manual run. Null for a scheduled run, and for a run whose starter was not recorded."
           },
           "results": {
             "description": "Per-case results of the cases judged so far",

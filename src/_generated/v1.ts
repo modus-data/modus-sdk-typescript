@@ -10104,6 +10104,8 @@ export interface components {
             judgeModel?: string | null;
             /** @description Error message if failed */
             errorMessage?: string | null;
+            /** @description The user, or service account (sat_…), that started a manual run. Null for a scheduled run, and for a run whose starter was not recorded. */
+            triggeredByUserId?: string | null;
         };
         /**
          * @description Run status
@@ -10151,6 +10153,8 @@ export interface components {
             judgeModel?: string | null;
             /** @description Error message if failed */
             errorMessage?: string | null;
+            /** @description The user, or service account (sat_…), that started a manual run. Null for a scheduled run, and for a run whose starter was not recorded. */
+            triggeredByUserId?: string | null;
             /** @description Per-case results of the cases judged so far */
             results: components["schemas"]["EvaluationResultDto"][];
             /** @description Cases that are running now and not yet judged; present only while the run is running */
