@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- `gpt-6.3-astra` and `muse-ember-1.1` models. The chat request `model` union accepts both ids.
 - `scopes.evaluations(id).triggerRun({ caseIds })` runs only the selected evaluation cases; an unknown case id is rejected with `BadRequestError`. A manual run can be rejected with `ConflictError` while another manual run of the same scope is still executing. Evaluation results can carry `scopeRunId` and `sessionId`, and a run that is still executing lists its unfinished cases in `inProgress`.
 - Skill evaluation runs carry `triggeredByUserId`: the user, or service account (`sat_…`), that started a manual run; null for a scheduled run and for a run whose starter was not recorded. (CU-z93r0baw36)
 - Context items expose optional `dataClassification` findings and inspection coverage. Organization settings can configure sampling, detectors and inspection budgets. Detector selection defaults to the text-compatible Google catalog and can be narrowed explicitly. Exact internal email domains are non-sensitive. Classification is informational and does not change access.
