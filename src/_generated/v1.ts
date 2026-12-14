@@ -9106,6 +9106,8 @@ export interface components {
              *     ]
              */
             instructions?: string[];
+            /** @description Full ordered instruction list with audiences. Use instead of instructions. Targeting never grants scope access. */
+            instructionRules?: components["schemas"]["InstructionRuleDto"][];
             /**
              * @description Map of tool key to configuration; unknown keys are rejected. Integrations require `<platform>.byConnection[connectionUuid] = { actions, rules? }`; actions are catalog action names and SQL platforms grant `query`. A platform people connect personally also takes `<platform>.personal = { actions, rules? }`, which runs on each runner’s own personal connection; a save that newly adds a personal connection's UUID to `byConnection` (or grants it new actions there) is rejected with HTTP 422. Flat entries, action-string arrays and retired keys are rejected with HTTP 422.
              * @example {
@@ -10600,6 +10602,28 @@ export interface components {
         };
         /** @enum {string} */
         IngestedDataResponseFormat: "csv" | "json" | "xml" | "text";
+        InstructionRuleDto: {
+            /**
+             * @description Instruction text for the matching viewers.
+             * @example Summarize business impact.
+             */
+            text: string;
+            /**
+             * @description Match any group ID or verified email. An empty list means all scope viewers.
+             * @example [
+             *       "group:de366028-13d2-4cb7-83e2-404a0b1b6b33",
+             *       "email:alex@example.com"
+             *     ]
+             */
+            include: string[];
+            /**
+             * @description Skip anyone matching these groups or emails, even if included. Requires a nonempty include list.
+             * @example [
+             *       "email:lee@example.com"
+             *     ]
+             */
+            exclude: string[];
+        };
         InvokeConnectionActionDto: {
             input: {
                 [key: string]: unknown;
@@ -12618,6 +12642,8 @@ export interface components {
              *     ]
              */
             instructions: string[];
+            /** @description Full ordered list for managers when instructions have audiences. The instructions field contains only lines applicable to the caller. */
+            instructionRules?: components["schemas"]["InstructionRuleDto"][];
             /**
              * @description Provider-prefixed model id. The orchestrator routes by prefix.
              * @example anthropic/claude-sonnet-4.6
@@ -13519,6 +13545,8 @@ export interface components {
              *     ]
              */
             instructions?: string[] | null;
+            /** @description Full ordered instruction list with audiences. Use instead of instructions. Targeting never grants scope access. */
+            instructionRules?: components["schemas"]["InstructionRuleDto"][];
             /**
              * @description Map of tool key to configuration; unknown keys are rejected. Integrations require `<platform>.byConnection[connectionUuid] = { actions, rules? }`; actions are catalog action names and SQL platforms grant `query`. A platform people connect personally also takes `<platform>.personal = { actions, rules? }`, which runs on each runner’s own personal connection; a save that newly adds a personal connection's UUID to `byConnection` (or grants it new actions there) is rejected with HTTP 422. Flat entries, action-string arrays and retired keys are rejected with HTTP 422.
              * @example {

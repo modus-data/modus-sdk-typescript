@@ -76400,6 +76400,13 @@
               "type": "string"
             }
           },
+          "instructionRules": {
+            "description": "Full ordered instruction list with audiences. Use instead of instructions. Targeting never grants scope access.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructionRuleDto"
+            }
+          },
           "toolset": {
             "type": "object",
             "additionalProperties": true,
@@ -80371,6 +80378,42 @@
           "json",
           "xml",
           "text"
+        ]
+      },
+      "InstructionRuleDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Instruction text for the matching viewers.",
+            "example": "Summarize business impact."
+          },
+          "include": {
+            "description": "Match any group ID or verified email. An empty list means all scope viewers.",
+            "example": [
+              "group:de366028-13d2-4cb7-83e2-404a0b1b6b33",
+              "email:alex@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclude": {
+            "description": "Skip anyone matching these groups or emails, even if included. Requires a nonempty include list.",
+            "example": [
+              "email:lee@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "text",
+          "include",
+          "exclude"
         ]
       },
       "InvokeConnectionActionDto": {
@@ -85467,6 +85510,13 @@
               "Always justify the score."
             ]
           },
+          "instructionRules": {
+            "description": "Full ordered list for managers when instructions have audiences. The instructions field contains only lines applicable to the caller.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructionRuleDto"
+            }
+          },
           "model": {
             "type": "string",
             "description": "Provider-prefixed model id. The orchestrator routes by prefix.",
@@ -87745,6 +87795,13 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "instructionRules": {
+            "description": "Full ordered instruction list with audiences. Use instead of instructions. Targeting never grants scope access.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructionRuleDto"
             }
           },
           "toolset": {
