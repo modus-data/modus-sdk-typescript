@@ -19,6 +19,10 @@ release, including pre-1.0 (`0.x`) releases.
 - `scopes.applySelectionOps` accepts `connectionId: "custom"` for `setConnectionPreferences` and `removeConnection`: a scope's custom context is selected as one preferences entry, and `mode: "all"` also covers custom sources pushed later. (CU-z93r0be2zw)
 - Manage organization-wide integration tool exclusions separately for personal and workspace connections through the security resource. Empty exclusions restore access to every tool.
 
+### Changed
+
+- Dashboard tile and dropdown queries now default to a 30-second timeout. Saved timeouts still apply.
+
 ### Deprecated
 
 - The scope context item and context item action routes remain available. New integrations can use the Context API with `viaScope` for scope actions or `mode=safe` for edits without a scope. Safe deletes require `confirm=true`. (CU-z93r0bdnuq)
