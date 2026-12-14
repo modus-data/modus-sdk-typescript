@@ -13983,8 +13983,13 @@ export interface components {
             /** @description Canvas position. Optional — preserved for builder layout when present. */
             position?: components["schemas"]["WorkflowNodePositionDto"];
             /**
-             * @description Node-type-specific payload (intentionally open — shape varies by `type`). Defaults to `{}`.
-             * @example {}
+             * @description Node-specific settings. For nodes of type `agent`, set `data.agent.timeoutMinutes` to a whole number from 1 to 60. Missing or invalid values use 20 minutes. An earlier caller deadline still applies.
+             * @example {
+             *       "agent": {
+             *         "task": "Prepare the weekly report",
+             *         "timeoutMinutes": 45
+             *       }
+             *     }
              */
             data?: {
                 [key: string]: unknown;

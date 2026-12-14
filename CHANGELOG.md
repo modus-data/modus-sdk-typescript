@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Workflow agent steps accept `data.agent.timeoutMinutes` from 1 to 60 whole minutes. The default is 20 minutes.
 - `gpt-6.3-astra` and `muse-ember-1.1` models. The chat request `model` union accepts both ids.
 - `scopes.evaluations(id).triggerRun({ caseIds })` runs only the selected evaluation cases; an unknown case id is rejected with `BadRequestError`. A manual run can be rejected with `ConflictError` while another manual run of the same scope is still executing. Evaluation results can carry `scopeRunId` and `sessionId`, and a run that is still executing lists its unfinished cases in `inProgress`.
 - Skill evaluation runs carry `triggeredByUserId`: the user, or service account (`sat_…`), that started a manual run; null for a scheduled run and for a run whose starter was not recorded. (CU-z93r0baw36)
