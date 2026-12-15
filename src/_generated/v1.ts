@@ -1863,7 +1863,7 @@ export interface paths {
         put?: never;
         /**
          * Create a dashboard element
-         * @description Creates one blank tile or filter at the given grid position. The server generates the element id. expectedRevision must equal the current draftRevision or the call fails with 409.
+         * @description Creates one blank tile or filter at the given grid position. Set layout.sticky to true for a filter in the top bar on every tab. The server generates the element id. expectedRevision must equal the current draftRevision or the call fails with 409.
          *
          *     **Requires:** `context:write`
          */
@@ -2017,7 +2017,7 @@ export interface paths {
         head?: never;
         /**
          * Update the dashboard layout
-         * @description Updates element positions on the 12-column grid and the ordered tab list, including names and element assignments. expectedRevision must equal the current draftRevision or the call fails with 409. Returns the updated dashboard.
+         * @description Updates grid positions, sticky filters and tabs. Set layout.sticky to true to pin a filter above all tabs or false to return it to the grid. expectedRevision must equal the current draftRevision or the call fails with 409. Returns the updated dashboard.
          *
          *     **Requires:** `context:write`
          */
@@ -9698,6 +9698,8 @@ export interface components {
             w: number;
             /** @description Height in grid rows. */
             h: number;
+            /** @description Set true on a filter to keep it in the top bar across tabs while scrolling. The grid coordinates apply when the filter returns to the grid. Defaults to false. */
+            sticky?: boolean;
         };
         DashboardElementPatchDto: {
             /** @description KPI display: decimalPlaces (0–20), currency (three-letter code), notation (standard/compact), color (hex), secondaryValue (column, label, format and number settings). Markdown display: backgroundColor, textColor (hex), align (left/center/right). Replaces all display settings; null clears them. */
