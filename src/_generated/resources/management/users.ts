@@ -14,6 +14,11 @@ import type {
   MyMemberGroupIdsResponse,
   OrganizationProfile,
   OrganizationSettings,
+  SaveScopeTenant,
+  ScopeTenantColumn,
+  ScopeTenantOptions,
+  ScopeTenantPage,
+  ScopeTenantWriteResult,
   SetOrgSetting,
   SettingValueResponse,
   SupportTicket,
@@ -387,5 +392,89 @@ export class UsersResourceBase {
       pathParams: { groupId, userId },
     })
     return data as MutateMemberGroupResponse
+  }
+
+  /**
+   * List active scope tenants, values and columns.
+   *
+   * **Requires:** `security:read`
+   *
+   * @param options.search - Search by part of the tenant name.
+   * @param options.pageSize - Number of rows to return. Defaults to 25.
+   * @param options.pageToken - Continue from nextPageToken.
+   *
+   * @example
+   * await mgmt.users.listScopeTenants()
+   */
+  async listScopeTenants(options: { search?: string; pageSize?: number; pageToken?: string } = {}): Promise<ScopeTenantPage> {
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeTenantsController_list', {
+      query: { search: options.search, pageSize: options.pageSize, pageToken: options.pageToken },
+    })
+    return data as ScopeTenantPage
+  }
+
+  /**
+   * List tenant choices for a scope without custom cell values.
+   *
+   * A required scope needs a tenant when starting a chat. Supply threadId to recover boundTenant
+   * for an existing chat. The draft view requires management access to the scope.
+   *
+   * **Requires:** one of `scopes:invoke`
+   *
+   * @param scopeId - Numeric scope id.
+   * @param options.search - Search by part of the tenant name.
+   * @param options.pageSize - Number of rows to return. Defaults to 25.
+   * @param options.pageToken - Continue from nextPageToken.
+   * @param options.view - Draft requires scope management access.
+   * @param options.threadId - Conversation thread ID to recover the locked selection. Requires
+   *   thread access.
+   *
+   * @example
+   * await mgmt.users.listScopeTenantOptions(42)
+   */
+  async listScopeTenantOptions(
+    scopeId: number | string,
+    options: { search?: string; pageSize?: number; pageToken?: string; view?: string; threadId?: string } = {},
+  ): Promise<ScopeTenantOptions> {
+    validateId(scopeId, 'scope_id')
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeTenantsController_options', {
+      pathParams: { id: scopeId },
+      query: { search: options.search, pageSize: options.pageSize, pageToken: options.pageToken, view: options.view, threadId: options.threadId },
+    })
+    return data as ScopeTenantOptions
+  }
+
+  /**
+   * Create, edit or archive a scope tenant.
+   *
+   * **Requires:** `security:write`
+   *
+   * @param input - Request body; see `SaveScopeTenant`.
+   *
+   * @example
+   * await mgmt.users.saveScopeTenant({"tenantName": "Aster", "values": {}})
+   */
+  async saveScopeTenant(input: SaveScopeTenant): Promise<ScopeTenantWriteResult> {
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeTenantsController_save', {
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as ScopeTenantWriteResult
+  }
+
+  /**
+   * Define, relabel, reorder or archive a tenant column.
+   *
+   * **Requires:** `security:write`
+   *
+   * @param input - Request body; see `ScopeTenantColumn`.
+   *
+   * @example
+   * await mgmt.users.saveScopeTenantColumn({"key": "project", "label": "Project", "position": 0})
+   */
+  async saveScopeTenantColumn(input: ScopeTenantColumn): Promise<ScopeTenantWriteResult> {
+    const data = await invokeWithRetry(this.config, this.http, 'ScopeTenantsController_saveColumn', {
+      jsonBody: omitUndefined(input as Record<string, unknown>),
+    })
+    return data as ScopeTenantWriteResult
   }
 }
