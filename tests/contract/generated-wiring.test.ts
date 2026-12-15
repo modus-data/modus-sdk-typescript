@@ -56,6 +56,18 @@ function querySample(operationId: string, name: string): QueryArgument {
  * with the Python wiring test's `_SAMPLES`.
  */
 const SAMPLES: Record<string, Record<string, unknown>> = {
+  CreateManagedTable: { scopeId: 21, name: 'Inventory', sql: 'CREATE TABLE inventory (id INTEGER)' },
+  DownloadManagedTable: { scopeId: 21, handle: '53f43a5b-3836-4e9b-aa71-64ea501b6523' },
+  ExecuteManagedTable: { scopeId: 21, sql: 'INSERT INTO data VALUES (1)', expectedRevision: 1, operationId: 'stock-update' },
+  ExportManagedTable: { scopeId: 21, tableId: '23f43a5b-3836-4e9b-aa71-64ea501b6523' },
+  ReadManagedTable: { scopeId: 21, sql: 'SELECT * FROM data' },
+  ManagedTable: {
+    id: '23f43a5b-3836-4e9b-aa71-64ea501b6523', name: 'Inventory', sqlName: 'inventory', revision: 1,
+    columns: [], rowCount: 0, contextItemUid: 'table-inventory', canManage: true,
+  },
+  ManagedTableDownload: { csv: 'id\n1\n', revision: 2, expiresAt: '2030-01-01T00:00:00Z' },
+  ManagedTableExport: { id: '23f43a5b-3836-4e9b-aa71-64ea501b6523', handle: '53f43a5b-3836-4e9b-aa71-64ea501b6523', revision: 2, expiresAt: '2030-01-01T00:00:00Z' },
+  ManagedTableQueryResult: { results: [{ columns: [{ name: 'id', type: 'INTEGER' }], rows: [[null]], truncated: false }], revision: 2 },
   WorkflowWebhook: { endpointPath: '/api/v1/workflows/42/webhook/receive?orgId=org_example', configured: true, active: true },
   WorkflowWebhookSecret: { endpointPath: '/api/v1/workflows/42/webhook/receive?orgId=org_example', configured: true, active: true, secret: 'modus_wh_example' },
   ConnectionSetup: {"platform": "snowflake", "name": "Snowflake", "description": "Warehouse", "supportsScopedAccess": true, "preferencesRequired": true, "methods": []},
