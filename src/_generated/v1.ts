@@ -10376,7 +10376,7 @@ export interface components {
             judgeModel?: string | null;
             /** @description Error message if failed */
             errorMessage?: string | null;
-            /** @description The user, or service account (sat_…), that started a manual run. Null for a scheduled run, and for a run whose starter was not recorded. */
+            /** @description The user, or service account (sat_…), that started a manual run, or the scope owner a scheduled run ran as. Null when the run recorded nobody. */
             triggeredByUserId?: string | null;
         };
         /**
@@ -10425,7 +10425,7 @@ export interface components {
             judgeModel?: string | null;
             /** @description Error message if failed */
             errorMessage?: string | null;
-            /** @description The user, or service account (sat_…), that started a manual run. Null for a scheduled run, and for a run whose starter was not recorded. */
+            /** @description The user, or service account (sat_…), that started a manual run, or the scope owner a scheduled run ran as. Null when the run recorded nobody. */
             triggeredByUserId?: string | null;
             /** @description Per-case results of the cases judged so far */
             results: components["schemas"]["EvaluationResultDto"][];

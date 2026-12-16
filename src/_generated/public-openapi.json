@@ -81718,7 +81718,7 @@
           "triggeredByUserId": {
             "type": "string",
             "nullable": true,
-            "description": "The user, or service account (sat_…), that started a manual run. Null for a scheduled run, and for a run whose starter was not recorded."
+            "description": "The user, or service account (sat_…), that started a manual run, or the scope owner a scheduled run ran as. Null when the run recorded nobody."
           }
         },
         "required": [
@@ -81824,7 +81824,7 @@
           "triggeredByUserId": {
             "type": "string",
             "nullable": true,
-            "description": "The user, or service account (sat_…), that started a manual run. Null for a scheduled run, and for a run whose starter was not recorded."
+            "description": "The user, or service account (sat_…), that started a manual run, or the scope owner a scheduled run ran as. Null when the run recorded nobody."
           },
           "results": {
             "description": "Per-case results of the cases judged so far",
