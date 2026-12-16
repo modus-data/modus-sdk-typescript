@@ -3382,6 +3382,17 @@ export const OPERATIONS = {
     responseSchema: "ScopeWriteApprovalsDto",
     idempotent: false,
   },
+  "SecurityController_getFindingCounts": {
+    method: "GET",
+    path: "/api/v1/security/finding-counts",
+    service: "modus-api",
+    serverUrl: "https://api.getmodus.com",
+    pathParams: [],
+    queryParams: [],
+    requestSchema: null,
+    responseSchema: "LevelCountsDto",
+    idempotent: false,
+  },
   "SecurityController_getSummary": {
     method: "GET",
     path: "/api/v1/security/summary",

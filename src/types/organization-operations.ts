@@ -20,6 +20,7 @@ export type OrganizationSettings = components['schemas']['OrganizationSettingsDt
 export type ReplaceGroupAccess = components['schemas']['ReplaceGroupAccessDto']
 export type ReplaceSensitivityOverrides = components['schemas']['ReplaceSensitivityOverridesDto']
 export type ReportedIssueStreaksResponse = components['schemas']['ReportedIssueStreaksResponseDto']
+export type SecurityFindingCounts = components['schemas']['LevelCountsDto']
 export type SecuritySummary = components['schemas']['SecuritySummaryDto']
 export type SensitivityOverridesResponse = components['schemas']['SensitivityOverridesResponseDto']
 export type SetOrgSetting = components['schemas']['SetOrgSettingDto']

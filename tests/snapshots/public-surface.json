@@ -264,6 +264,7 @@
   "ManagementScopesResource.update": "(scopeId: number | string, options?: UpdateScopeOptions): Promise<Scope>",
   "ManagementScopesResource.updateAssistant": "(assistantId: number | string, request: UpdatePersonalAssistant): Promise<PersonalAssistantId>",
   "ManagementScopesResource.writeApprovals": "(scopeId: number | string): Promise<ScopeWriteApprovals>",
+  "ManagementSecurityResource.getFindingCounts": "(): Promise<SecurityFindingCounts>",
   "ManagementSecurityResource.getSummary": "(): Promise<SecuritySummary>",
   "ManagementSecurityResource.getToolAccess": "(): Promise<ToolAccess>",
   "ManagementSecurityResource.listGroupAccess": "(): Promise<GroupAccessResponse>",

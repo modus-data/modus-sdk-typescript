@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Use `mgmt.security.getFindingCounts()` to count sensitive and flagged items without loading the full security summary.
 - Set `data.condition.modelCategory` to `decision` or `llm` (default) on each AI condition in a workflow.
 - Schedule a Workflow once with `frequency: "once"` and `run_at`. Set `auto_remove` to remove it after a successful scheduled execution while keeping run history.
 - Set `layout.sticky` on a dashboard filter to keep it visible above the grid while scrolling across tabs.

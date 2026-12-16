@@ -7,6 +7,7 @@ import type {
   GroupAccessResponse,
   ReplaceGroupAccess,
   ReplaceSensitivityOverrides,
+  SecurityFindingCounts,
   SecuritySummary,
   SensitivityOverridesResponse,
   ToolAccess,
@@ -20,6 +21,22 @@ export class SecurityResourceBase {
     protected readonly http: HttpClient,
     protected readonly config: ModusConfig,
   ) {}
+
+  /**
+   * Get sensitive and flagged item counts.
+   *
+   * Returns distinct Context item counts after applying organization classification overrides. An
+   * item with both sensitive and flagged findings counts once in each total.
+   *
+   * **Requires:** `security:read`
+   *
+   * @example
+   * await mgmt.security.getFindingCounts()
+   */
+  async getFindingCounts(): Promise<SecurityFindingCounts> {
+    const data = await invokeWithRetry(this.config, this.http, 'SecurityController_getFindingCounts')
+    return data as SecurityFindingCounts
+  }
 
   /**
    * Get DLP sensitivity summary.

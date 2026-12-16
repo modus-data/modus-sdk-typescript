@@ -195,6 +195,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   ReplaceGroupAccess: {"entries": []},
   ReplaceSensitivityOverrides: {"overrides": []},
   ReportedIssueStreaksResponse: {"agentIds": [42]},
+  SecurityFindingCounts: {"sensitive": 1, "flagged": 1},
   SecuritySummary: {"levelCounts": {"sensitive": 1, "flagged": 1}, "locationSunburst": {"id": "id", "name": "Weekly report"}, "categorySunburst": {"id": "id", "name": "Weekly report"}, "infoTypeDetails": []},
   SensitivityOverridesResponse: {"overrides": []},
   ToolAccess: { exclusions: [], connected: [{ platform: 'example', mode: 'personal' }], usage: [{ platform: 'example', mode: 'personal', operation: 'write', scopeCount: 2 }] },
