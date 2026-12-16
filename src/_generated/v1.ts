@@ -436,6 +436,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/connections/platforms/workflow-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List platform workflow events
+         * @description Returns the event definitions and filters for a platform. Connection eligibility is checked when choosing filter values and saving a trigger.
+         *
+         *     **Requires:** `context:read`
+         */
+        get: operations["ConnectionCapabilitiesController_workflowEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/connections/platforms/{platform}/actions": {
         parameters: {
             query?: never;
@@ -7165,7 +7187,7 @@ export interface components {
          */
         AgentType: "task" | "workflow";
         AgentVariationDto: {
-            /** @description `trigger_type` is `schedule`, `webhook`, `api`, `slack`, `email`, or `manual`. `schedule` is present only for a schedule trigger. Null until a trigger is saved. */
+            /** @description `trigger_type` is `schedule`, `webhook`, `api`, `slack`, `email`, `app_event`, or `manual`. `schedule` is present only for a schedule trigger. Null until a trigger is saved. */
             trigger?: components["schemas"]["WorkflowTriggerResponseDto"] | null;
             /** @description Workflow graph (`nodes` and `edges`) when `type` is `workflow`. Null when `type` is `task`. */
             workflowStructure?: components["schemas"]["WorkflowStructureResponseDto"] | null;
@@ -7186,6 +7208,25 @@ export interface components {
          * @enum {string}
          */
         ApiErrorStatus: "INVALID_ARGUMENT" | "UNAUTHENTICATED" | "PERMISSION_DENIED" | "NOT_FOUND" | "ALREADY_EXISTS" | "RESOURCE_EXHAUSTED" | "INTERNAL" | "UNAVAILABLE" | "DEADLINE_EXCEEDED";
+        AppEventFilterDto: {
+            /** @description Filter key from the event definition. */
+            field: string;
+            /** @enum {string} */
+            operator: "equals" | "contains";
+            /** @description Stable option ID or literal text. */
+            value: string;
+        };
+        AppEventTriggerDto: {
+            /**
+             * Format: uuid
+             * @description The workspace connection receiving this event.
+             */
+            connection_id: string;
+            /** @description Event key advertised by the connection. */
+            event_key: string;
+            /** @description Every filter must match for a run to start. */
+            filters: components["schemas"]["AppEventFilterDto"][];
+        };
         ApplySelectionOpsDto: {
             /** @description Selection ops, applied in order. */
             ops: components["schemas"]["SelectionOpDto"][];
@@ -13583,15 +13624,17 @@ export interface components {
         };
         TriggerDto: {
             /**
-             * @description Trigger kind. `schedule` and `email` carry a nested payload; the rest are opaque.
+             * @description Trigger kind. `schedule`, `email` and `app_event` carry a nested payload; the rest are opaque.
              * @example schedule
              * @enum {string}
              */
-            trigger_type: "schedule" | "webhook" | "api" | "slack" | "manual" | "email";
+            trigger_type: "schedule" | "webhook" | "api" | "slack" | "manual" | "email" | "app_event";
             /** @description Schedule details. Required when trigger_type=schedule. Null for every other trigger. */
             schedule?: components["schemas"]["TriggerScheduleDto"] | null;
             /** @description Sender policy. Required when trigger_type=email. Null for every other trigger. */
             email?: components["schemas"]["TriggerEmailDto"] | null;
+            /** @description Required for an app_event trigger. */
+            app_event?: components["schemas"]["AppEventTriggerDto"] | null;
         };
         TriggerEmailDto: {
             /**
@@ -14417,6 +14460,24 @@ export interface components {
          * @enum {string}
          */
         WorkflowEmailAddressStatus: "active" | "disabled";
+        WorkflowEventDto: {
+            key: string;
+            title: string;
+            filters: components["schemas"]["WorkflowEventFieldDto"][];
+        };
+        WorkflowEventFieldDto: {
+            key: string;
+            title: string;
+            type: components["schemas"]["WorkflowEventFieldType"];
+            required: boolean;
+            picker?: string;
+            operators: string[];
+        };
+        /** @enum {string} */
+        WorkflowEventFieldType: "id" | "string";
+        WorkflowEventsDto: {
+            workflowEvents: components["schemas"]["WorkflowEventDto"][];
+        };
         WorkflowNodeDto: {
             /**
              * @description Stable node id, unique within the graph.
@@ -14519,15 +14580,17 @@ export interface components {
         } | null;
         WorkflowTriggerResponseDto: {
             /**
-             * @description Trigger kind. `schedule` and `email` carry a nested payload; the rest are opaque.
+             * @description Trigger kind. `schedule`, `email` and `app_event` carry a nested payload; the rest are opaque.
              * @example schedule
              * @enum {string}
              */
-            trigger_type: "schedule" | "webhook" | "api" | "slack" | "manual" | "email";
+            trigger_type: "schedule" | "webhook" | "api" | "slack" | "manual" | "email" | "app_event";
             /** @description Schedule details. Required when trigger_type=schedule. Null for every other trigger. */
             schedule?: components["schemas"]["WorkflowTriggerScheduleResponseDto"] | null;
             /** @description Sender policy. Present when trigger_type=email. Null for every other trigger. */
             email?: components["schemas"]["TriggerEmailDto"] | null;
+            /** @description Event binding. Null if its connection was deleted. */
+            app_event?: components["schemas"]["AppEventTriggerDto"] | null;
         } | null;
         WorkflowTriggerScheduleResponseDto: {
             /**
@@ -15109,7 +15172,7 @@ export interface components {
          * @description Origin of the run.
          * @enum {string}
          */
-        RunSource: "home" | "agent_settings" | "agent" | "api" | "modus_api" | "mcp" | "slack" | "slack_dm" | "teams" | "context_chat" | "context_suggestions" | "dashboard_copilot" | "dashboard_assistant" | "email" | "webhook" | "other";
+        RunSource: "home" | "agent_settings" | "agent" | "api" | "modus_api" | "mcp" | "slack" | "slack_dm" | "teams" | "context_chat" | "context_suggestions" | "dashboard_copilot" | "dashboard_assistant" | "email" | "webhook" | "app_event" | "other";
         SkillRunDto: {
             /** @description The user message to send. */
             message: string;
@@ -19026,6 +19089,185 @@ export interface operations {
                      *         "code": "PAYLOAD_TOO_LARGE",
                      *         "status": "INVALID_ARGUMENT",
                      *         "message": "Request body exceeds the 1 MiB limit.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request was well-formed but failed a business rule (`code: VALIDATION`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Updates that would revoke your own access are not allowed.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ConnectionCapabilitiesController_workflowEvents: {
+        parameters: {
+            query: {
+                /** @description Platform key. */
+                platform: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowEventsDto"];
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The resource does not exist, or you do not have access to it (`code: NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "status": "ALREADY_EXISTS",
+                     *         "message": "A resource with that identifier already exists.",
                      *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
                      *       }
                      *     }
@@ -23242,6 +23484,8 @@ export interface operations {
                 objectType: string;
                 /** @description Typed id-path of the parent node; omit for the roots. */
                 parent?: string;
+                /** @description Limit items to saved workspace preferences. Continue with nextCursor even when a page is empty. */
+                allowedOnly?: boolean;
             };
             header?: never;
             path: {
@@ -49475,7 +49719,7 @@ export interface operations {
                 /** @description Filter by tool name invoked in the conversation. Applied post-fetch (requires reading message blobs); use `includeTools=true` to also see the matched tools. Matches only conversations you took part in. With the `userId` of another member it is a 400 on a scope, and a 404 with `id=0`, as for any id but your own there. */
                 toolName?: string;
                 /** @description Return only conversations started from this UI surface. Cannot be combined with `toolName`, `includeTools=true`, or `kind` other than `all`. Matches only conversations you took part in. With the `userId` of another member it is a 400 on a scope, and a 404 with `id=0`, as for any id but your own there. */
-                source?: "home" | "agent_settings" | "agent" | "api" | "modus_api" | "mcp" | "slack" | "slack_dm" | "teams" | "context_chat" | "context_suggestions" | "dashboard_copilot" | "dashboard_assistant" | "email" | "webhook" | "other";
+                source?: "home" | "agent_settings" | "agent" | "api" | "modus_api" | "mcp" | "slack" | "slack_dm" | "teams" | "context_chat" | "context_suggestions" | "dashboard_copilot" | "dashboard_assistant" | "email" | "webhook" | "app_event" | "other";
                 /** @description Narrow `source` to one instance of that surface — for `dashboard_copilot` or `dashboard_assistant`, a dashboard id (both scope conversation history per dashboard). Requires `source`; sent alone it is a 422. */
                 sourceRef?: string;
                 /** @description Filter by activity recency. Coarse server-side buckets. */
@@ -54410,7 +54654,7 @@ export interface operations {
                 /** @description Filter by tool name invoked in the conversation. Applied post-fetch (requires reading message blobs); use `includeTools=true` to also see the matched tools. Matches only conversations you took part in. With the `userId` of another member it is a 400 on a scope, and a 404 with `id=0`, as for any id but your own there. */
                 toolName?: string;
                 /** @description Return only conversations started from this UI surface. Cannot be combined with `toolName`, `includeTools=true`, or `kind` other than `all`. Matches only conversations you took part in. With the `userId` of another member it is a 400 on a scope, and a 404 with `id=0`, as for any id but your own there. */
-                source?: "home" | "agent_settings" | "agent" | "api" | "modus_api" | "mcp" | "slack" | "slack_dm" | "teams" | "context_chat" | "context_suggestions" | "dashboard_copilot" | "dashboard_assistant" | "email" | "webhook" | "other";
+                source?: "home" | "agent_settings" | "agent" | "api" | "modus_api" | "mcp" | "slack" | "slack_dm" | "teams" | "context_chat" | "context_suggestions" | "dashboard_copilot" | "dashboard_assistant" | "email" | "webhook" | "app_event" | "other";
                 /** @description Narrow `source` to one instance of that surface — for `dashboard_copilot` or `dashboard_assistant`, a dashboard id (both scope conversation history per dashboard). Requires `source`; sent alone it is a 422. */
                 sourceRef?: string;
                 /** @description Filter by activity recency. Coarse server-side buckets. */

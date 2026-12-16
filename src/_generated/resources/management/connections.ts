@@ -48,6 +48,7 @@ import type {
   UpdatedConnectionProfiles,
   UpdatedConnectionSettings,
   UpdatedWorkspaceAccess,
+  WorkflowEvents,
   WorkspaceTreeDisplayLabels,
   WorkspaceTreePage,
 } from '../../../types/managed-connections.js'
@@ -261,6 +262,23 @@ export class ConnectionsResourceBase {
   }
 
   /**
+   * List platform workflow events.
+   *
+   * Returns the event definitions and filters for a platform. Connection eligibility is checked
+   * when choosing filter values and saving a trigger.
+   *
+   * **Requires:** `context:read`
+   *
+   * @param options.platform - Platform key.
+   */
+  async listWorkflowEvents(options: { platform: string }): Promise<WorkflowEvents> {
+    const data = await invokeWithRetry(this.config, this.http, 'ConnectionCapabilitiesController_workflowEvents', {
+      query: { platform: options.platform },
+    })
+    return data as WorkflowEvents
+  }
+
+  /**
    * List workspace tree children.
    *
    * **Requires:** `context:read`
@@ -268,15 +286,17 @@ export class ConnectionsResourceBase {
    * @param options.objectType - The tree family whose nodes are listed.
    * @param options.cursor - Continuation token from a previous page.
    * @param options.parent - Typed id-path of the parent node; omit for the roots.
+   * @param options.allowedOnly - Limit items to saved workspace preferences. Continue with
+   *   nextCursor even when a page is empty.
    */
   async listTreeChildren(
     connectionId: number | string,
-    options: { objectType: string; cursor?: string; pageSize?: number; parent?: string },
+    options: { objectType: string; cursor?: string; pageSize?: number; parent?: string; allowedOnly?: boolean },
   ): Promise<WorkspaceTreePage> {
     validateId(connectionId, 'connection_id')
     const data = await invokeWithRetry(this.config, this.http, 'ConnectionCapabilitiesController_treeChildren', {
       pathParams: { connectionId },
-      query: { objectType: options.objectType, cursor: options.cursor, pageSize: options.pageSize, parent: options.parent },
+      query: { objectType: options.objectType, cursor: options.cursor, pageSize: options.pageSize, parent: options.parent, allowedOnly: options.allowedOnly },
     })
     return data as WorkspaceTreePage
   }

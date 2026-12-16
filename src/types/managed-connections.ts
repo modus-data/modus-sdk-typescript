@@ -47,3 +47,4 @@ export type McpServerConnected = components['schemas']['McpServerConnectedRespon
 export type McpServerAuthorization = components['schemas']['McpServerAuthorizeResponseDto']
 export type CompleteMcpServerAuthorization = components['schemas']['CompleteMcpServerOAuthDto']
 export type McpServerAuthorizationResult = components['schemas']['McpServerOAuthCompletionResponseDto']
+export type WorkflowEvents = components['schemas']['WorkflowEventsDto']

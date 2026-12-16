@@ -4727,6 +4727,202 @@
         ]
       }
     },
+    "/api/v1/connections/platforms/workflow-events": {
+      "get": {
+        "description": "Returns the event definitions and filters for a platform. Connection eligibility is checked when choosing filter values and saving a trigger.\n\n**Requires:** `context:read`",
+        "operationId": "ConnectionCapabilitiesController_workflowEvents",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": true,
+            "in": "query",
+            "description": "Platform key.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowEventsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Invalid value for query parameter `pageSize`.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired access token (`code: UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "status": "UNAUTHENTICATED",
+                    "message": "Missing or invalid access token.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "status": "PERMISSION_DENIED",
+                    "message": "Missing required scope(s) for this operation.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                    "info": {
+                      "missing": [
+                        "<required-scope>"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The resource does not exist, or you do not have access to it (`code: NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "status": "NOT_FOUND",
+                    "message": "Resource not found.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "CONFLICT",
+                    "status": "ALREADY_EXISTS",
+                    "message": "A resource with that identifier already exists.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was well-formed but failed a business rule (`code: VALIDATION`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION",
+                    "status": "INVALID_ARGUMENT",
+                    "message": "Updates that would revoke your own access are not allowed.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait and retry later (`code: RATE_LIMITED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "message": "Too many requests. Please retry after a short delay.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error occurred (`code: INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "status": "INTERNAL",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List platform workflow events",
+        "tags": [
+          "Connections"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "context:read"
+        ],
+        "x-modus-service": "modus-api",
+        "servers": [
+          {
+            "url": "https://api.getmodus.com"
+          }
+        ]
+      }
+    },
     "/api/v1/connections/platforms/{platform}/actions": {
       "get": {
         "operationId": "HostedConnectionsController_listActions",
@@ -9483,6 +9679,15 @@
             "description": "Typed id-path of the parent node; omit for the roots.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "allowedOnly",
+            "required": false,
+            "in": "query",
+            "description": "Limit items to saved workspace preferences. Continue with nextCursor even when a page is empty.",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -39959,6 +40164,7 @@
                 "dashboard_assistant",
                 "email",
                 "webhook",
+                "app_event",
                 "other"
               ]
             }
@@ -45946,6 +46152,7 @@
                 "dashboard_assistant",
                 "email",
                 "webhook",
+                "app_event",
                 "other"
               ]
             }
@@ -73979,7 +74186,7 @@
         "type": "object",
         "properties": {
           "trigger": {
-            "description": "`trigger_type` is `schedule`, `webhook`, `api`, `slack`, `email`, or `manual`. `schedule` is present only for a schedule trigger. Null until a trigger is saved.",
+            "description": "`trigger_type` is `schedule`, `webhook`, `api`, `slack`, `email`, `app_event`, or `manual`. `schedule` is present only for a schedule trigger. Null until a trigger is saved.",
             "nullable": true,
             "type": "object",
             "allOf": [
@@ -74056,6 +74263,57 @@
           "DEADLINE_EXCEEDED"
         ],
         "description": "Canonical status string for the error."
+      },
+      "AppEventFilterDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Filter key from the event definition."
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "equals",
+              "contains"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "description": "Stable option ID or literal text."
+          }
+        },
+        "required": [
+          "field",
+          "operator",
+          "value"
+        ]
+      },
+      "AppEventTriggerDto": {
+        "type": "object",
+        "properties": {
+          "connection_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The workspace connection receiving this event."
+          },
+          "event_key": {
+            "type": "string",
+            "description": "Event key advertised by the connection."
+          },
+          "filters": {
+            "description": "Every filter must match for a run to start.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppEventFilterDto"
+            }
+          }
+        },
+        "required": [
+          "connection_id",
+          "event_key",
+          "filters"
+        ]
       },
       "ApplySelectionOpsDto": {
         "type": "object",
@@ -89752,9 +90010,10 @@
               "api",
               "slack",
               "manual",
-              "email"
+              "email",
+              "app_event"
             ],
-            "description": "Trigger kind. `schedule` and `email` carry a nested payload; the rest are opaque.",
+            "description": "Trigger kind. `schedule`, `email` and `app_event` carry a nested payload; the rest are opaque.",
             "example": "schedule"
           },
           "schedule": {
@@ -89774,6 +90033,16 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/TriggerEmailDto"
+              }
+            ]
+          },
+          "app_event": {
+            "nullable": true,
+            "description": "Required for an app_event trigger.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppEventTriggerDto"
               }
             ]
           }
@@ -91483,6 +91752,86 @@
         ],
         "description": "`disabled` addresses drop all mail until turned on."
       },
+      "WorkflowEventDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowEventFieldDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "filters"
+        ]
+      },
+      "WorkflowEventFieldDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowEventFieldType"
+              }
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "picker": {
+            "type": "string"
+          },
+          "operators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "type",
+          "required",
+          "operators"
+        ]
+      },
+      "WorkflowEventFieldType": {
+        "type": "string",
+        "enum": [
+          "id",
+          "string"
+        ]
+      },
+      "WorkflowEventsDto": {
+        "type": "object",
+        "properties": {
+          "workflowEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowEventDto"
+            }
+          }
+        },
+        "required": [
+          "workflowEvents"
+        ]
+      },
       "WorkflowNodeDto": {
         "type": "object",
         "properties": {
@@ -91687,9 +92036,10 @@
               "api",
               "slack",
               "manual",
-              "email"
+              "email",
+              "app_event"
             ],
-            "description": "Trigger kind. `schedule` and `email` carry a nested payload; the rest are opaque.",
+            "description": "Trigger kind. `schedule`, `email` and `app_event` carry a nested payload; the rest are opaque.",
             "example": "schedule"
           },
           "schedule": {
@@ -91709,6 +92059,16 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/TriggerEmailDto"
+              }
+            ]
+          },
+          "app_event": {
+            "nullable": true,
+            "description": "Event binding. Null if its connection was deleted.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppEventTriggerDto"
               }
             ]
           }
@@ -93137,6 +93497,7 @@
           "dashboard_assistant",
           "email",
           "webhook",
+          "app_event",
           "other"
         ],
         "description": "Origin of the run."

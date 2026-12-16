@@ -127,6 +127,11 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   ConnectionActionResult: { success: true, result: {} },
   CompletionRequest: { prompt: "Hello" },
   Completion: { answer: "Hello" },
+  WorkflowEvents: {
+    workflowEvents: [{ key: 'item.created', title: 'Item created', filters: [
+      { key: 'project', title: 'Project', type: 'id', required: true, picker: 'project', operators: ['equals'] },
+    ] }],
+  },
   WorkspaceTreePage: { items: [], nextCursor: null },
   ConnectionDeletion: {"connectionId": "11111111-2222-4333-8444-555555555555"},
   ConnectionGroupAccess: {"groupAccess": {}, "profiles": []},

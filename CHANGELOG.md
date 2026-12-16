@@ -13,6 +13,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 - Set `layout.sticky` on a dashboard filter to keep it visible above the grid while scrolling across tabs.
 - Manage the tenant directory and name a tenant in the chat message when using a guided scope. Guidance leaves data access unchanged.
+- List Workflow events by platform, list workspace tree children allowed by saved preferences, and configure an App event trigger.
 - Workflow agent steps accept `data.agent.timeoutMinutes` from 1 to 60 whole minutes. The default is 20 minutes.
 - `gpt-6.3-astra` and `muse-ember-1.1` models. The chat request `model` union accepts both ids.
 - `scopes.evaluations(id).triggerRun({ caseIds })` runs only the selected evaluation cases; an unknown case id is rejected with `BadRequestError`. A manual run can be rejected with `ConflictError` while another manual run of the same scope is still executing. Evaluation results can carry `scopeRunId` and `sessionId`, and a run that is still executing lists its unfinished cases in `inProgress`.
