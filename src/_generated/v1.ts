@@ -13689,12 +13689,19 @@ export interface components {
              * @example daily
              * @enum {string}
              */
-            frequency: "hourly" | "daily" | "weekly" | "monthly" | "custom";
+            frequency: "hourly" | "daily" | "weekly" | "monthly" | "custom" | "once";
             /**
-             * @description Time of day in 24-hour HH:MM format. Required for hourly/daily/weekly/monthly; ignored for custom.
+             * @description Time of day in 24-hour HH:MM format. Required for hourly/daily/weekly/monthly; ignored for custom and once.
              * @example 09:00
              */
             time_of_day?: string | null;
+            /**
+             * Format: date-time
+             * @description Required for once. A future instant with a UTC offset, for example 2028-04-13T15:30:00Z.
+             */
+            run_at?: string;
+            /** @description For once only. Remove the Workflow after its scheduled run succeeds. Defaults to false. Run history remains available. */
+            auto_remove?: boolean;
             /**
              * @description IANA timezone identifier.
              * @example UTC
@@ -14598,12 +14605,19 @@ export interface components {
              * @example daily
              * @enum {string}
              */
-            frequency: "hourly" | "daily" | "weekly" | "monthly" | "custom";
+            frequency: "hourly" | "daily" | "weekly" | "monthly" | "custom" | "once";
             /**
-             * @description Time of day in 24-hour HH:MM format. Required for hourly/daily/weekly/monthly; ignored for custom.
+             * @description Time of day in 24-hour HH:MM format. Required for hourly/daily/weekly/monthly; ignored for custom and once.
              * @example 09:00
              */
             time_of_day?: string | null;
+            /**
+             * Format: date-time
+             * @description Required for once. A future instant with a UTC offset, for example 2028-04-13T15:30:00Z.
+             */
+            run_at?: string;
+            /** @description For once only. Remove the Workflow after its scheduled run succeeds. Defaults to false. Run history remains available. */
+            auto_remove?: boolean;
             /**
              * @description IANA timezone identifier.
              * @example UTC

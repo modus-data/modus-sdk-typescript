@@ -90160,17 +90160,27 @@
               "daily",
               "weekly",
               "monthly",
-              "custom"
+              "custom",
+              "once"
             ],
             "description": "Cadence of the schedule.",
             "example": "daily"
           },
           "time_of_day": {
             "type": "string",
-            "description": "Time of day in 24-hour HH:MM format. Required for hourly/daily/weekly/monthly; ignored for custom.",
+            "description": "Time of day in 24-hour HH:MM format. Required for hourly/daily/weekly/monthly; ignored for custom and once.",
             "example": "09:00",
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "nullable": true
+          },
+          "run_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Required for once. A future instant with a UTC offset, for example 2028-04-13T15:30:00Z."
+          },
+          "auto_remove": {
+            "type": "boolean",
+            "description": "For once only. Remove the Workflow after its scheduled run succeeds. Defaults to false. Run history remains available."
           },
           "timezone": {
             "type": "string",
@@ -92088,17 +92098,27 @@
               "daily",
               "weekly",
               "monthly",
-              "custom"
+              "custom",
+              "once"
             ],
             "description": "Cadence of the schedule.",
             "example": "daily"
           },
           "time_of_day": {
             "type": "string",
-            "description": "Time of day in 24-hour HH:MM format. Required for hourly/daily/weekly/monthly; ignored for custom.",
+            "description": "Time of day in 24-hour HH:MM format. Required for hourly/daily/weekly/monthly; ignored for custom and once.",
             "example": "09:00",
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "nullable": true
+          },
+          "run_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Required for once. A future instant with a UTC offset, for example 2028-04-13T15:30:00Z."
+          },
+          "auto_remove": {
+            "type": "boolean",
+            "description": "For once only. Remove the Workflow after its scheduled run succeeds. Defaults to false. Run history remains available."
           },
           "timezone": {
             "type": "string",
