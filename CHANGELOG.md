@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Set `data.condition.modelCategory` to `decision` or `llm` (default) on each AI condition in a workflow.
 - Set `layout.sticky` on a dashboard filter to keep it visible above the grid while scrolling across tabs.
 - Manage the tenant directory and name a tenant in the chat message when using a guided scope. Guidance leaves data access unchanged.
 - List Workflow events by platform, list workspace tree children allowed by saved preferences, and configure an App event trigger.
