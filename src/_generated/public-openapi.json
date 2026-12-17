@@ -90295,7 +90295,7 @@
               "custom",
               "once"
             ],
-            "description": "Cadence of the schedule.",
+            "description": "How often the Workflow runs. For \"once\", a successful scheduled run removes the Workflow and preserves run history.",
             "example": "daily"
           },
           "time_of_day": {
@@ -90309,10 +90309,6 @@
             "type": "string",
             "format": "date-time",
             "description": "Required for once. A future instant with a UTC offset, for example 2028-04-13T15:30:00Z."
-          },
-          "auto_remove": {
-            "type": "boolean",
-            "description": "For once only. Remove the Workflow after its scheduled run succeeds. Defaults to false. Run history remains available."
           },
           "timezone": {
             "type": "string",
@@ -92233,7 +92229,7 @@
               "custom",
               "once"
             ],
-            "description": "Cadence of the schedule.",
+            "description": "How often the Workflow runs. For \"once\", a successful scheduled run removes the Workflow and preserves run history.",
             "example": "daily"
           },
           "time_of_day": {
@@ -92247,10 +92243,6 @@
             "type": "string",
             "format": "date-time",
             "description": "Required for once. A future instant with a UTC offset, for example 2028-04-13T15:30:00Z."
-          },
-          "auto_remove": {
-            "type": "boolean",
-            "description": "For once only. Remove the Workflow after its scheduled run succeeds. Defaults to false. Run history remains available."
           },
           "timezone": {
             "type": "string",

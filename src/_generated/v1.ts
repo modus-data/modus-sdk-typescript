@@ -13707,7 +13707,7 @@ export interface components {
         };
         TriggerScheduleDto: {
             /**
-             * @description Cadence of the schedule.
+             * @description How often the Workflow runs. For "once", a successful scheduled run removes the Workflow and preserves run history.
              * @example daily
              * @enum {string}
              */
@@ -13722,8 +13722,6 @@ export interface components {
              * @description Required for once. A future instant with a UTC offset, for example 2028-04-13T15:30:00Z.
              */
             run_at?: string;
-            /** @description For once only. Remove the Workflow after its scheduled run succeeds. Defaults to false. Run history remains available. */
-            auto_remove?: boolean;
             /**
              * @description IANA timezone identifier.
              * @example UTC
@@ -14623,7 +14621,7 @@ export interface components {
         } | null;
         WorkflowTriggerScheduleResponseDto: {
             /**
-             * @description Cadence of the schedule.
+             * @description How often the Workflow runs. For "once", a successful scheduled run removes the Workflow and preserves run history.
              * @example daily
              * @enum {string}
              */
@@ -14638,8 +14636,6 @@ export interface components {
              * @description Required for once. A future instant with a UTC offset, for example 2028-04-13T15:30:00Z.
              */
             run_at?: string;
-            /** @description For once only. Remove the Workflow after its scheduled run succeeds. Defaults to false. Run history remains available. */
-            auto_remove?: boolean;
             /**
              * @description IANA timezone identifier.
              * @example UTC
