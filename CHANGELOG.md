@@ -13,7 +13,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 - Use `mgmt.security.getFindingCounts()` to count sensitive and flagged items without loading the full security summary.
 - Set `data.condition.modelCategory` to `decision` or `llm` (default) on each AI condition in a workflow.
-- Schedule a Workflow once with `frequency: "once"` and `run_at`. Set `auto_remove` to remove it after a successful scheduled execution while keeping run history.
+- Schedule a Workflow once with `frequency: "once"` and `run_at`. A successful scheduled run removes the Workflow and keeps its run history.
 - Set `layout.sticky` on a dashboard filter to keep it visible above the grid while scrolling across tabs.
 - Manage the tenant directory and name a tenant in the chat message when using a guided scope. Guidance leaves data access unchanged.
 - List Workflow events by platform, list workspace tree children allowed by saved preferences, and configure an App event trigger.
@@ -39,6 +39,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Removed
 
+- Removed the unreleased `auto_remove` option from one-time schedules. Omit it when updating staging clients.
 - Scope `citeSources` is removed before release; answers cite sources by default, except in unattended workflow steps. (CU-z93r0be5ub)
 - **Breaking:** a run's `userContext.userId`. The run's user is the one the credential names; a request that sends it is refused. (CU-z93r0bdceq)
 
