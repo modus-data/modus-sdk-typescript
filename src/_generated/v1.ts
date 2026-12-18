@@ -7361,7 +7361,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        ArtifactKind: "dashboard" | "report" | "presentation";
+        ArtifactKind: "dashboard" | "report" | "presentation" | "data_app";
         ArtifactPublishedResponseDto: {
             id: string;
             revision: string;
@@ -7958,7 +7958,7 @@ export interface components {
             clearedCount: number;
         };
         /** @enum {string} */
-        CommentArtifactKind: "dashboard" | "report" | "presentation";
+        CommentArtifactKind: "dashboard" | "report" | "presentation" | "data_app";
         CompleteMcpServerOAuthDto: {
             state?: string;
             code?: string;
@@ -10154,7 +10154,7 @@ export interface components {
             tools: components["schemas"]["McpToolDefinitionDto"][];
         };
         /** @enum {string} */
-        DocumentArtifactKind: "report" | "presentation";
+        DocumentArtifactKind: "report" | "presentation" | "data_app";
         DownloadManagedTableDto: {
             /**
              * Format: int32

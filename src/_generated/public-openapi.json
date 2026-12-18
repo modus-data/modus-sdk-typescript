@@ -74758,7 +74758,8 @@
         "enum": [
           "dashboard",
           "report",
-          "presentation"
+          "presentation",
+          "data_app"
         ]
       },
       "ArtifactPublishedResponseDto": {
@@ -76030,7 +76031,8 @@
         "enum": [
           "dashboard",
           "report",
-          "presentation"
+          "presentation",
+          "data_app"
         ]
       },
       "CompleteMcpServerOAuthDto": {
@@ -81221,7 +81223,8 @@
         "type": "string",
         "enum": [
           "report",
-          "presentation"
+          "presentation",
+          "data_app"
         ]
       },
       "DownloadManagedTableDto": {

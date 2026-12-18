@@ -11,6 +11,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.
+
 - Use `mgmt.security.getFindingCounts()` to count sensitive and flagged items without loading the full security summary.
 - Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category continue to use `llm`.
 - Schedule a Workflow once with `frequency: "once"` and `run_at`. A successful scheduled run removes the Workflow and keeps its run history.
