@@ -10670,6 +10670,9 @@ export interface components {
             sensitiveInfoTypeCounts?: {
                 [key: string]: number;
             };
+            sensitivityLevelCounts?: {
+                [key: string]: number;
+            };
             totalUniqueSensitiveInfoTypes?: number;
             sensitiveInfoTypeTotalCount?: number;
             /** @description Item count per source kind, counted under every filter but dataAssets and sourceKinds. */
@@ -12923,6 +12926,8 @@ export interface components {
             /** @description Only items created in the last N hours. Applies beside `queryStructure` too. */
             createdWithinHours?: number;
             sensitiveInfoTypes?: string[];
+            /** @description Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings. */
+            sensitivityLevels?: ("sensitive" | "flagged" | "non_sensitive")[];
             /** @description Recursive AND/OR predicate tree. Opaque to this API; consumed by the underlying matched-set reader. */
             queryStructure?: {
                 [key: string]: unknown;
@@ -36484,6 +36489,8 @@ export interface operations {
                 /** @description URL-encoded JSON `{ lowerHours, upperHours }`. `upperHours: null` for open-ended. */
                 timeBucket?: string;
                 sensitiveInfoTypes?: string[];
+                /** @description Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings. */
+                sensitivityLevels?: ("sensitive" | "flagged" | "non_sensitive")[];
             };
             header?: never;
             path?: never;
@@ -38469,7 +38476,7 @@ export interface operations {
     ContextReportingController_filterCounts: {
         parameters: {
             query?: {
-                facets?: ("contextTypes" | "genericEntityTypes" | "verification" | "updateSources" | "topics" | "sensitiveInfoTypes" | "sourceKinds")[];
+                facets?: ("contextTypes" | "genericEntityTypes" | "verification" | "updateSources" | "topics" | "sensitiveInfoTypes" | "sensitivityLevels" | "sourceKinds")[];
                 contextTypes?: string[];
                 /** @description Leave out items of these context types. Repeat the parameter or separate values with commas. */
                 excludeContextTypes?: string[];
@@ -38491,6 +38498,8 @@ export interface operations {
                 /** @description Count only items created in the last N hours. */
                 createdWithinHours?: number;
                 sensitiveInfoTypes?: string[];
+                /** @description Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings. */
+                sensitivityLevels?: ("sensitive" | "flagged" | "non_sensitive")[];
                 sensitiveInfoTypeLimit?: number;
                 sensitiveInfoTypeOffset?: number;
                 sensitiveInfoTypeSearch?: string;

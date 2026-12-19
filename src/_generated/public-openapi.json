@@ -24606,6 +24606,23 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "sensitivityLevels",
+            "required": false,
+            "in": "query",
+            "description": "Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sensitive",
+                  "flagged",
+                  "non_sensitive"
+                ]
+              }
+            }
           }
         ],
         "responses": {
@@ -26893,6 +26910,7 @@
                   "updateSources",
                   "topics",
                   "sensitiveInfoTypes",
+                  "sensitivityLevels",
                   "sourceKinds"
                 ]
               }
@@ -27054,6 +27072,23 @@
               "type": "array",
               "items": {
                 "type": "string"
+              }
+            }
+          },
+          {
+            "name": "sensitivityLevels",
+            "required": false,
+            "in": "query",
+            "description": "Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sensitive",
+                  "flagged",
+                  "non_sensitive"
+                ]
               }
             }
           },
@@ -82458,6 +82493,12 @@
               "type": "integer"
             }
           },
+          "sensitivityLevelCounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
           "totalUniqueSensitiveInfoTypes": {
             "type": "integer"
           },
@@ -88102,6 +88143,18 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "sensitivityLevels": {
+            "type": "array",
+            "description": "Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sensitive",
+                "flagged",
+                "non_sensitive"
+              ]
             }
           },
           "queryStructure": {

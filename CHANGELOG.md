@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Filter Content items, data assets and facet counts by sensitivity level. Level counts distinguish sensitive, flagged and fully inspected non-sensitive items.
 - Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.
 
 - Use `mgmt.security.getFindingCounts()` to count sensitive and flagged items without loading the full security summary.
