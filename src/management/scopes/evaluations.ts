@@ -2,10 +2,38 @@ import { randomUUID } from 'node:crypto'
 import { ScopesEvaluationsResourceBase } from '../../_generated/resources/management/scopes/evaluations.js'
 import { invokeWithRetry, omitUndefined } from '../../_request.js'
 import { validateId } from '../../_validation.js'
-import type { AddEvaluationCase, EvaluationCase, UpdateEvaluationCase } from '../types/evaluations.js'
+import type {
+  AddEvaluationCase,
+  EvaluationCase,
+  TriggerEvaluationRun,
+  TriggerEvaluationRunResponse,
+  UpdateEvaluationCase,
+} from '../types/evaluations.js'
 
 /** Scheduled and manual scope evaluations. */
 export class ScopeEvaluationsResource extends ScopesEvaluationsResourceBase {
+  /**
+   * Start a manual evaluation run, for every case or only the selected ones.
+   *
+   * @param input.caseIds - Run only these case ids. Omit to run every case.
+   * @returns The accepted run; poll `getRun(id)` for its status.
+   * @throws BadRequestError A selected case id does not exist.
+   * @throws ConflictError Another manual run of this scope is still executing.
+   * @example
+   * ```ts
+   * const mgmt = new ModusManagement()
+   * const run = await mgmt.scopes.evaluations(42).triggerRun({ caseIds: ['CASE_ID'] })
+   * console.log(run.id)
+   * ```
+   */
+  async triggerRun(input: TriggerEvaluationRun = {}): Promise<TriggerEvaluationRunResponse> {
+    validateId(this.scopeId, 'scope_id')
+    return await invokeWithRetry(this.config, this.http, 'EvaluationsController_triggerRun', {
+      pathParams: { id: this.scopeId },
+      ...(input.caseIds ? { jsonBody: { caseIds: input.caseIds } } : {}),
+    }) as TriggerEvaluationRunResponse
+  }
+
   /**
    * Add one evaluation case and return the stored case.
    *

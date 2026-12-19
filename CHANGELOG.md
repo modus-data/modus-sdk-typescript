@@ -11,9 +11,53 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Use `mgmt.security.getFindingCounts()` to count sensitive and flagged items without loading the full security summary.
+- Set `data.condition.modelCategory` to `decision` or `llm` (default) on each AI condition in a workflow.
+- Schedule a Workflow once with `frequency: "once"` and `run_at`. A successful scheduled run removes the Workflow and keeps its run history.
+- Set `layout.sticky` on a dashboard filter to keep it visible above the grid while scrolling across tabs.
+- Manage the tenant directory and name a tenant in the chat message when using a guided scope. Guidance leaves data access unchanged.
+- List Workflow events by platform, list workspace tree children allowed by saved preferences, and configure an App event trigger.
+- Workflow agent steps accept `data.agent.timeoutMinutes` from 1 to 60 whole minutes. The default is 20 minutes.
+- `gpt-6.3-astra` and `muse-ember-1.1` models. The chat request `model` union accepts both ids.
+- `scopes.evaluations(id).triggerRun({ caseIds })` runs only the selected evaluation cases; an unknown case id is rejected with `BadRequestError`. A manual run can be rejected with `ConflictError` while another manual run of the same scope is still executing. Evaluation results can carry `scopeRunId` and `sessionId`, and a run that is still executing lists its unfinished cases in `inProgress`.
+- Skill evaluation runs carry `triggeredByUserId`: the user, or service account (`sat_…`), that started a manual run, or the scope owner a scheduled run ran as. It is null when the run recorded nobody. (CU-z93r0baw36, CU-z93r0bfdc0)
+- Context items expose optional `dataClassification` findings and inspection coverage. Organization settings can configure sampling, detectors and inspection budgets. Detector selection defaults to the text-compatible Google catalog and can be narrowed explicitly. Exact internal email domains are non-sensitive. Classification is informational and does not change access.
+- A scoped Context item read can include optional `file` metadata and processing status for an uploaded file. (CU-z93r0bdnuq)
+- Context items carry `entityType`, `integration` and `managedBy` as stored, and `canDelete` and `canMove` saying whether deleting or moving the item is expected to succeed for the caller (they do not check the `context:write` scope those operations require). Deleting a dashboard's Context item deletes the dashboard and attempts to delete its alert Workflows. (CU-z93r0be33v)
+- Create, list, query, edit, and export managed tables with `client.tables`. Queries can join other readable tables by SQL name and return the source revisions.
+- Dashboard tiles and dashboard elements accept an optional `managedTable` reference. Pass `tableId`, the ID of a published scope in `scopeId`, and optional `joinTables` to query additional tables.
+- `scopes.applySelectionOps` accepts `connectionId: "custom"` for `setConnectionPreferences` and `removeConnection`: a scope's custom context is selected as one preferences entry, and `mode: "all"` also covers custom sources pushed later. (CU-z93r0be2zw)
+- Manage organization-wide integration tool exclusions separately for personal and workspace connections through the security resource. Empty exclusions restore access to every tool.
+
+### Changed
+
+- Dashboard tile and dropdown queries now default to a 30-second timeout. Saved timeouts still apply.
+
+### Deprecated
+
+- The scope context item and context item action routes remain available. New integrations can use the Context API with `viaScope` for scope actions or `mode=safe` for edits without a scope. Safe deletes require `confirm=true`. (CU-z93r0bdnuq)
+
+### Removed
+
+- Removed the unreleased `auto_remove` option from one-time schedules. Omit it when updating staging clients.
+- Scope `citeSources` is removed before release; answers cite sources by default, except in unattended workflow steps. (CU-z93r0be5ub)
+- **Breaking:** a run's `userContext.userId`. The run's user is the one the credential names; a request that sends it is refused. (CU-z93r0bdceq)
+
+## [0.16.0] — 2026-12-12
+
+### Changed
+
+- SDK fixes from production release.
+
+## [0.15.0] — 2026-12-12
+
+### Added
+
 - Context suggestions carry an optional `reason` saying why each exists: `conflict`, `duplicate`, `outdated`, `inaccurate`, `ambiguous` or `missing_info` (`ContextSuggestionReason`). Suggestions published before reasons were recorded have none. (CU-z93r0bc9c6)
 
 ### Changed
+
+- Deferred classification retries store progress only. Retry age, attempts and source read limits are configurable.
 
 - Security summaries count distinct Context items across overlapping classifications. Chart nodes expose `itemCount` for the number of matching items. (CU-z93r0bdf8c)
 

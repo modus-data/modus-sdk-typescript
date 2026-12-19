@@ -41,6 +41,7 @@ export const CHAT_MODELS = [
   'gpt-5-mini',
   'gpt-5.6-luna',
   'gpt-6-luna',
+  'gpt-6.3-astra',
   'gpt-oss-120b',
   'gpt-oss-20b',
   'qwen3-235b-a22b-2507',
@@ -62,6 +63,7 @@ export const CHAT_MODELS = [
   'grok-4.3',
   'grok-4.7',
   'kimi-k3',
+  'muse-ember-1.1',
 ] as const
 
 const ALLOWED_CHAT_MODELS: ReadonlySet<string> = new Set(CHAT_MODELS)

@@ -103,6 +103,7 @@ export type {
   EvaluationConfig,
   EvaluationRun,
   EvaluationRunWithResults,
+  TriggerEvaluationRun,
   TriggerEvaluationRunResponse,
   UpdateEvaluationCase,
   UpdateEvaluationConfig,

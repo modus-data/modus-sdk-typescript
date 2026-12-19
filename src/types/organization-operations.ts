@@ -20,6 +20,7 @@ export type OrganizationSettings = components['schemas']['OrganizationSettingsDt
 export type ReplaceGroupAccess = components['schemas']['ReplaceGroupAccessDto']
 export type ReplaceSensitivityOverrides = components['schemas']['ReplaceSensitivityOverridesDto']
 export type ReportedIssueStreaksResponse = components['schemas']['ReportedIssueStreaksResponseDto']
+export type SecurityFindingCounts = components['schemas']['LevelCountsDto']
 export type SecuritySummary = components['schemas']['SecuritySummaryDto']
 export type SensitivityOverridesResponse = components['schemas']['SensitivityOverridesResponseDto']
 export type SetOrgSetting = components['schemas']['SetOrgSettingDto']
@@ -30,3 +31,14 @@ export type UpdateOrganizationProfile = components['schemas']['UpdateOrganizatio
 export type UpdateOrganizationResponse = components['schemas']['UpdateOrganizationResponseDto']
 export type UserPreferenceInput = components['schemas']['UserPreferenceInputDto']
 export type UserPreferences = components['schemas']['UserPreferencesDto']
+
+/** Organization-wide exclusions and connection status for integration tools. */
+export type ToolAccess = components['schemas']['ToolAccessDto']
+/** Explicit tool denials; an empty list allows every tool. */
+export type ToolExclusions = components['schemas']['ToolExclusionsDto']
+export type ScopeTenant = components['schemas']['ScopeTenantDto']
+export type SaveScopeTenant = components['schemas']['SaveScopeTenantDto']
+export type ScopeTenantColumn = components['schemas']['ScopeTenantColumnDto']
+export type ScopeTenantPage = components['schemas']['ScopeTenantPageDto']
+export type ScopeTenantOptions = components['schemas']['ScopeTenantOptionsDto']
+export type ScopeTenantWriteResult = components['schemas']['ScopeTenantWriteResultDto']

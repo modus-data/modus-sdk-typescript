@@ -306,7 +306,7 @@ const toolset: ToolsetInput = {
   slack: {
     byConnection: {
       '22222222-2222-4222-8222-222222222222': {
-        actions: ['SendMessage'],
+        actions: ['send-message'],
         rules: { allowedChannelIds: ['C123'], allowedChannelNames: { C123: 'support' } },
       },
     },

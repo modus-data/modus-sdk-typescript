@@ -144,6 +144,11 @@ export type { ContextItemsResource } from './resources/context/items.js'
 export type { CustomContextItemsResource } from './resources/context/custom-items.js'
 export type { ConnectionsResource } from './resources/connections.js'
 export type { SuggestionsResource } from './resources/suggestions.js'
+export type { TablesResource } from './resources/tables.js'
+export type {
+  CreateManagedTable, DownloadManagedTable, ExecuteManagedTable, ExportManagedTable,
+  ManagedTable, ManagedTableDownload, ManagedTableExport, ManagedTableQueryResult, ReadManagedTable,
+} from './types/tables.js'
 export type { IngestedDataResource } from './resources/ingested-data.js'
 
 import { ModusClientBase } from './_client-base.js'
@@ -155,6 +160,7 @@ import { IngestedDataResource } from './resources/ingested-data.js'
 import { ModusResource } from './resources/modus/modus.js'
 import { ScopesResource } from './resources/scopes.js'
 import { SuggestionsResource } from './resources/suggestions.js'
+import { TablesResource } from './resources/tables.js'
 
 /**
  * Read / invoke client for Modus scopes, workflows, connections, and more.
@@ -172,6 +178,7 @@ export class Modus extends ModusClientBase {
   readonly completions: CompletionsResource
   readonly suggestions: SuggestionsResource
   readonly ingestedData: IngestedDataResource
+  readonly tables: TablesResource
 
   constructor(options: import('./_config.js').ModusOptions = {}) {
     super(options)
@@ -183,6 +190,7 @@ export class Modus extends ModusClientBase {
     this.completions = new CompletionsResource(this.http, this.config)
     this.suggestions = new SuggestionsResource(this.http, this.config)
     this.ingestedData = new IngestedDataResource(this.http, this.config)
+    this.tables = new TablesResource(this.http, this.config)
   }
 }
 export type {
