@@ -103,7 +103,7 @@ export interface BatchDeleteCustomContextItemsInput {
 }
 
 export interface BatchDeleteCustomContextItemsResult {
-  /** Number of custom context items soft-deleted by this request. */
+  /** Number of custom context items deleted by this request. */
   deletedCount: number
   /** True when more matching items were ahead of this batch; call again with `nextCursor`. */
   truncated: boolean

@@ -1611,7 +1611,7 @@ export interface paths {
         put?: never;
         /**
          * Delete custom context items by source key
-         * @description Soft-deletes custom context items under `sourceId`, optionally narrowed by `collectionId` / `externalId`; integration items are never touched. Deletes only the targeted node unless `cascade`; `kind` picks entity or `entity_samples`. Up to 1000 items per call: when `truncated`, call again with `nextCursor`.
+         * @description Deletes custom context items under `sourceId`, optionally narrowed by `collectionId` / `externalId`; integration items are never touched. Deletes only the targeted node unless `cascade`; `kind` picks entity or `entity_samples`. Up to 1000 items per call: when `truncated`, call again with `nextCursor`.
          *
          *     **Requires:** `context:write`
          */
@@ -7745,7 +7745,7 @@ export interface components {
         };
         BatchDeleteCustomContextItemsResponseDto: {
             /**
-             * @description Number of custom context items soft-deleted by this request.
+             * @description Number of custom context items deleted by this request.
              * @example 8
              */
             deletedCount: number;
