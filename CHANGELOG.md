@@ -13,9 +13,14 @@ release, including pre-1.0 (`0.x`) releases.
 
 - Filter Content items, data assets and facet counts by sensitivity level. Level counts distinguish sensitive, flagged and fully inspected non-sensitive items.
 - Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.
+- Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category continue to use `llm`.
+
+## [0.17.0] — 2026-12-20
+
+### Added
 
 - Use `mgmt.security.getFindingCounts()` to count sensitive and flagged items without loading the full security summary.
-- Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category continue to use `llm`.
+- Set `data.condition.modelCategory` to `decision` or `llm` (default) on each AI condition in a workflow.
 - Schedule a Workflow once with `frequency: "once"` and `run_at`. A successful scheduled run removes the Workflow and keeps its run history.
 - Set `layout.sticky` on a dashboard filter to keep it visible above the grid while scrolling across tabs.
 - Manage the tenant directory and name a tenant in the chat message when using a guided scope. Guidance leaves data access unchanged.
