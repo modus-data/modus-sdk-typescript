@@ -9,6 +9,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-20
+
 ### Added
 
 - Use `mgmt.security.getFindingCounts()` to count sensitive and flagged items without loading the full security summary.
