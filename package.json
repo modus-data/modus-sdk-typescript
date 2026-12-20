@@ -60,7 +60,6 @@
   "scripts": {
     "build": "tsup",
     "docs:typedoc": "typedoc --options typedoc.json",
-    "test:staging-smoke": "vitest run --config vitest.staging-smoke.config.ts",
     "clean": "rimraf dist"
   },
   "devDependencies": {
