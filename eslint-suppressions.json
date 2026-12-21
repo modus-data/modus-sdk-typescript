@@ -4,9 +4,29 @@
       "count": 2
     }
   },
+  "tests/contract/generated-wiring.test.ts": {
+    "testing/repo-spec-reads": {
+      "count": 1
+    }
+  },
   "tests/contract/list-operations.ts": {
     "modus/platform-name/postgresql": {
       "count": 2
+    }
+  },
+  "tests/contract/request-body-contract.test.ts": {
+    "testing/repo-spec-reads": {
+      "count": 1
+    }
+  },
+  "tests/contract/sdk-surface.test.ts": {
+    "testing/repo-spec-reads": {
+      "count": 3
+    }
+  },
+  "tests/error-responses.test.ts": {
+    "testing/repo-spec-reads": {
+      "count": 1
     }
   },
   "tests/management-skills.test.ts": {
