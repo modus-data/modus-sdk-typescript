@@ -11,6 +11,7 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- Delete a managed table with `mgmt.context.items.delete` using its Context item UID. Dashboards and saved artifacts remain available. Tiles that use the table show “Data unavailable” on refresh.
 - Filter Content items, data assets and facet counts by sensitivity level. Level counts distinguish sensitive, flagged and fully inspected non-sensitive items.
 - Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.
 - Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category continue to use `llm`.
