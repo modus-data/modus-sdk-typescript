@@ -14524,7 +14524,7 @@ export interface components {
             /** @description Canvas position. Optional — preserved for builder layout when present. */
             position?: components["schemas"]["WorkflowNodePositionDto"];
             /**
-             * @description For AI conditions (`data.condition.branch_type` = `ai_condition`), set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category use `llm`. For `agent` nodes, `data.agent.timeoutMinutes` accepts whole numbers from 1 to 60 (missing or invalid values use 20 minutes), subject to any earlier caller deadline.
+             * @description Shape varies by node `type`. For `condition` nodes: `data.condition = { branch_type: "ai_condition", modelCategory?: "decision" | "llm", branches: [{ id: string, text: string }], otherwise?: true }`. Set `branch_type` to `ai_condition`: the builder shows no branches without it. Every branch needs both keys: `text` is the condition the branch tests, in plain language, and is the only branch key that is read; `id` is a unique string such as "1". Saving a new or changed condition node with a branch that lacks either is rejected. Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category use `llm`. For `agent` nodes, `data.agent.timeoutMinutes` accepts whole numbers from 1 to 60 (missing or invalid values use 20 minutes), subject to any earlier caller deadline.
              * @example {
              *       "agent": {
              *         "task": "Prepare the weekly report",

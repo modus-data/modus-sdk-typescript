@@ -16,6 +16,10 @@ release, including pre-1.0 (`0.x`) releases.
 - Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.
 - Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category continue to use `llm`.
 
+### Changed
+
+- A workflow condition branch must be `{ id, text }`, both strings, where `text` is the condition the branch tests. Saving a changed condition node with a branch missing either returns 422 naming the field.
+
 ## [0.17.0] — 2026-12-20
 
 ### Added
