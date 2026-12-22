@@ -1896,8 +1896,10 @@
             "name": "pageSize",
             "required": false,
             "in": "query",
-            "description": "Events per page, 1 to 200. Defaults to 50.",
+            "description": "Events per page. Defaults to 50. Must be between 1 and 200.",
             "schema": {
+              "minimum": 1,
+              "maximum": 200,
               "type": "integer"
             }
           },
@@ -3100,8 +3102,10 @@
             "name": "pageSize",
             "required": false,
             "in": "query",
-            "description": "Max items per page. Defaults to 25. Values outside 1..100 are clamped to that range.",
+            "description": "Max items per page. Defaults to 25. Must be between 1 and 100.",
             "schema": {
+              "minimum": 1,
+              "maximum": 100,
               "example": 25,
               "type": "integer"
             }

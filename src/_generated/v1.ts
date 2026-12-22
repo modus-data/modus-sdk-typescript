@@ -16801,7 +16801,7 @@ export interface operations {
                 outcome?: components["schemas"]["AuditOutcome"][];
                 /** @description `occurredAt asc` or `occurredAt desc` (default). */
                 orderBy?: string;
-                /** @description Events per page, 1 to 200. Defaults to 50. */
+                /** @description Events per page. Defaults to 50. Must be between 1 and 200. */
                 pageSize?: number;
                 /** @description Opaque token from a previous response's `nextPageToken`. */
                 pageToken?: string;
@@ -17723,7 +17723,7 @@ export interface operations {
             query?: {
                 /** @description Opaque page token from a previous response's `nextPageToken`. Omit for the first page. */
                 pageToken?: string;
-                /** @description Max items per page. Defaults to 25. Values outside 1..100 are clamped to that range. */
+                /** @description Max items per page. Defaults to 25. Must be between 1 and 100. */
                 pageSize?: number;
                 /** @description Filter by effective integration category (case-sensitive exact match). */
                 type?: string;
