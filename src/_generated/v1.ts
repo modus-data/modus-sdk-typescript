@@ -8694,6 +8694,14 @@ export interface components {
              */
             model?: string | null;
             /**
+             * @description IDs of the scopes recorded for the most recent turn, or for a new fork the latest scopes of its source that its creator could use; ignore IDs of scopes that were deleted or that you cannot use. Empty when there were none, and absent when they were not recorded or could not be read, or when the caller may only read the conversation.
+             * @example [
+             *       42,
+             *       57
+             *     ]
+             */
+            scopeIds?: number[];
+            /**
              * @description ISO-8601 timestamp of the first checkpoint for this thread.
              * @example 2026-05-01T10:00:00.000Z
              */
@@ -10722,6 +10730,14 @@ export interface components {
             threadId: string;
             /** @description Selected user message to edit and send. It is excluded from the new conversation history. */
             draftText?: string;
+            /**
+             * @description IDs of the source conversation's most recent scopes that the caller can use, empty when that turn used none or the caller can use none of them. Absent when those scopes were not recorded or could not be read.
+             * @example [
+             *       42,
+             *       57
+             *     ]
+             */
+            scopeIds?: number[];
         };
         ForwardingConfirmationDto: {
             /** @description Null when the code could not be read from the email. */
@@ -14745,6 +14761,14 @@ export interface components {
             status: components["schemas"]["ActiveConversationRunStatus"];
             /** @description User message that started the run. */
             message?: string;
+            /**
+             * @description IDs of the scopes the run uses, or an empty array when it uses none. Only for a chat with scopes or with Modus: absent for workflow, co-pilot, dashboard, suggestion, graph and browser runs, and for runs that continue after an approval or a connection.
+             * @example [
+             *       42,
+             *       57
+             *     ]
+             */
+            scopeIds?: number[];
             /** @description Client interaction source for the run. */
             source?: string;
             /**

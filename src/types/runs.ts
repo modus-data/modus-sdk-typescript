@@ -85,6 +85,7 @@ export interface ActiveConversationRun {
   readonly sessionId: string
   readonly status: ActiveConversationRunStatus
   readonly message?: string
+  readonly scopeIds?: readonly number[]
   readonly createdAt: string
   readonly updatedAt: string
 }
