@@ -7237,6 +7237,11 @@ export interface components {
             operator: "equals" | "contains";
             /** @description Stable option ID or literal text. */
             value: string;
+            /**
+             * @description Display name of the chosen option. It never affects matching.
+             * @example acme/dashboard
+             */
+            name?: string;
         };
         AppEventTriggerDto: {
             /**

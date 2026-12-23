@@ -74452,6 +74452,12 @@
           "value": {
             "type": "string",
             "description": "Stable option ID or literal text."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the chosen option. It never affects matching.",
+            "example": "acme/dashboard",
+            "maxLength": 512
           }
         },
         "required": [

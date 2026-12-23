@@ -17,6 +17,7 @@ release, including pre-1.0 (`0.x`) releases.
 - Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.
 - Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category continue to use `llm`.
 - Start a Workflow when a GitHub Actions run completes with the `workflow.run.completed` app event. Repeat a filter `field` that has no `picker`, with the same `operator`, to accept any of several values, and read the accepted ones from a filter's `options`.
+- Set an optional `name` on an app event trigger filter to keep the picked option's display name. It never affects matching.
 
 ### Changed
 
