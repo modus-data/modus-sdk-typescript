@@ -12,6 +12,8 @@ release, including pre-1.0 (`0.x`) releases.
 ### Added
 
 - Use `claude-sonnet-5.6` and `claude-opus-5.6`, Anthropic's Claude Sonnet 5.6 and Claude Opus 5.6, as chat model ids.
+- A context suggestion now has `sourceState`. It is `changed` when text the suggestion quotes, or a value it would replace, is no longer in its items; each quote that is gone has `changed` set. Pass `acceptChangedSources: true` to approve one. These suggestions used to be missing from the list.
+- `mgmt.context.suggestions.list` also returns suggestions with status `obsolete`: closed automatically because the change is already in place. Suggestions about a deleted item are not listed.
 - Delete a managed table with `mgmt.context.items.delete` using its Context item UID. Dashboards and saved artifacts remain available. Tiles that use the table show “Data unavailable” on refresh.
 - Filter Content items, data assets and facet counts by sensitivity level. Level counts distinguish sensitive, flagged and fully inspected non-sensitive items.
 - Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.

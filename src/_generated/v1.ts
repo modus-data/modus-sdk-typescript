@@ -7285,6 +7285,8 @@ export interface components {
         ApproveSuggestionDto: {
             /** @description Zero-based index of the resolution option to apply. */
             optionIndex: number;
+            /** @description Confirms applying an option of a suggestion whose sourceState is `changed`. Without it, such a request returns 409. A value the option replaces must still be unchanged. */
+            acceptChangedSources?: boolean;
         };
         ArtifactCommentCountsResponseDto: {
             /** @description Open threads on the artifact. */
@@ -8623,7 +8625,10 @@ export interface components {
             priority: number;
             /** @description Why the suggestion exists. Absent on suggestions published before reasons were recorded. */
             reason?: components["schemas"]["ContextSuggestionReason"];
+            /** @description `obsolete`: closed automatically because its change is already in place. Suggestions about a deleted item are not listed. */
             status: components["schemas"]["ContextSuggestionStatus"];
+            /** @description Whether the text an open suggestion quotes or would replace is still in its items. Approving a `changed` suggestion requires `acceptChangedSources`. */
+            sourceState?: components["schemas"]["ContextSuggestionSourceState"];
             recommendedResolution: string;
             alternativeResolutions: string[];
             evidence?: components["schemas"]["SuggestionEvidenceDto"][];
@@ -8639,6 +8644,7 @@ export interface components {
             dismissedAt?: string;
             dismissedBy?: string;
             dismissedByDisplay?: string;
+            obsoletedAt?: string;
             undoneAt?: string;
             undoneBy?: string;
             undoneByDisplay?: string;
@@ -8650,8 +8656,16 @@ export interface components {
          * @enum {string}
          */
         ContextSuggestionReason: "conflict" | "duplicate" | "outdated" | "inaccurate" | "ambiguous" | "missing_info";
-        /** @enum {string} */
-        ContextSuggestionStatus: "open" | "resolved" | "dismissed" | "superseded";
+        /**
+         * @description Whether the text an open suggestion quotes or would replace is still in its items. Approving a `changed` suggestion requires `acceptChangedSources`.
+         * @enum {string}
+         */
+        ContextSuggestionSourceState: "current" | "changed";
+        /**
+         * @description `obsolete`: closed automatically because its change is already in place. Suggestions about a deleted item are not listed.
+         * @enum {string}
+         */
+        ContextSuggestionStatus: "open" | "resolved" | "dismissed" | "superseded" | "obsolete";
         ContextTypeFacetCountDto: {
             context_type: string;
             count: number;
@@ -13321,6 +13335,8 @@ export interface components {
         SuggestionEvidenceDto: {
             uid: string;
             excerpt: string;
+            /** @description True when the item no longer contains this excerpt. */
+            changed?: boolean;
         };
         SuggestionExtendedResolutionOptionDto: {
             title: string;

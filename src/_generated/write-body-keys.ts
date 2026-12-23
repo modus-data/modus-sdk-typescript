@@ -23,7 +23,7 @@ export const WRITE_BODY_ALLOWED_KEYS: Partial<Record<OperationId, readonly strin
   ContextItemsController_move: ["destinationFolderUid", "destinationFolderPath"],
   ContextItemsController_update: ["contextType", "content", "description", "userFeedback", "topics"],
   ContextItemsQueryController_query: ["sql", "maxRows"],
-  ContextSuggestionsController_approve: ["optionIndex"],
+  ContextSuggestionsController_approve: ["optionIndex", "acceptChangedSources"],
   ConversationForkController_fork: ["messageId", "includeReply"],
   CustomContextItemsController_batchCreate: ["items"],
   CustomContextItemsController_batchDelete: ["collectionId", "externalId", "kind", "cascade", "cursor"],

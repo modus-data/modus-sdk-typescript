@@ -74560,6 +74560,10 @@
             "type": "integer",
             "minimum": 0,
             "description": "Zero-based index of the resolution option to apply."
+          },
+          "acceptChangedSources": {
+            "type": "boolean",
+            "description": "Confirms applying an option of a suggestion whose sourceState is `changed`. Without it, such a request returns 409. A value the option replaces must still be unchanged."
           }
         },
         "required": [
@@ -77494,9 +77498,18 @@
             ]
           },
           "status": {
+            "description": "`obsolete`: closed automatically because its change is already in place. Suggestions about a deleted item are not listed.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ContextSuggestionStatus"
+              }
+            ]
+          },
+          "sourceState": {
+            "description": "Whether the text an open suggestion quotes or would replace is still in its items. Approving a `changed` suggestion requires `acceptChangedSources`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContextSuggestionSourceState"
               }
             ]
           },
@@ -77570,6 +77583,9 @@
           "dismissedByDisplay": {
             "type": "string"
           },
+          "obsoletedAt": {
+            "type": "string"
+          },
           "undoneAt": {
             "type": "string"
           },
@@ -77609,14 +77625,24 @@
         ],
         "description": "Why the suggestion exists. Absent on suggestions published before reasons were recorded."
       },
+      "ContextSuggestionSourceState": {
+        "type": "string",
+        "enum": [
+          "current",
+          "changed"
+        ],
+        "description": "Whether the text an open suggestion quotes or would replace is still in its items. Approving a `changed` suggestion requires `acceptChangedSources`."
+      },
       "ContextSuggestionStatus": {
         "type": "string",
         "enum": [
           "open",
           "resolved",
           "dismissed",
-          "superseded"
-        ]
+          "superseded",
+          "obsolete"
+        ],
+        "description": "`obsolete`: closed automatically because its change is already in place. Suggestions about a deleted item are not listed."
       },
       "ContextTypeFacetCountDto": {
         "type": "object",
@@ -89200,6 +89226,10 @@
           },
           "excerpt": {
             "type": "string"
+          },
+          "changed": {
+            "type": "boolean",
+            "description": "True when the item no longer contains this excerpt."
           }
         },
         "required": [
