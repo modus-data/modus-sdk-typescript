@@ -7246,7 +7246,7 @@ export interface components {
             connection_id: string;
             /** @description Event key advertised by the connection. */
             event_key: string;
-            /** @description Every filter must match for a run to start. */
+            /** @description A run starts when every filtered field matches. Repeat a field without a picker, with one operator, to accept any of several values. */
             filters: components["schemas"]["AppEventFilterDto"][];
         };
         ApplySelectionOpsDto: {
@@ -14504,6 +14504,8 @@ export interface components {
             required: boolean;
             picker?: string;
             operators: string[];
+            /** @description Every value the field accepts. Absent when it accepts any text or a picker ID. */
+            options?: string[];
         };
         /** @enum {string} */
         WorkflowEventFieldType: "id" | "string";

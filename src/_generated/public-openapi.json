@@ -74473,7 +74473,7 @@
             "description": "Event key advertised by the connection."
           },
           "filters": {
-            "description": "Every filter must match for a run to start.",
+            "description": "A run starts when every filtered field matches. Repeat a field without a picker, with one operator, to accept any of several values.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AppEventFilterDto"
@@ -91995,6 +91995,13 @@
             "type": "string"
           },
           "operators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "description": "Every value the field accepts. Absent when it accepts any text or a picker ID.",
             "type": "array",
             "items": {
               "type": "string"
