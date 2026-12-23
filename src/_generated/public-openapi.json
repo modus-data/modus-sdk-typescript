@@ -93282,6 +93282,16 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "scopeIds": {
+            "uniqueItems": true,
+            "description": "Scopes to run the follow-up with, replacing those of the run it follows. One id runs that scope, several run together, and an empty list uses no specific scope. Omit to keep the current behavior. Takes precedence over `subordinateSkillIds`. Applies only to scope and Modus chats.",
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
           }
         },
         "required": [

@@ -12,6 +12,7 @@ release, including pre-1.0 (`0.x`) releases.
 ### Added
 
 - A conversation, a forked conversation and an active run now have `scopeIds`, the scopes the latest turn or the run uses. It is absent when they were not recorded or you may only read the conversation; a fork lists only the scopes you can use.
+- Continue a chat you took part in with other scopes: send the thread id of the conversation as `sessionId` and start a run of any scopes you can use. `runs.interrupt` and `runs.editQueued` accept `scopeIds` to change the scopes of the follow-up. An approval or a connection resumes the scope the last turn ran.
 - Use `claude-sonnet-5.6` and `claude-opus-5.6`, Anthropic's Claude Sonnet 5.6 and Claude Opus 5.6, as chat model ids.
 - A context suggestion now has `sourceState`. It is `changed` when text the suggestion quotes, or a value it would replace, is no longer in its items; each quote that is gone has `changed` set. Pass `acceptChangedSources: true` to approve one. These suggestions used to be missing from the list.
 - `mgmt.context.suggestions.list` also returns suggestions with status `obsolete`: closed automatically because the change is already in place. Suggestions about a deleted item are not listed.

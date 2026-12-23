@@ -15068,6 +15068,8 @@ export interface components {
             debug?: boolean;
             /** @description Saved scope ids to subordinate under this Modus run. */
             subordinateSkillIds?: number[];
+            /** @description Scopes to run the follow-up with, replacing those of the run it follows. One id runs that scope, several run together, and an empty list uses no specific scope. Omit to keep the current behavior. Takes precedence over `subordinateSkillIds`. Applies only to scope and Modus chats. */
+            scopeIds?: number[];
         };
         ImageAttachmentDto: {
             data?: string;
