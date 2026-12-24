@@ -17,6 +17,8 @@ release, including pre-1.0 (`0.x`) releases.
 - A context suggestion now has `sourceState`. It is `changed` when text the suggestion quotes, or a value it would replace, is no longer in its items; each quote that is gone has `changed` set. Pass `acceptChangedSources: true` to approve one. These suggestions used to be missing from the list.
 - `mgmt.context.suggestions.list` also returns suggestions with status `obsolete`: closed automatically because the change is already in place. Suggestions about a deleted item are not listed.
 - Delete a managed table with `mgmt.context.items.delete` using its Context item UID. Dashboards and saved artifacts remain available. Tiles that use the table show “Data unavailable” on refresh.
+- Patch custom items in bulk, move paths, delete directed relations and prune collections. Preview UID deletion, source deletion or pruning with `validateOnly`. Batch changes return `contextItems` entries with a UID for each affected item.
+- Filter custom items by context type.
 - Filter Content items, data assets and facet counts by sensitivity level. Level counts distinguish sensitive, flagged and fully inspected non-sensitive items.
 - Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.
 - Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category continue to use `llm`.
