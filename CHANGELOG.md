@@ -9,6 +9,8 @@ release, including pre-1.0 (`0.x`) releases.
 
 ## [Unreleased]
 
+## [0.18.0] — 2026-12-26
+
 ### Added
 
 - A conversation, a forked conversation and an active run now have `scopeIds`, the scopes the latest turn or the run uses. It is absent when they were not recorded or you may only read the conversation; a fork lists only the scopes you can use.
