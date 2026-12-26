@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createModusConfig } from '../src/_config.js'
 import { HttpClient } from '../src/_http.js'
+import { ModusManagement } from '../src/management/index.js'
 import { CustomContextItemsResource } from '../src/resources/context/custom-items.js'
 import { ContextItemsResource } from '../src/resources/context/items.js'
 import { ModusResource } from '../src/resources/modus/modus.js'
@@ -130,6 +131,45 @@ describe('ContextItemsResource', () => {
 })
 
 describe('CustomContextItemsResource', () => {
+  it('posts nested patches and returns the updated UIDs in request order', async () => {
+    const result = { affectedCount: 2, contextItems: [{ uid: 'b' }, { uid: 'a' }] }
+    const fetch = vi.fn().mockResolvedValue(Response.json(result))
+    const client = new ModusManagement({ apiKey: TEST_KEY, fetch })
+    const items = [{ uid: 'b', patch: { dataType: 'string' } }, { uid: 'a', patch: { topics: [] } }]
+
+    expect(await client.context.customItems.batchUpdate({ items })).toEqual(result)
+    const [url, init] = fetch.mock.calls[0]!
+    expect(new URL(String(url)).pathname).toBe('/api/v1/context/custom-items/batch-update')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual({ items })
+  })
+
+  it.each([true, false])('sends validateOnly=%s and cascade on the UID delete route', async (validateOnly) => {
+    const result = { affectedCount: 2, contextItems: [{ uid: 'parent' }, { uid: 'child' }], validateOnly }
+    const fetch = vi.fn().mockResolvedValue(Response.json(result))
+    const client = new ModusManagement({ apiKey: TEST_KEY, fetch })
+    const input = { uids: ['parent'], validateOnly, cascade: true }
+
+    expect(await client.context.customItems.deleteByUids(input)).toEqual(result)
+    const [url, init] = fetch.mock.calls[0]!
+    expect(new URL(String(url)).pathname).toBe('/api/v1/context/custom-items/delete')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual(input)
+  })
+
+  it('moves the UID in the path and returns the full destination map', async () => {
+    const result = { uidMap: { old: 'new', child: 'new-child' } }
+    const fetch = vi.fn().mockResolvedValue(Response.json(result))
+    const client = new ModusManagement({ apiKey: TEST_KEY, fetch })
+    const destination = { sourceId: 'billing', collectionId: 'archive', externalId: 'c1' }
+
+    expect(await client.context.customItems.move('old', destination)).toEqual(result)
+    const [url, init] = fetch.mock.calls[0]!
+    expect(new URL(String(url)).pathname).toBe('/api/v1/context/custom-items/old/move')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual(destination)
+  })
+
   it('creates custom context items through the custom operation', async () => {
     const config = createModusConfig({ apiKey: TEST_KEY, maxRetries: 0 })
     const fetch = vi.fn().mockResolvedValue(
@@ -169,7 +209,7 @@ describe('CustomContextItemsResource', () => {
   it('batchDelete sends kind through validation to the request body', async () => {
     const config = createModusConfig({ apiKey: TEST_KEY, maxRetries: 0 })
     const fetch = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ deletedCount: 1, truncated: true, nextCursor: 'uid-9' }), {
+      new Response(JSON.stringify({ deletedCount: 1, contextItems: [{ uid: 'uid-9' }], validateOnly: false, truncated: true, nextCursor: 'uid-9' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       }),
@@ -193,13 +233,26 @@ describe('CustomContextItemsResource', () => {
       externalId: 'c-1',
       kind: 'entity_samples',
     })
+    expect(result.contextItems).toEqual([{ uid: 'uid-9' }])
     expect(result.nextCursor).toBe('uid-9')
+  })
+
+  it('sends the keep list and preview flag to the collection prune endpoint', async () => {
+    const config = createModusConfig({ apiKey: TEST_KEY, maxRetries: 0 })
+    const preview = { validateOnly: true, contextItems: [{ uid: 'stale' }], deletedCount: 0, truncated: false, nextCursor: null }
+    const fetch = vi.fn().mockResolvedValue(Response.json(preview))
+    const resource = new CustomContextItemsResource(new HttpClient({ ...config, fetch }), config)
+    const input = { externalIdsToKeep: ['a', 'b'], validateOnly: true }
+    expect(await resource.prune('billing', 'contracts', input)).toEqual(preview)
+    const [url, init] = fetch.mock.calls[0] ?? []
+    expect(String(url)).toContain('/api/v1/context/custom-items/sources/billing/collections/contracts/prune')
+    expect(JSON.parse(String(init?.body))).toEqual(input)
   })
 
   it('batchDelete forwards the continuation cursor through validation', async () => {
     const config = createModusConfig({ apiKey: TEST_KEY, maxRetries: 0 })
     const fetch = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ deletedCount: 0, truncated: false, nextCursor: null }), {
+      new Response(JSON.stringify({ deletedCount: 0, contextItems: [], validateOnly: false, truncated: false, nextCursor: null }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       }),
@@ -214,6 +267,19 @@ describe('CustomContextItemsResource', () => {
       cascade: true,
       cursor: 'uid-42',
     })
+  })
+
+  it('deletes directed relations through the dedicated endpoint', async () => {
+    const relations = [{ fromUid: 'source-1', toUid: 'target-1', relationType: 'depends_on' }]
+    const result = { deletedCount: 1, relations: [{ ...relations[0], id: 'source-1:depends_on:target-1' }] }
+    const fetch = vi.fn().mockResolvedValue(Response.json(result))
+    const client = new ModusManagement({ apiKey: TEST_KEY, fetch })
+
+    expect(await client.context.customItems.deleteRelations({ relations })).toEqual(result)
+    const [url, init] = fetch.mock.calls[0]!
+    expect(new URL(String(url)).pathname).toBe('/api/v1/context/custom-items/relations/delete')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual({ relations })
   })
 
   it('creates custom context item relations', async () => {
@@ -258,11 +324,13 @@ describe('CustomContextItemsResource', () => {
     const http = new HttpClient({ ...config, fetch })
     const resource = new CustomContextItemsResource(http, config)
 
-    await resource.list({ topics: ['billing'] })
+    const contextTypes = ['custom_entity_metadata', 'custom_field_metadata']
+    await resource.list({ topics: ['billing'], contextTypes })
 
     const url = String(fetch.mock.calls[0]?.[0])
     expect(url).toContain('/api/v1/context/custom-items')
     expect(url).toContain('topics=billing')
+    expect(new URL(url).searchParams.getAll('contextTypes')).toEqual(contextTypes)
   })
 })
 

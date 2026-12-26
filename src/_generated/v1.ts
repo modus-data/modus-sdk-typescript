@@ -1578,6 +1578,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/context/custom-items/batch-update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Patch custom context items by UID
+         * @description Apply up to 100 distinct partial updates in one transaction. A failure rolls back the entire batch.
+         *
+         *     **Requires:** `context:write`
+         */
+        post: operations["CustomManagementController_batchUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/context/custom-items/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete custom context items by UID
+         * @description Pass `validateOnly: true` to preview without deleting. Otherwise deletes the listed items and their generated excerpts. Set `cascade: true` to include visible descendants and entity samples. All requested UIDs must be accessible. Up to 1000 items total.
+         *
+         *     **Requires:** `context:write`
+         */
+        post: operations["CustomManagementController_deleteByUids"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/context/custom-items/relations/batch": {
         parameters: {
             query?: never;
@@ -1600,6 +1644,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/context/custom-items/relations/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete context item relations
+         * @description Remove up to 500 directed relations by source UID, target UID and type. Both items must be visible. Missing relations are ignored. System relations cannot be deleted.
+         *
+         *     **Requires:** `context:write`
+         */
+        post: operations["CustomManagementController_deleteRelations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/context/custom-items/sources/{sourceId}/collections/{collectionId}/prune": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prune a custom collection
+         * @description Remove entities, samples and fields whose external IDs are absent from externalIdsToKeep. The collection itself remains. A collection with no visible items returns 404. Set validateOnly to preview. Repeat with the same IDs and nextCursor for pages of up to 1000 items.
+         *
+         *     **Requires:** one of `context:write`
+         */
+        post: operations["CustomContextItemsController_prune"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/context/custom-items/sources/{sourceId}/delete": {
         parameters: {
             query?: never;
@@ -1611,7 +1699,7 @@ export interface paths {
         put?: never;
         /**
          * Delete custom context items by source key
-         * @description Soft-deletes custom context items under `sourceId`, optionally narrowed by `collectionId` / `externalId`; integration items are never touched. Deletes only the targeted node unless `cascade`; `kind` picks entity or `entity_samples`. Up to 1000 items per call: when `truncated`, call again with `nextCursor`.
+         * @description Select a node by source, collection or external ID. Use `cascade` for descendants or `kind` for samples. Use `validateOnly: true` to preview. Follow `nextCursor` for pages of up to 1000 matches.
          *
          *     **Requires:** `context:write`
          */
@@ -1654,6 +1742,28 @@ export interface paths {
          *     **Requires:** `context:write`
          */
         patch: operations["CustomContextItemsController_update"];
+        trace?: never;
+    };
+    "/api/v1/context/custom-items/{uid}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move or rename a custom context path
+         * @description Supply the full new path at the same level. Moves up to 1000 items together, including descendants and samples. All items must be accessible and the destination must be empty. Use the returned UID mapping for subsequent reads.
+         *
+         *     **Requires:** one of `context:write`
+         */
+        post: operations["CustomManagementController_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/context/dashboard-summary": {
@@ -7237,6 +7347,11 @@ export interface components {
             operator: "equals" | "contains";
             /** @description Stable option ID or literal text. */
             value: string;
+            /**
+             * @description Display name of the chosen option. It never affects matching.
+             * @example acme/dashboard
+             */
+            name?: string;
         };
         AppEventTriggerDto: {
             /**
@@ -7246,7 +7361,7 @@ export interface components {
             connection_id: string;
             /** @description Event key advertised by the connection. */
             event_key: string;
-            /** @description Every filter must match for a run to start. */
+            /** @description A run starts when every filtered field matches. Repeat a field without a picker, with one operator, to accept any of several values. */
             filters: components["schemas"]["AppEventFilterDto"][];
         };
         ApplySelectionOpsDto: {
@@ -7280,6 +7395,8 @@ export interface components {
         ApproveSuggestionDto: {
             /** @description Zero-based index of the resolution option to apply. */
             optionIndex: number;
+            /** @description Confirms applying an option of a suggestion whose sourceState is `changed`. Without it, such a request returns 409. A value the option replaces must still be unchanged. */
+            acceptChangedSources?: boolean;
         };
         ArtifactCommentCountsResponseDto: {
             /** @description Open threads on the artifact. */
@@ -7361,7 +7478,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        ArtifactKind: "dashboard" | "report" | "presentation";
+        ArtifactKind: "dashboard" | "report" | "presentation" | "data_app";
         ArtifactPublishedResponseDto: {
             id: string;
             revision: string;
@@ -7720,6 +7837,8 @@ export interface components {
             contextItems: components["schemas"]["CreatedCustomContextItemResponseDto"][];
         };
         BatchDeleteCustomContextItemsDto: {
+            /** @description Return matching UIDs without deleting anything. Defaults to false. */
+            validateOnly?: boolean;
             /**
              * @description Narrow to one collection inside the source. Omit to target the whole source.
              * @example contracts
@@ -7736,7 +7855,7 @@ export interface components {
              */
             kind?: components["schemas"]["CustomContextItemKind"];
             /**
-             * @description When `true`, also delete everything beneath the targeted node (its descendants). When `false` (default), delete only the targeted node itself, leaving descendants in place.
+             * @description Delete descendants of the targeted node. Defaults to false.
              * @default false
              */
             cascade: boolean;
@@ -7744,8 +7863,12 @@ export interface components {
             cursor?: string;
         };
         BatchDeleteCustomContextItemsResponseDto: {
+            /** @description Items matched on this page. */
+            contextItems?: components["schemas"]["CustomItemUidDto"][];
+            /** @description True if this request only previewed the selection. */
+            validateOnly?: boolean;
             /**
-             * @description Number of custom context items soft-deleted by this request.
+             * @description Number of custom context items deleted by this request.
              * @example 8
              */
             deletedCount: number;
@@ -7772,6 +7895,15 @@ export interface components {
         };
         BatchGetContextItemsResponseDto: {
             contextItems: components["schemas"]["ContextItemDto"][];
+        };
+        BatchUpdateCustomItemsDto: {
+            items: components["schemas"]["CustomPatchDto"][];
+        };
+        BatchUpdatedCustomItemsDto: {
+            /** @description Number of rows affected. */
+            affectedCount: number;
+            /** @description Updated custom item UIDs in request order. */
+            contextItems: components["schemas"]["CustomItemUidDto"][];
         };
         BulkFinalizeDto: {
             /** @description Uploads to finalize. Max 100 per request. */
@@ -7958,7 +8090,7 @@ export interface components {
             clearedCount: number;
         };
         /** @enum {string} */
-        CommentArtifactKind: "dashboard" | "report" | "presentation";
+        CommentArtifactKind: "dashboard" | "report" | "presentation" | "data_app";
         CompleteMcpServerOAuthDto: {
             state?: string;
             code?: string;
@@ -8618,7 +8750,10 @@ export interface components {
             priority: number;
             /** @description Why the suggestion exists. Absent on suggestions published before reasons were recorded. */
             reason?: components["schemas"]["ContextSuggestionReason"];
+            /** @description `obsolete`: closed automatically because its change is already in place. Suggestions about a deleted item are not listed. */
             status: components["schemas"]["ContextSuggestionStatus"];
+            /** @description Whether the text an open suggestion quotes or would replace is still in its items. Approving a `changed` suggestion requires `acceptChangedSources`. */
+            sourceState?: components["schemas"]["ContextSuggestionSourceState"];
             recommendedResolution: string;
             alternativeResolutions: string[];
             evidence?: components["schemas"]["SuggestionEvidenceDto"][];
@@ -8634,6 +8769,7 @@ export interface components {
             dismissedAt?: string;
             dismissedBy?: string;
             dismissedByDisplay?: string;
+            obsoletedAt?: string;
             undoneAt?: string;
             undoneBy?: string;
             undoneByDisplay?: string;
@@ -8645,8 +8781,16 @@ export interface components {
          * @enum {string}
          */
         ContextSuggestionReason: "conflict" | "duplicate" | "outdated" | "inaccurate" | "ambiguous" | "missing_info";
-        /** @enum {string} */
-        ContextSuggestionStatus: "open" | "resolved" | "dismissed" | "superseded";
+        /**
+         * @description Whether the text an open suggestion quotes or would replace is still in its items. Approving a `changed` suggestion requires `acceptChangedSources`.
+         * @enum {string}
+         */
+        ContextSuggestionSourceState: "current" | "changed";
+        /**
+         * @description `obsolete`: closed automatically because its change is already in place. Suggestions about a deleted item are not listed.
+         * @enum {string}
+         */
+        ContextSuggestionStatus: "open" | "resolved" | "dismissed" | "superseded" | "obsolete";
         ContextTypeFacetCountDto: {
             context_type: string;
             count: number;
@@ -8674,6 +8818,14 @@ export interface components {
              * @example claude-sonnet-5.5
              */
             model?: string | null;
+            /**
+             * @description IDs of the scopes recorded for the most recent turn, or for a new fork the latest scopes of its source that its creator could use; ignore IDs of scopes that were deleted or that you cannot use. Empty when there were none, and absent when they were not recorded or could not be read, or when the caller may only read the conversation.
+             * @example [
+             *       42,
+             *       57
+             *     ]
+             */
+            scopeIds?: number[];
             /**
              * @description ISO-8601 timestamp of the first checkpoint for this thread.
              * @example 2026-05-01T10:00:00.000Z
@@ -9571,6 +9723,39 @@ export interface components {
             toUid: string;
             relationType: string;
         };
+        CustomDeletionResultDto: {
+            /** @description True when the request only previewed the selection. */
+            validateOnly: boolean;
+            /** @description Custom items selected for deletion, excluding generated excerpts. */
+            contextItems: components["schemas"]["CustomItemUidDto"][];
+            /** @description Number of custom items selected in a preview or deleted on execution. */
+            affectedCount: number;
+        };
+        CustomItemUidDto: {
+            /** @description Custom context item UID. */
+            uid: string;
+        };
+        CustomPatchDto: {
+            uid: string;
+            patch: components["schemas"]["UpdateCustomContextItemDto"];
+        };
+        CustomRelationKeyDto: {
+            /**
+             * @description Uid of the source context item.
+             * @example 00000000-0000-4000-a000-000000000abc
+             */
+            fromUid: string;
+            /**
+             * @description Uid of the target context item.
+             * @example 00000000-0000-4000-a000-000000000def
+             */
+            toUid: string;
+            /**
+             * @description Snake_case relation type describing how the source relates to the target. Reserved system types cannot be used: contains, reads, joins_with, has_context, has_feedback, filters_by, context_relation, mentions, defines, duplicates, overlaps, contradicts, refers_to. Dotted names are also reserved.
+             * @example depends_on
+             */
+            relationType: string;
+        };
         DashboardAccessDto: {
             /** @description custom: owner, groups and individuals together; shared: owner and groups; private: owner and individuals. */
             visibility: components["schemas"]["DashboardVisibility"];
@@ -10065,10 +10250,28 @@ export interface components {
              */
             uid: string;
             /**
-             * @description Resolved context type at delete time. Always one of `note`, `link`, `saved_query`, `golden_query`, `file_upload`.
+             * @description Context type of the deleted item. Deleting a `managed_table` immediately revokes access. Background cleanup removes rows and revision history and releases the SQL name. Dashboards and saved artifacts remain. Affected tiles show “Data unavailable” on refresh.
              * @example note
              */
             contextType: string;
+        };
+        DeleteCustomRelationsDto: {
+            /** @description Directed relations to remove. */
+            relations: components["schemas"]["CustomRelationKeyDto"][];
+        };
+        DeleteCustomUidsDto: {
+            /** @description Custom item UIDs to delete. */
+            uids: string[];
+            /** @description Return matching UIDs without deleting anything. Defaults to false. */
+            validateOnly?: boolean;
+            /** @description Include visible descendants and entity samples. Defaults to false. */
+            cascade?: boolean;
+        };
+        DeletedCustomRelationsDto: {
+            /** @description Relations removed by this request. */
+            relations: components["schemas"]["CustomContextItemRelationResponseDto"][];
+            /** @description Number of relations removed. */
+            deletedCount: number;
         };
         DeployResponseDto: {
             /** @description The scope after the deploy. `hasUnpublishedChanges` is false and `activeVariationId` matches the newly-published variation. */
@@ -10154,7 +10357,7 @@ export interface components {
             tools: components["schemas"]["McpToolDefinitionDto"][];
         };
         /** @enum {string} */
-        DocumentArtifactKind: "report" | "presentation";
+        DocumentArtifactKind: "report" | "presentation" | "data_app";
         DownloadManagedTableDto: {
             /**
              * Format: int32
@@ -10670,6 +10873,9 @@ export interface components {
             sensitiveInfoTypeCounts?: {
                 [key: string]: number;
             };
+            sensitivityLevelCounts?: {
+                [key: string]: number;
+            };
             totalUniqueSensitiveInfoTypes?: number;
             sensitiveInfoTypeTotalCount?: number;
             /** @description Item count per source kind, counted under every filter but dataAssets and sourceKinds. */
@@ -10700,6 +10906,14 @@ export interface components {
             threadId: string;
             /** @description Selected user message to edit and send. It is excluded from the new conversation history. */
             draftText?: string;
+            /**
+             * @description IDs of the source conversation's most recent scopes that the caller can use, empty when that turn used none or the caller can use none of them. Absent when those scopes were not recorded or could not be read.
+             * @example [
+             *       42,
+             *       57
+             *     ]
+             */
+            scopeIds?: number[];
         };
         ForwardingConfirmationDto: {
             /** @description Null when the code could not be read from the email. */
@@ -11845,6 +12059,22 @@ export interface components {
              */
             movedItems: number;
         };
+        MoveCustomItemDto: {
+            /** @description Destination source ID. */
+            sourceId: string;
+            /** @description Destination collection ID, required below source level. */
+            collectionId?: string;
+            /** @description Destination external ID, required for entities and fields. */
+            externalId?: string;
+            /** @description Destination field name, required for fields. */
+            fieldName?: string;
+        };
+        MovedCustomItemsDto: {
+            /** @description Destination UID for each original UID. */
+            uidMap: {
+                [key: string]: string;
+            };
+        };
         MutateMemberGroupResponseDto: {
             success: boolean;
             group?: components["schemas"]["MemberGroupDto"];
@@ -12034,6 +12264,14 @@ export interface components {
         };
         ProbeMcpServerDto: {
             mcp_url: string;
+        };
+        PruneCustomCollectionDto: {
+            /** @description Keep these external IDs and their fields and samples. The complete JSON request must fit in 58 MiB. */
+            externalIdsToKeep: string[];
+            /** @description Preview matching items without deleting them. Defaults to false. */
+            validateOnly?: boolean;
+            /** @description Pass nextCursor from the previous page to continue pruning. */
+            cursor?: string;
         };
         PublishArtifactDto: {
             expectedRevision: string;
@@ -12923,6 +13161,8 @@ export interface components {
             /** @description Only items created in the last N hours. Applies beside `queryStructure` too. */
             createdWithinHours?: number;
             sensitiveInfoTypes?: string[];
+            /** @description Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings. */
+            sensitivityLevels?: ("sensitive" | "flagged" | "non_sensitive")[];
             /** @description Recursive AND/OR predicate tree. Opaque to this API; consumed by the underlying matched-set reader. */
             queryStructure?: {
                 [key: string]: unknown;
@@ -13311,6 +13551,8 @@ export interface components {
         SuggestionEvidenceDto: {
             uid: string;
             excerpt: string;
+            /** @description True when the item no longer contains this excerpt. */
+            changed?: boolean;
         };
         SuggestionExtendedResolutionOptionDto: {
             title: string;
@@ -14499,6 +14741,8 @@ export interface components {
             required: boolean;
             picker?: string;
             operators: string[];
+            /** @description Every value the field accepts. Absent when it accepts any text or a picker ID. */
+            options?: string[];
         };
         /** @enum {string} */
         WorkflowEventFieldType: "id" | "string";
@@ -14519,7 +14763,7 @@ export interface components {
             /** @description Canvas position. Optional — preserved for builder layout when present. */
             position?: components["schemas"]["WorkflowNodePositionDto"];
             /**
-             * @description For AI conditions (`data.condition.branch_type` = `ai_condition`), set `data.condition.modelCategory` to `decision` or `llm` (default) to evaluate branches. For `agent` nodes, `data.agent.timeoutMinutes` accepts whole numbers from 1 to 60 (missing or invalid values use 20 minutes), subject to any earlier caller deadline.
+             * @description Shape varies by node `type`. For `condition` nodes: `data.condition = { branch_type: "ai_condition", modelCategory?: "decision" | "llm", branches: [{ id: string, text: string }], otherwise?: true }`. Set `branch_type` to `ai_condition`: the builder shows no branches without it. Every branch needs both keys: `text` is the condition the branch tests, in plain language, and is the only branch key that is read; `id` is a unique string such as "1". Saving a new or changed condition node with a branch that lacks either is rejected. Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category use `llm`. For `agent` nodes, `data.agent.timeoutMinutes` accepts whole numbers from 1 to 60 (missing or invalid values use 20 minutes), subject to any earlier caller deadline.
              * @example {
              *       "agent": {
              *         "task": "Prepare the weekly report",
@@ -14717,6 +14961,14 @@ export interface components {
             status: components["schemas"]["ActiveConversationRunStatus"];
             /** @description User message that started the run. */
             message?: string;
+            /**
+             * @description IDs of the scopes the run uses, or an empty array when it uses none. Only for a chat with scopes or with Modus: absent for workflow, co-pilot, dashboard, suggestion, graph and browser runs, and for runs that continue after an approval or a connection.
+             * @example [
+             *       42,
+             *       57
+             *     ]
+             */
+            scopeIds?: number[];
             /** @description Client interaction source for the run. */
             source?: string;
             /**
@@ -15016,6 +15268,8 @@ export interface components {
             debug?: boolean;
             /** @description Saved scope ids to subordinate under this Modus run. */
             subordinateSkillIds?: number[];
+            /** @description Scopes to run the follow-up with, replacing those of the run it follows. One id runs that scope, several run together, and an empty list uses no specific scope. Omit to keep the current behavior. Takes precedence over `subordinateSkillIds`. Applies only to scope and Modus chats. */
+            scopeIds?: number[];
         };
         ImageAttachmentDto: {
             data?: string;
@@ -16796,7 +17050,7 @@ export interface operations {
                 outcome?: components["schemas"]["AuditOutcome"][];
                 /** @description `occurredAt asc` or `occurredAt desc` (default). */
                 orderBy?: string;
-                /** @description Events per page, 1 to 200. Defaults to 50. */
+                /** @description Events per page. Defaults to 50. Must be between 1 and 200. */
                 pageSize?: number;
                 /** @description Opaque token from a previous response's `nextPageToken`. */
                 pageToken?: string;
@@ -17718,7 +17972,7 @@ export interface operations {
             query?: {
                 /** @description Opaque page token from a previous response's `nextPageToken`. Omit for the first page. */
                 pageToken?: string;
-                /** @description Max items per page. Defaults to 25. Values outside 1..100 are clamped to that range. */
+                /** @description Max items per page. Defaults to 25. Must be between 1 and 100. */
                 pageSize?: number;
                 /** @description Filter by effective integration category (case-sensitive exact match). */
                 type?: string;
@@ -29904,6 +30158,404 @@ export interface operations {
             };
         };
     };
+    CustomManagementController_batchUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchUpdateCustomItemsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchUpdatedCustomItemsDto"];
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The resource does not exist, or you do not have access to it (`code: NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "status": "ALREADY_EXISTS",
+                     *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "PAYLOAD_TOO_LARGE",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Request body exceeds the 1 MiB limit.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request was well-formed but failed a business rule (`code: VALIDATION`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Updates that would revoke your own access are not allowed.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomManagementController_deleteByUids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteCustomUidsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomDeletionResultDto"];
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The resource does not exist, or you do not have access to it (`code: NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "status": "ALREADY_EXISTS",
+                     *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "PAYLOAD_TOO_LARGE",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Request body exceeds the 1 MiB limit.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request was well-formed but failed a business rule (`code: VALIDATION`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Updates that would revoke your own access are not allowed.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     CustomContextItemsController_createRelations: {
         parameters: {
             query?: never;
@@ -29923,6 +30575,409 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BatchCreateCustomContextItemRelationsResponseDto"];
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The resource does not exist, or you do not have access to it (`code: NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "status": "ALREADY_EXISTS",
+                     *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "PAYLOAD_TOO_LARGE",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Request body exceeds the 1 MiB limit.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request was well-formed but failed a business rule (`code: VALIDATION`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Updates that would revoke your own access are not allowed.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomManagementController_deleteRelations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteCustomRelationsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedCustomRelationsDto"];
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The resource does not exist, or you do not have access to it (`code: NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "status": "ALREADY_EXISTS",
+                     *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "PAYLOAD_TOO_LARGE",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Request body exceeds the 1 MiB limit.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request was well-formed but failed a business rule (`code: VALIDATION`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Updates that would revoke your own access are not allowed.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomContextItemsController_prune: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Source containing the collection. */
+                sourceId: string;
+                /** @description Collection to prune. */
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PruneCustomCollectionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDeleteCustomContextItemsResponseDto"];
                 };
             };
             /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
@@ -30650,6 +31705,208 @@ export interface operations {
                     "application/json": {
                         uid: string;
                     };
+                };
+            };
+            /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "BAD_REQUEST",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Invalid value for query parameter `pageSize`.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Missing, invalid, or expired access token (`code: UNAUTHORIZED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "UNAUTHORIZED",
+                     *         "status": "UNAUTHENTICATED",
+                     *         "message": "Missing or invalid access token.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Authenticated, but the token lacks a required scope (`code: FORBIDDEN`). The missing scopes are listed in `info`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "status": "PERMISSION_DENIED",
+                     *         "message": "Missing required scope(s) for this operation.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS",
+                     *         "info": {
+                     *           "missing": [
+                     *             "<required-scope>"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The resource does not exist, or you do not have access to it (`code: NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "status": "NOT_FOUND",
+                     *         "message": "Resource not found.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request conflicts with the current state of the resource, e.g. a duplicate (`code: CONFLICT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CONFLICT",
+                     *         "status": "ALREADY_EXISTS",
+                     *         "message": "A resource with that identifier already exists.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request body is larger than this operation accepts (`code: PAYLOAD_TOO_LARGE`). The limit is 100 KiB unless the operation raises it; the message names the limit that applied. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "PAYLOAD_TOO_LARGE",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Request body exceeds the 1 MiB limit.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description The request was well-formed but failed a business rule (`code: VALIDATION`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION",
+                     *         "status": "INVALID_ARGUMENT",
+                     *         "message": "Updates that would revoke your own access are not allowed.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Too many requests. Wait and retry later (`code: RATE_LIMITED`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "status": "RESOURCE_EXHAUSTED",
+                     *         "message": "Too many requests. Please retry after a short delay.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected server error occurred (`code: INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "status": "INTERNAL",
+                     *         "message": "An unexpected error occurred.",
+                     *         "requestId": "req_01HQ7K8ABCDEFGHIJKLMNOPQRS"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomManagementController_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Custom context item UID. */
+                uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveCustomItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovedCustomItemsDto"];
                 };
             };
             /** @description Malformed request — invalid query parameters or request body (`code: BAD_REQUEST`). */
@@ -36484,6 +37741,8 @@ export interface operations {
                 /** @description URL-encoded JSON `{ lowerHours, upperHours }`. `upperHours: null` for open-ended. */
                 timeBucket?: string;
                 sensitiveInfoTypes?: string[];
+                /** @description Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings. */
+                sensitivityLevels?: ("sensitive" | "flagged" | "non_sensitive")[];
             };
             header?: never;
             path?: never;
@@ -38469,7 +39728,7 @@ export interface operations {
     ContextReportingController_filterCounts: {
         parameters: {
             query?: {
-                facets?: ("contextTypes" | "genericEntityTypes" | "verification" | "updateSources" | "topics" | "sensitiveInfoTypes" | "sourceKinds")[];
+                facets?: ("contextTypes" | "genericEntityTypes" | "verification" | "updateSources" | "topics" | "sensitiveInfoTypes" | "sensitivityLevels" | "sourceKinds")[];
                 contextTypes?: string[];
                 /** @description Leave out items of these context types. Repeat the parameter or separate values with commas. */
                 excludeContextTypes?: string[];
@@ -38491,6 +39750,8 @@ export interface operations {
                 /** @description Count only items created in the last N hours. */
                 createdWithinHours?: number;
                 sensitiveInfoTypes?: string[];
+                /** @description Match any selected sensitivity level. Non-sensitive requires a completed inspection without sensitive or flagged findings. */
+                sensitivityLevels?: ("sensitive" | "flagged" | "non_sensitive")[];
                 sensitiveInfoTypeLimit?: number;
                 sensitiveInfoTypeOffset?: number;
                 sensitiveInfoTypeSearch?: string;

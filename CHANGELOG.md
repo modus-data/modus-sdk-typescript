@@ -11,6 +11,28 @@ release, including pre-1.0 (`0.x`) releases.
 
 ### Added
 
+- A conversation, a forked conversation and an active run now have `scopeIds`, the scopes the latest turn or the run uses. It is absent when they were not recorded or you may only read the conversation; a fork lists only the scopes you can use.
+- Continue a chat you took part in with other scopes: send the thread id of the conversation as `sessionId` and start a run of any scopes you can use. `runs.interrupt` and `runs.editQueued` accept `scopeIds` to change the scopes of the follow-up. An approval or a connection resumes the scope the last turn ran.
+- Use `claude-sonnet-5.6` and `claude-opus-5.6`, Anthropic's Claude Sonnet 5.6 and Claude Opus 5.6, as chat model ids.
+- A context suggestion now has `sourceState`. It is `changed` when text the suggestion quotes, or a value it would replace, is no longer in its items; each quote that is gone has `changed` set. Pass `acceptChangedSources: true` to approve one. These suggestions used to be missing from the list.
+- `mgmt.context.suggestions.list` also returns suggestions with status `obsolete`: closed automatically because the change is already in place. Suggestions about a deleted item are not listed.
+- Delete a managed table with `mgmt.context.items.delete` using its Context item UID. Dashboards and saved artifacts remain available. Tiles that use the table show “Data unavailable” on refresh.
+- Patch custom items in bulk, move paths, delete directed relations and prune collections. Preview UID deletion, source deletion or pruning with `validateOnly`. Batch changes return `contextItems` entries with a UID for each affected item.
+- Filter custom items by context type.
+- Filter Content items, data assets and facet counts by sensitivity level. Level counts distinguish sensitive, flagged and fully inspected non-sensitive items.
+- Create, list, share, and comment on interactive data apps using the `data_app` artifact kind.
+- Set `data.condition.modelCategory` to `decision` (default for new AI conditions) or `llm`. Existing conditions without a category continue to use `llm`.
+- Start a Workflow when a GitHub Actions run completes with the `workflow.run.completed` app event. Repeat a filter `field` that has no `picker`, with the same `operator`, to accept any of several values, and read the accepted ones from a filter's `options`.
+- Set an optional `name` on an app event trigger filter to keep the picked option's display name. It never affects matching.
+
+### Changed
+
+- A workflow condition branch must be `{ id, text }`, both strings, where `text` is the condition the branch tests. Saving a changed condition node with a branch missing either returns 422 naming the field.
+
+## [0.17.0] — 2026-12-20
+
+### Added
+
 - Use `mgmt.security.getFindingCounts()` to count sensitive and flagged items without loading the full security summary.
 - Set `data.condition.modelCategory` to `decision` or `llm` (default) on each AI condition in a workflow.
 - Schedule a Workflow once with `frequency: "once"` and `run_at`. A successful scheduled run removes the Workflow and keeps its run history.
@@ -23,6 +45,8 @@ release, including pre-1.0 (`0.x`) releases.
 - Skill evaluation runs carry `triggeredByUserId`: the user, or service account (`sat_…`), that started a manual run, or the scope owner a scheduled run ran as. It is null when the run recorded nobody. (CU-z93r0baw36, CU-z93r0bfdc0)
 - Context items expose optional `dataClassification` findings and inspection coverage. Organization settings can configure sampling, detectors and inspection budgets. Detector selection defaults to the text-compatible Google catalog and can be narrowed explicitly. Exact internal email domains are non-sensitive. Classification is informational and does not change access.
 - A scoped Context item read can include optional `file` metadata and processing status for an uploaded file. (CU-z93r0bdnuq)
+- Scope instructions can target groups and email addresses, with exclusions for overlapping audiences. Scope use permissions still apply.
+- Connection setup, workspace access and discovery responses now report remaining setup steps and whether the connection is configured for Context mining.
 - Context items carry `entityType`, `integration` and `managedBy` as stored, and `canDelete` and `canMove` saying whether deleting or moving the item is expected to succeed for the caller (they do not check the `context:write` scope those operations require). Deleting a dashboard's Context item deletes the dashboard and attempts to delete its alert Workflows. (CU-z93r0be33v)
 - Create, list, query, edit, and export managed tables with `client.tables`. Queries can join other readable tables by SQL name and return the source revisions.
 - Dashboard tiles and dashboard elements accept an optional `managedTable` reference. Pass `tableId`, the ID of a published scope in `scopeId`, and optional `joinTables` to query additional tables.

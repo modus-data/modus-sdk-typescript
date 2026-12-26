@@ -518,6 +518,8 @@ describe('ManagementContextFilesResource.uploadDir', () => {
     )
     let inFlight = 0
     let maxInFlight = 0
+    const full = Promise.withResolvers<void>()
+    const gate = Promise.withResolvers<void>()
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url.includes('/upload-urls')) {
@@ -540,7 +542,8 @@ describe('ManagementContextFilesResource.uploadDir', () => {
       if (url.startsWith(S3_HOST)) {
         inFlight++
         maxInFlight = Math.max(maxInFlight, inFlight)
-        await new Promise((resolve) => setTimeout(resolve, 20))
+        if (inFlight === 10) full.resolve()
+        await gate.promise
         inFlight--
         return new Response(null, { status: 200 })
       }
@@ -551,9 +554,11 @@ describe('ManagementContextFilesResource.uploadDir', () => {
       return new Response('not found', { status: 404 })
     })
     const mgmt = new ModusManagement({ apiKey: TEST_KEY, baseUrl: BASE, maxRetries: 0, fetch })
-    await mgmt.context.files.uploadDir(dir)
-    expect(maxInFlight).toBeLessThanOrEqual(10)
-    expect(maxInFlight).toBeGreaterThan(1)
+    const uploading = mgmt.context.files.uploadDir(dir)
+    await full.promise
+    gate.resolve()
+    expect((await uploading).uploaded).toHaveLength(14)
+    expect(maxInFlight).toBe(10)
   })
 
   it('continues past a failed PUT and reports it in failed[]', async () => {

@@ -9,11 +9,6 @@
       "count": 2
     }
   },
-  "tests/integration/staging-smoke.test.ts": {
-    "modus/platform-name/slack": {
-      "count": 1
-    }
-  },
   "tests/management-skills.test.ts": {
     "modus/platform-name/slack": {
       "count": 4

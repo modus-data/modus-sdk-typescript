@@ -4,7 +4,18 @@ import type { components } from '../../_generated/v1.js'
 import type { HttpClient } from '../../_http.js'
 import { aipListParams, buildAipPage, type Page } from '../../_pagination.js'
 import { asRecord, invokeWithRetry, omitUndefined } from '../../_request.js'
-import { validatePageSize } from '../../_validation.js'
+import { validateId, validatePageSize } from '../../_validation.js'
+import type {
+  BatchUpdateCustomItems,
+  BatchUpdatedCustomItems,
+  CustomDeletionResult,
+  DeleteCustomUids,
+  DeleteCustomRelations,
+  DeletedCustomRelations,
+  PruneCustomCollection,
+  MoveCustomItem,
+  MovedCustomItems,
+} from '../../types/context-operations.js'
 import type { ContextItem } from '../../types/context.js'
 
 export type CustomContextItemKind =
@@ -84,6 +95,8 @@ export interface CustomContextItemDeletion {
 }
 
 export interface BatchDeleteCustomContextItemsInput {
+  /** Preview the selection without deleting it. */
+  validateOnly?: boolean
   /** Customer-defined source to delete from. Required. */
   sourceId: string
   /** Narrow to one collection inside the source. */
@@ -96,14 +109,17 @@ export interface BatchDeleteCustomContextItemsInput {
    * Defaults to the metadata item at the selected level. Ignored when `cascade`.
    */
   kind?: CustomContextItemKind
-  /** When true, also delete everything beneath the targeted node; default deletes only the targeted node. */
+  /** Include descendants of the target. */
   cascade?: boolean
   /** Continuation cursor from a previous response `nextCursor`. */
   cursor?: string
 }
 
 export interface BatchDeleteCustomContextItemsResult {
-  /** Number of custom context items soft-deleted by this request. */
+  validateOnly?: boolean
+  /** Items matched on this page. */
+  contextItems?: { uid: string }[]
+  /** Number of custom context items deleted by this request. */
   deletedCount: number
   /** True when more matching items were ahead of this batch; call again with `nextCursor`. */
   truncated: boolean
@@ -176,6 +192,7 @@ export class CustomContextItemsResource {
    * @param options.pageSize - Maximum items per page (default 25).
    * @param options.pageToken - Opaque token from a previous page.
    * @param options.searchQuery - Word search: returns rows that contain every word of the query, case-insensitive.
+   * @param options.contextTypes - Custom context types, such as custom_field_metadata.
    * @param options.topics - Filter to items tagged with any of these topics.
    * @param options.sourceId - Restrict to one customer-defined source and everything beneath it.
    * @param options.collectionId - Restrict to one collection inside the source. Requires `sourceId`.
@@ -192,6 +209,7 @@ export class CustomContextItemsResource {
     pageSize?: number
     pageToken?: string
     searchQuery?: string
+    contextTypes?: string[]
     topics?: string[]
     sourceId?: string
     collectionId?: string
@@ -207,6 +225,7 @@ export class CustomContextItemsResource {
     pageToken: string | undefined,
     options: {
       searchQuery?: string
+      contextTypes?: string[]
       topics?: string[]
       sourceId?: string
       collectionId?: string
@@ -218,6 +237,7 @@ export class CustomContextItemsResource {
         query: aipListParams(pageSize, pageToken, {
           searchQuery: options.searchQuery,
           topics: options.topics,
+          contextTypes: options.contextTypes,
           sourceId: options.sourceId,
           collectionId: options.collectionId,
           externalId: options.externalId,
@@ -374,6 +394,108 @@ export class CustomContextItemsResource {
   }
 
   /**
+   * Apply up to 100 partial updates atomically. If any patch fails, none are applied.
+   *
+   * @param input - One patch per distinct custom item UID.
+   * @returns The affected count and updated UIDs in request order.
+   * @example
+   * ```ts
+   * await mgmt.context.customItems.batchUpdate({ items: [{ uid: 'ITEM_UID', patch: { topics: ['billing'] } }] })
+   * ```
+   */
+  async batchUpdate(input: BatchUpdateCustomItems): Promise<BatchUpdatedCustomItems> {
+    return asRecord(
+      await invokeWithRetry(this.config, this.http, 'CustomManagementController_batchUpdate', {
+        jsonBody: omitUndefined(input),
+      }),
+    ) as BatchUpdatedCustomItems
+  }
+
+  /**
+   * Delete directed relations between visible context items. Missing relations are ignored.
+   *
+   * @param input - Up to 500 source UID, target UID and relation type triples.
+   * @returns The removed relations and their count.
+   * @example
+   * ```ts
+   * await mgmt.context.customItems.deleteRelations({ relations: [{ fromUid: 'a', toUid: 'b', relationType: 'uses' }] })
+   * ```
+   */
+  async deleteRelations(input: DeleteCustomRelations): Promise<DeletedCustomRelations> {
+    return asRecord(
+      await invokeWithRetry(this.config, this.http, 'CustomManagementController_deleteRelations', {
+        jsonBody: omitUndefined(input),
+      }),
+    ) as DeletedCustomRelations
+  }
+
+  /**
+   * Prune stale entities, samples and fields from a custom collection.
+   *
+   * @param sourceId - Source containing the collection.
+   * @param collectionId - Collection to prune.
+   * @param input - Nonempty external IDs to keep. Set `validateOnly` to preview or pass `cursor` to continue.
+   * @returns Matching items, deletion count and continuation cursor.
+   * @example
+   * ```ts
+   * await mgmt.context.customItems.prune('billing', 'contracts', { externalIdsToKeep: ['c-1'], validateOnly: true })
+   * ```
+   */
+  async prune(
+    sourceId: string,
+    collectionId: string,
+    input: PruneCustomCollection,
+  ): Promise<BatchDeleteCustomContextItemsResult> {
+    validateId(sourceId, 'sourceId')
+    validateId(collectionId, 'collectionId')
+    return asRecord(
+      await invokeWithRetry(this.config, this.http, 'CustomContextItemsController_prune', {
+        pathParams: { sourceId, collectionId },
+        jsonBody: omitUndefined(input),
+      }),
+    ) as unknown as BatchDeleteCustomContextItemsResult
+  }
+
+  /**
+   * Preview or delete up to 1,000 custom items. Omit `validateOnly` to execute the deletion.
+   *
+   * @param input - Required UIDs. Set `cascade` to include visible descendants and samples.
+   * @returns The selected UIDs, affected count and whether this was a preview.
+   * @example
+   * ```ts
+   * const preview = await mgmt.context.customItems.deleteByUids({ uids: ['ITEM_UID'], validateOnly: true })
+   * ```
+   */
+  async deleteByUids(input: DeleteCustomUids): Promise<CustomDeletionResult> {
+    return asRecord(
+      await invokeWithRetry(this.config, this.http, 'CustomManagementController_deleteByUids', {
+        jsonBody: omitUndefined(input),
+      }),
+    ) as CustomDeletionResult
+  }
+
+  /**
+   * Move a custom item and its descendants to an empty path at the same depth.
+   *
+   * @param uid - UID of the item to move.
+   * @param input - Full destination path, including the source ID.
+   * @returns A map from each old UID to its new UID for subsequent requests.
+   * @example
+   * ```ts
+   * const moved = await mgmt.context.customItems.move('ITEM_UID', { sourceId: 'billing', collectionId: 'archive' })
+   * ```
+   */
+  async move(uid: string, input: MoveCustomItem): Promise<MovedCustomItems> {
+    validateId(uid, 'uid')
+    return asRecord(
+      await invokeWithRetry(this.config, this.http, 'CustomManagementController_move', {
+        pathParams: { uid },
+        jsonBody: omitUndefined(input),
+      }),
+    ) as MovedCustomItems
+  }
+
+  /**
    * Delete a custom context item.
    *
    * @param uid - Item uid.
@@ -396,15 +518,16 @@ export class CustomContextItemsResource {
    * Delete custom context items selected by source key.
    *
    * Only items you can manage are deleted, and integration-derived context items
-   * are never affected. By default only the targeted node is removed; set
-   * `cascade` to also remove everything beneath it. Processes up to 1000 items
-   * per call — when `truncated` is true, call again to continue.
+   * are never affected. By default only the targeted node is removed. Use
+   * `cascade` to include descendants. Each call
+   * processes up to 1000 items. Continue with `nextCursor` when truncated.
    *
    * @param input.sourceId - Source to delete from. Required.
    * @param input.collectionId - Narrow to one collection inside the source.
    * @param input.externalId - Narrow to one entity inside the collection.
    * @param input.cascade - Also delete everything beneath the targeted node.
-   * @returns Counts of deleted and skipped items, and whether more remain.
+   * @param input.validateOnly - Return matching UIDs without deleting them.
+   * @returns The deletion count, continuation cursor and UIDs deleted or previewed on this page.
    * @example
    * ```ts
    * const client = new Modus()

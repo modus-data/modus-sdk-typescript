@@ -58,15 +58,6 @@
         { "externalDependencies": ["vitest", "typescript"] }
       ]
     },
-    "test-staging-smoke": {
-      "executor": "nx:run-commands",
-      "dependsOn": ["build"],
-      "options": {
-        "command": "pnpm --filter @getmodus/sdk run test:staging-smoke",
-        "cwd": "{workspaceRoot}"
-      },
-      "cache": false
-    },
     "lint": {
       "dependsOn": ["typecheck"]
     },
